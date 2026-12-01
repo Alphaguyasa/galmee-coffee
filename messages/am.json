@@ -179,7 +179,8 @@
     "kebele": "ቀበሌ",
     "phone": "ስልክ (ካለ)",
     "status": "ሁኔታ",
-    "seasonLetter": "የወቅት መክፈቻ ደብዳቤ"
+    "seasonLetter": "የወቅት መክፈቻ ደብዳቤ",
+    "settlement": "የወቅት ሂሳብ ማጠቃለያ"
   },
   "stock": {
     "title": "መጋዘን",
@@ -279,5 +280,29 @@
     "retry": "እንደገና ሞክር",
     "discard": "ሰርዝ",
     "logoutUnsent": "{count} ሚዛን ገና አልተላከም። መውጣት ከዚህ ስልክ ያጠፋቸዋል። ቢሆንም ይውጡ?"
+  },
+  "settlement": {
+    "title": "የወቅት ሂሳብ ማጠቃለያ",
+    "back": "ወደ ሂሳብ መግለጫ ተመለስ",
+    "seasonPicker": "ወቅት",
+    "print": "አትም",
+    "noSeason": "መጀመሪያ ወቅቱን በማስተካከያ ውስጥ ያስገቡ፦ ቀኖቹን እና በኪሎ ጉርሻውን።",
+    "goToSetup": "ወደ ማስተካከያ",
+    "range": "ከ{from} እስከ {to}",
+    "heading": "የ{season} ወቅት ሂሳብ ማጠቃለያ",
+    "farmerLine": "የገበሬ ቁጥር {no} · {kebele}",
+    "noPurchases": "በዚህ ወቅት ከዚህ ገበሬ ቡና አልተገዛም።",
+    "weighings": "በዚህ ወቅት የተመዘኑ",
+    "kg": "ኪሎ",
+    "openingOwed": "ከወቅቱ በፊት ያለብን ዕዳ",
+    "openingOwes": "ከወቅቱ በፊት ያለብዎ ዕዳ",
+    "bought": "የተገዛ ቡና ({kg} ኪሎ)",
+    "advanced": "የተወሰደ ቅድመ ክፍያ",
+    "paid": "የተከፈለ",
+    "bonus": "ጉርሻ (በኪሎ {rate})",
+    "toPay": "ሊከፈልዎ የቀረ",
+    "farmerOwes": "አሁንም ያለብዎ ዕዳ",
+    "signBuyer": "ገዢ",
+    "signFarmer": "ገበሬ"
   }
 }

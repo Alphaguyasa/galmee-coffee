@@ -179,7 +179,8 @@
     "kebele": "Kebele",
     "phone": "Phone (optional)",
     "status": "Status",
-    "seasonLetter": "Season opening letter"
+    "seasonLetter": "Season opening letter",
+    "settlement": "Season settlement"
   },
   "stock": {
     "title": "Warehouse",
@@ -279,5 +280,29 @@
     "retry": "Try again",
     "discard": "Discard",
     "logoutUnsent": "{count, plural, one {# weighing has not been sent yet.} other {# weighings have not been sent yet.}} Logging out removes them from this phone. Log out anyway?"
+  },
+  "settlement": {
+    "title": "Season settlement",
+    "back": "Back to statement",
+    "seasonPicker": "Season",
+    "print": "Print",
+    "noSeason": "Add the season in Setup first: its dates and bonus per kg.",
+    "goToSetup": "Go to Setup",
+    "range": "{from} to {to}",
+    "heading": "Settlement for the {season} season",
+    "farmerLine": "Farmer no. {no} · {kebele}",
+    "noPurchases": "No coffee was bought from this farmer in this season.",
+    "weighings": "Weighings this season",
+    "kg": "kg",
+    "openingOwed": "We owed you before the season",
+    "openingOwes": "You owed us before the season",
+    "bought": "Coffee bought ({kg} kg)",
+    "advanced": "Advances taken",
+    "paid": "Already paid",
+    "bonus": "Bonus ({rate} per kg)",
+    "toPay": "Left to pay you",
+    "farmerOwes": "You still owe us",
+    "signBuyer": "Buyer",
+    "signFarmer": "Farmer"
   }
 }

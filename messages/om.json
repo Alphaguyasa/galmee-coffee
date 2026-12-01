@@ -179,7 +179,8 @@
     "kebele": "Ganda",
     "phone": "Bilbila (yoo jiraate)",
     "status": "Haala",
-    "seasonLetter": "Xalayaa banaa yeroo"
+    "seasonLetter": "Xalayaa banaa yeroo",
+    "settlement": "Herrega dhumaa waqtii"
   },
   "stock": {
     "title": "Kuusaa",
@@ -279,5 +280,29 @@
     "retry": "Irra deebi'i yaali",
     "discard": "Haqi",
     "logoutUnsent": "{count, plural, one {Madaalli # ammaaf hin ergamne.} other {Madaallii # ammaaf hin ergamne.}} Ba'uun bilbila kana irraa isaan haqa. Garuu ni baatuu?"
+  },
+  "settlement": {
+    "title": "Herrega dhumaa waqtii",
+    "back": "Gara ibsa herregaatti deebi'i",
+    "seasonPicker": "Waqtii",
+    "print": "Maxxansi",
+    "noSeason": "Dursa waqtii Qindaa'ina keessatti galchi: guyyoota isaa fi boonasii kiiloo tokkoo.",
+    "goToSetup": "Gara Qindaa'inaa",
+    "range": "{from} hanga {to}",
+    "heading": "Herrega waqtii {season}",
+    "farmerLine": "Lakk. qotee bulaa {no} · {kebele}",
+    "noPurchases": "Waqtii kana qotee bulaa kana irraa buna hin bitamne.",
+    "weighings": "Madaalawwan waqtii kanaa",
+    "kg": "kg",
+    "openingOwed": "Waqtii dura isinii qabna turre",
+    "openingOwes": "Waqtii dura nuuf qabdu turte",
+    "bought": "Buna bitame ({kg} kg)",
+    "advanced": "Liqii fudhatame",
+    "paid": "Kan kaffalame",
+    "bonus": "Boonasii (kiiloo tokkoof {rate})",
+    "toPay": "Kan isinii kaffalamuuf hafe",
+    "farmerOwes": "Ammas nuuf qabdu",
+    "signBuyer": "Bitaa",
+    "signFarmer": "Qotee bulaa"
   }
 }

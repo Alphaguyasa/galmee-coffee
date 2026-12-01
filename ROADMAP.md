@@ -12,7 +12,7 @@
 ## M-after: Tier 2 and 3
 
 - [ ] Collection-point field on purchases + per-point report
-- [ ] Season settlement sheet per farmer (print)
+- [x] Season settlement sheet per farmer (print)
 - [ ] Owner evening Telegram summary
 - [ ] Staff invite + per-clerk purchase report
 - [ ] Lot dispatch: buyer, price realized, margin per lot

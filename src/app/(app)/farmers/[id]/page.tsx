@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
-import { ChevronLeft, Mail } from "lucide-react";
+import { ChevronLeft, Mail, Scale } from "lucide-react";
 import { recordAdvanceAction, updateFarmerAction, voidEntryAction } from "@/actions/coffee";
 import { ActionForm } from "@/components/coffee/action-form";
 import { SelectField, selectClass } from "@/components/coffee/fields";
@@ -104,6 +104,12 @@ export default async function FarmerPage({ params }: { params: Promise<{ id: str
       {canManage ? (
         <Link href={`/letters?farmer=${farmer.id}`} className="inline-flex min-h-11 items-center gap-2 rounded-md border bg-card px-3 font-semibold print:hidden">
           <Mail className="size-5" aria-hidden />{t("seasonLetter")}
+        </Link>
+      ) : null}
+
+      {canManage ? (
+        <Link href={`/farmers/${farmer.id}/settlement`} className="inline-flex min-h-11 items-center gap-2 rounded-md border bg-card px-3 font-semibold print:hidden">
+          <Scale className="size-5" aria-hidden />{t("settlement")}
         </Link>
       ) : null}
 
