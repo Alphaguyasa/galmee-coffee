@@ -74,8 +74,8 @@ Out of scope: moisture-meter integrations and quality scoring beyond the free-te
 - [ ] Receipt printing (58/80 mm thermal) and Telegram receipt
 - [ ] Data import from Excel/CSV
 - [x] Export all tenant data to Excel (see M-after)
-- [ ] Error monitoring hook (Sentry, DSN via env)
-- [ ] README: setup, env vars, deploy steps
+- [x] Error monitoring hook (Sentry, DSN via env): server errors from pages, routes and actions
+- [x] README: setup, env vars, deploy steps
 
 ## Q: Quality and security baseline (do these inside M0 and M1, not after)
 
