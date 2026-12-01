@@ -304,5 +304,73 @@
     "farmerOwes": "You still owe us",
     "signBuyer": "Buyer",
     "signFarmer": "Farmer"
+  },
+  "export": {
+    "title": "Keep a copy of everything",
+    "hint": "One Excel file with every farmer, purchase, advance, payment, lot, grade and season. Only the owner can download it.",
+    "button": "Download all data (Excel)",
+    "error": "Could not make the file. Check your connection and try again.",
+    "yes": "Yes",
+    "no": "No",
+    "kind": {
+      "advance": "Advance",
+      "payment": "Payment"
+    },
+    "sheet": {
+      "about": "About",
+      "farmers": "Farmers",
+      "purchases": "Purchases",
+      "advances": "Advances and payments",
+      "lots": "Lots",
+      "grades": "Grades",
+      "seasons": "Seasons"
+    },
+    "col": {
+      "id": "ID",
+      "farmerNo": "Farmer no.",
+      "name": "Name",
+      "kebele": "Kebele",
+      "phone": "Phone",
+      "active": "Active",
+      "created": "Created",
+      "day": "Day",
+      "farmer": "Farmer",
+      "grade": "Grade",
+      "lot": "Lot",
+      "kg": "Kg",
+      "price": "Price per kg (birr)",
+      "amount": "Amount (birr)",
+      "moisture": "Moisture note",
+      "buyer": "Weighed by",
+      "voidedAt": "Voided at",
+      "voidReason": "Void reason",
+      "clientRef": "Phone reference",
+      "kind": "Kind",
+      "method": "Payment method",
+      "note": "Note",
+      "recordedBy": "Recorded by",
+      "status": "Status",
+      "openedOn": "Opened on",
+      "closedAt": "Closed at",
+      "dispatchedAt": "Sent out at",
+      "dispatchedTo": "Sent to",
+      "code": "Code",
+      "startsOn": "Starts on",
+      "endsOn": "Ends on",
+      "bonus": "Bonus per kg (birr)",
+      "ceiling": "Advance per kg (birr)",
+      "opensOn": "Buying opens on"
+    },
+    "about": {
+      "field": "Item",
+      "value": "Value",
+      "business": "Business",
+      "exportedAt": "Exported at",
+      "dates": "Dates",
+      "datesNote": "Dates and times are Gregorian, in UTC, as stored.",
+      "sheet": "Sheet",
+      "rows": "Rows",
+      "truncated": "Only the first {cap} rows; ask for a full copy"
+    }
   }
 }

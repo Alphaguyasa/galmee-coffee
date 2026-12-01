@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
+import { Download } from "lucide-react";
 import { Readout } from "@/components/coffee/readout";
 import { buttonVariants } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
@@ -11,6 +12,21 @@ import { periodRange, PERIODS, type Period } from "@/lib/period";
 import { cn } from "@/lib/utils";
 import { periodReport } from "@/server/dal/coffee";
 import { getSession } from "@/server/dal/session";
+
+/** The owner's one-file copy of every record (served by /reports/export-all). */
+async function ExportAll() {
+  const t = await getTranslations("export");
+  return (
+    <section aria-labelledby="export-all" className="grid gap-2 border-t pt-5 md:max-w-md">
+      <h2 id="export-all" className="text-lg font-bold">{t("title")}</h2>
+      <p className="text-muted-foreground">{t("hint")}</p>
+      <a href="/reports/export-all" download className={cn(buttonVariants({ variant: "outline", size: "lg" }), "justify-self-start")}>
+        <Download aria-hidden className="size-4" />
+        {t("button")}
+      </a>
+    </section>
+  );
+}
 
 export default async function ReportsPage({ searchParams }: { searchParams: Promise<{ period?: string }> }) {
   const { profile } = await getSession();
@@ -62,6 +78,8 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
       </section>
 
       <a href={`/reports/export?period=${period}`} className={buttonVariants({ variant: "outline" })}>{t("export")}</a>
+
+      {profile.role === "owner" ? <ExportAll /> : null}
     </div>
   );
 }

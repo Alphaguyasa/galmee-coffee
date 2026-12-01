@@ -16,7 +16,7 @@
 - [ ] Owner evening Telegram summary
 - [ ] Staff invite + per-clerk purchase report
 - [ ] Lot dispatch: buyer, price realized, margin per lot
-- [ ] Export-all to Excel
+- [x] Export-all to Excel
 - [x] Season opening letter per farmer (print): last season's kilos, bonus, advance available, opening day
 
 Out of scope: moisture-meter integrations and quality scoring beyond the free-text moisture note; a second calendar screen (the Ethiopian date is already shown everywhere).
@@ -73,7 +73,7 @@ Out of scope: moisture-meter integrations and quality scoring beyond the free-te
 
 - [ ] Receipt printing (58/80 mm thermal) and Telegram receipt
 - [ ] Data import from Excel/CSV
-- [ ] Export all tenant data to Excel (see M-after)
+- [x] Export all tenant data to Excel (see M-after)
 - [ ] Error monitoring hook (Sentry, DSN via env)
 - [ ] README: setup, env vars, deploy steps
 

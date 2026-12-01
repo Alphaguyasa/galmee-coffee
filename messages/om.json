@@ -304,5 +304,73 @@
     "farmerOwes": "Ammas nuuf qabdu",
     "signBuyer": "Bitaa",
     "signFarmer": "Qotee bulaa"
+  },
+  "export": {
+    "title": "Garagalcha hundaa qabadhu",
+    "hint": "Faayilii Excel tokko qotee bulaa, bittaa, liqii, kaffaltii, lootii, sadarkaa fi waqtii hunda qabu. Abbaan qabeenyaa qofa buufachuu danda'a.",
+    "button": "Odeeffannoo hunda buufadhu (Excel)",
+    "error": "Faayilicha hojjechuun hin danda'amne. Walqunnamtii kee mirkaneessiitii irra deebi'ii yaali.",
+    "yes": "Eeyyee",
+    "no": "Lakki",
+    "kind": {
+      "advance": "Liqii",
+      "payment": "Kaffaltii"
+    },
+    "sheet": {
+      "about": "Waa'ee",
+      "farmers": "Qotee bultoota",
+      "purchases": "Bittaa",
+      "advances": "Liqii fi kaffaltii",
+      "lots": "Lootii",
+      "grades": "Sadarkaa",
+      "seasons": "Waqtii"
+    },
+    "col": {
+      "id": "Eenyummeessaa",
+      "farmerNo": "Lakk. qotee bulaa",
+      "name": "Maqaa",
+      "kebele": "Ganda",
+      "phone": "Bilbila",
+      "active": "Hojii irra",
+      "created": "Kan galmaa'e",
+      "day": "Guyyaa",
+      "farmer": "Qotee bulaa",
+      "grade": "Sadarkaa",
+      "lot": "Lootii",
+      "kg": "Kiiloo",
+      "price": "Gatii kiiloo (qarshii)",
+      "amount": "Maallaqa (qarshii)",
+      "moisture": "Yaadannoo jiidhinaa",
+      "buyer": "Kan madaale",
+      "voidedAt": "Kan haqame",
+      "voidReason": "Sababa haquu",
+      "clientRef": "Eenyummeessaa bilbilaa",
+      "kind": "Gosa",
+      "method": "Mala kaffaltii",
+      "note": "Yaadannoo",
+      "recordedBy": "Kan galmeesse",
+      "status": "Haala",
+      "openedOn": "Kan banname",
+      "closedAt": "Kan cufame",
+      "dispatchedAt": "Kan ergame",
+      "dispatchedTo": "Kan itti ergame",
+      "code": "Koodii",
+      "startsOn": "Jalqaba",
+      "endsOn": "Xumura",
+      "bonus": "Boonasii kiiloo (qarshii)",
+      "ceiling": "Liqii kiiloo (qarshii)",
+      "opensOn": "Bittaan kan jalqabu"
+    },
+    "about": {
+      "field": "Wanta",
+      "value": "Gatii",
+      "business": "Dhaabbata",
+      "exportedAt": "Kan buufame",
+      "dates": "Guyyoota",
+      "datesNote": "Guyyoonni fi sa'aatiin akka lakkoofsa Awurooppaa, UTC tti, akkuma kuufamanitti.",
+      "sheet": "Fuula",
+      "rows": "Tarreewwan",
+      "truncated": "Tarreewwan {cap} jalqabaa qofa; garagalcha guutuu gaafadhu"
+    }
   }
 }

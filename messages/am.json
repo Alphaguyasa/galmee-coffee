@@ -304,5 +304,73 @@
     "farmerOwes": "አሁንም ያለብዎ ዕዳ",
     "signBuyer": "ገዢ",
     "signFarmer": "ገበሬ"
+  },
+  "export": {
+    "title": "የሁሉንም ቅጂ ያስቀምጡ",
+    "hint": "እያንዳንዱን ገበሬ፣ ግዢ፣ ቅድመ ክፍያ፣ ክፍያ፣ ሎት፣ ደረጃ እና ወቅት የያዘ አንድ የኤክሴል ፋይል። ማውረድ የሚችለው ባለቤቱ ብቻ ነው።",
+    "button": "ሁሉንም መረጃ አውርድ (ኤክሴል)",
+    "error": "ፋይሉን መስራት አልተቻለም። ግንኙነትዎን አረጋግጠው እንደገና ይሞክሩ።",
+    "yes": "አዎ",
+    "no": "አይ",
+    "kind": {
+      "advance": "ቅድመ ክፍያ",
+      "payment": "ክፍያ"
+    },
+    "sheet": {
+      "about": "ስለ ፋይሉ",
+      "farmers": "ገበሬዎች",
+      "purchases": "ግዢዎች",
+      "advances": "ቅድመ ክፍያና ክፍያ",
+      "lots": "ሎቶች",
+      "grades": "ደረጃዎች",
+      "seasons": "ወቅቶች"
+    },
+    "col": {
+      "id": "መለያ",
+      "farmerNo": "የገበሬ ቁጥር",
+      "name": "ስም",
+      "kebele": "ቀበሌ",
+      "phone": "ስልክ",
+      "active": "ንቁ",
+      "created": "የተመዘገበበት",
+      "day": "ቀን",
+      "farmer": "ገበሬ",
+      "grade": "ደረጃ",
+      "lot": "ሎት",
+      "kg": "ኪሎ",
+      "price": "ዋጋ በኪሎ (ብር)",
+      "amount": "ገንዘብ (ብር)",
+      "moisture": "የእርጥበት ማስታወሻ",
+      "buyer": "የመዘነው",
+      "voidedAt": "የተሰረዘበት",
+      "voidReason": "የመሰረዣ ምክንያት",
+      "clientRef": "የስልክ መለያ",
+      "kind": "ዓይነት",
+      "method": "የክፍያ መንገድ",
+      "note": "ማስታወሻ",
+      "recordedBy": "የመዘገበው",
+      "status": "ሁኔታ",
+      "openedOn": "የተከፈተበት",
+      "closedAt": "የተዘጋበት",
+      "dispatchedAt": "የተላከበት",
+      "dispatchedTo": "የተላከለት",
+      "code": "ኮድ",
+      "startsOn": "የሚጀምርበት",
+      "endsOn": "የሚያልቅበት",
+      "bonus": "ጉርሻ በኪሎ (ብር)",
+      "ceiling": "ቅድመ ክፍያ በኪሎ (ብር)",
+      "opensOn": "ግዢ የሚጀምርበት"
+    },
+    "about": {
+      "field": "ነገር",
+      "value": "ዋጋ",
+      "business": "ድርጅት",
+      "exportedAt": "የወረደበት",
+      "dates": "ቀኖች",
+      "datesNote": "ቀኖችና ሰዓቶች በፈረንጆች አቆጣጠር፣ በUTC፣ እንደተቀመጡት ናቸው።",
+      "sheet": "ሉህ",
+      "rows": "ረድፎች",
+      "truncated": "የመጀመሪያዎቹ {cap} ረድፎች ብቻ፤ ሙሉ ቅጂ ይጠይቁ"
+    }
   }
 }
