@@ -2,6 +2,8 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { coffeeErrorKey } from "@/lib/coffee-errors";
+import { advanceRisk, seasonWindow, type RiskBoard, type SeasonWindow } from "@/lib/advance-risk";
+import { addDays } from "@/lib/day";
 
 export type Result<T = void> = { ok: true; data: T } | { ok: false; error: string };
 
@@ -295,4 +297,74 @@ export async function getSeasonLetters(season: string, farmer?: string): Promise
     kg: toNumber(r.kg), bought: toNumber(r.bought), bonus: toNumber(r.bonus), ceiling: toNumber(r.ceiling),
     owes: toNumber(r.owes), available: toNumber(r.available),
   }));
+}
+
+/** Rows of one query, read in pages: the API returns at most 1000 rows at a time. */
+async function readAll<T>(page: (from: number, to: number) => PromiseLike<{ data: unknown; error: unknown }>, cap = 20_000): Promise<T[]> {
+  const rows: T[] = [];
+  for (let from = 0; from < cap; from += 1000) {
+    const { data, error } = await page(from, from + 999);
+    if (error) throw new Error("load rows");
+    const chunk = (data ?? []) as T[];
+    rows.push(...chunk);
+    if (chunk.length < 1000) break;
+  }
+  return rows;
+}
+
+/**
+ * Advance risk board (owner and manager): farmers whose advance is not yet covered by
+ * coffee, from the same balance the statement uses, with this season's deliveries.
+ */
+export async function getAdvanceRisk(today: string): Promise<RiskBoard & { window: SeasonWindow }> {
+  const supabase = await db();
+  const seasons = await listSeasons();
+  const opened = seasons.map((s) => s.opensOn).filter((d) => d <= today).sort().at(-1) ?? null;
+  const window = seasonWindow(today, opened);
+
+  type BalanceRow = { farmer_id: string; due: number | string };
+  type PurchaseRow = { farmer_id: string; purchased_on: string; kg: number | string; amount: number | string };
+  type AdvanceRow = { farmer_id: string; paid_on: string };
+  const [balances, farmers] = await Promise.all([
+    readAll<BalanceRow>((a, b) => supabase.from("cf_farmer_balances").select("farmer_id, due").lt("due", 0).order("farmer_id").range(a, b)),
+    readAll<FarmerRow>((a, b) => supabase.from("cf_farmers").select(FARMER_COLUMNS).order("id").range(a, b)),
+  ]);
+  if (balances.length === 0) return { rows: [], outstanding: 0, underwaterAmount: 0, underwaterFarmers: 0, window };
+  const owing = new Set(balances.map((b) => b.farmer_id));
+  const [purchases, advances] = await Promise.all([
+    readAll<PurchaseRow>((a, b) =>
+      supabase
+        .from("cf_purchases")
+        .select("farmer_id, purchased_on, kg, amount")
+        .is("voided_at", null)
+        .gte("purchased_on", window.from)
+        .lte("purchased_on", window.to)
+        .order("id")
+        .range(a, b),
+    ),
+    readAll<AdvanceRow>((a, b) =>
+      supabase
+        .from("cf_advances")
+        .select("farmer_id, paid_on")
+        .eq("kind", "advance")
+        .is("voided_at", null)
+        .gte("paid_on", addDays(window.from, -400))
+        .order("id")
+        .range(a, b),
+    ),
+  ]);
+  const byId = new Map(farmers.map((f) => [f.id, f]));
+  const board = advanceRisk({
+    farmers: balances.flatMap((b) => {
+      const f = byId.get(b.farmer_id);
+      return f ? [{ id: f.id, no: f.farmer_no, name: f.name, kebele: f.kebele, due: toNumber(b.due) }] : [];
+    }),
+    purchases: purchases
+      .filter((p) => owing.has(p.farmer_id))
+      .map((p) => ({ farmerId: p.farmer_id, day: p.purchased_on, kg: toNumber(p.kg), amount: toNumber(p.amount) })),
+    advances: advances.filter((a) => owing.has(a.farmer_id)).map((a) => ({ farmerId: a.farmer_id, day: a.paid_on })),
+    today,
+    window,
+  });
+  return { ...board, window };
 }
