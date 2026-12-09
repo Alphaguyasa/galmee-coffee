@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { coffeeErrorKey } from "@/lib/coffee-errors";
 import { advanceRisk, seasonWindow, type RiskBoard, type SeasonWindow } from "@/lib/advance-risk";
 import { addDays } from "@/lib/day";
+import type { ImportRow, KnownFarmer } from "@/lib/farmer-import";
 
 export type Result<T = void> = { ok: true; data: T } | { ok: false; error: string };
 
@@ -367,4 +368,29 @@ export async function getAdvanceRisk(today: string): Promise<RiskBoard & { windo
     window,
   });
   return { ...board, window };
+}
+
+/** Name, kebele and phone of every farmer in the book, to skip people already there on import. */
+export async function listKnownFarmers(): Promise<KnownFarmer[]> {
+  const supabase = await db();
+  const rows = await readAll<Pick<FarmerRow, "name" | "kebele" | "phone">>((a, b) =>
+    supabase.from("cf_farmers").select("name, kebele, phone").order("id").range(a, b),
+  );
+  return rows.map((r) => ({ name: r.name, kebele: r.kebele, phone: r.phone }));
+}
+
+/** Adds imported farmers through the same RPC as the form, five at a time; returns how many went in. */
+export async function importFarmers(rows: ImportRow[]): Promise<{ added: number; failed: number }> {
+  let added = 0;
+  let failed = 0;
+  for (let i = 0; i < rows.length; i += 5) {
+    const results = await Promise.all(
+      rows.slice(i, i + 5).map((r) => rpc<string>("cf_add_farmer", { p_name: r.name, p_kebele: r.kebele, p_phone: r.phone })),
+    );
+    for (const r of results) {
+      if (r.ok) added++;
+      else failed++;
+    }
+  }
+  return { added, failed };
 }

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import * as dal from "@/server/dal/coffee";
+import { MAX_IMPORT_CHARS, planImport } from "@/lib/farmer-import";
 import { getSession, getUserId } from "@/server/dal/session";
 import {
   advanceSchema,
@@ -178,4 +179,22 @@ export async function updateSeasonAction(_prev: ActionState, formData: FormData)
   revalidatePath("/setup");
   revalidatePath("/letters");
   return { done: true };
+}
+
+/** `error` is a key in the `farmerImport` message namespace. */
+export type ImportState = { error?: string; added?: number; skipped?: number; failed?: number } | undefined;
+
+/** Adds the farmers of a CSV file. Owner and manager only; the file is checked again here, never trusted from the browser. */
+export async function importFarmersAction(_prev: ImportState, formData: FormData): Promise<ImportState> {
+  const denied = await requireManager();
+  if (denied) return { error: "errorRole" };
+  const csv = formData.get("csv");
+  if (typeof csv !== "string" || csv.trim() === "") return { error: "errorEmpty" };
+  if (csv.length > MAX_IMPORT_CHARS) return { error: "errorTooBig" };
+  const plan = planImport(csv, await dal.listKnownFarmers());
+  if (plan.rows.length === 0) return { error: "errorNothing" };
+  const { added, failed } = await dal.importFarmers(plan.rows);
+  if (added === 0) return { error: "errorSave" };
+  revalidatePath("/farmers");
+  return { added, skipped: plan.problems.length, failed };
 }

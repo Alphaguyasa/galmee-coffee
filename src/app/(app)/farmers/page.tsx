@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Search, Users } from "lucide-react";
 import { addFarmerAction } from "@/actions/coffee";
@@ -10,12 +11,13 @@ import { Label } from "@/components/ui/label";
 import type { Locale } from "@/i18n/config";
 import { formatBirr, formatKg } from "@/lib/money";
 import { searchFarmers } from "@/server/dal/coffee";
+import { getSession } from "@/server/dal/session";
 
 export default async function FarmersPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const { q: qRaw } = await searchParams;
   const q = typeof qRaw === "string" ? qRaw.slice(0, 60) : "";
   const locale = (await getLocale()) as Locale;
-  const [t, { rows, more }] = await Promise.all([getTranslations("farmers"), searchFarmers(q)]);
+  const [t, { rows, more }, { profile }] = await Promise.all([getTranslations("farmers"), searchFarmers(q), getSession()]);
 
   return (
     <div className="grid gap-4">
@@ -49,6 +51,12 @@ export default async function FarmersPage({ searchParams }: { searchParams: Prom
         </ListSheet>
       )}
       {more ? <p className="text-sm text-muted-foreground">{t("more")}</p> : null}
+
+      {profile.role !== "staff" ? (
+        <Link href="/farmers/import" className="text-sm font-semibold text-primary underline underline-offset-4">
+          {t("importLink")}
+        </Link>
+      ) : null}
 
       <details className="rounded-md border bg-card p-3" open={rows.length === 0 && !q}>
         <summary className="cursor-pointer font-semibold">{t("add")}</summary>

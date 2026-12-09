@@ -146,7 +146,8 @@
     "addAction": "Qonnaan bulaa dabali",
     "name": "Maqaa guutuu",
     "kebele": "Ganda",
-    "phone": "Bilbila (yoo jiraate)"
+    "phone": "Bilbila (yoo jiraate)",
+    "importLink": "Qonnaan bultoonni keessan Excel keessa jiru? Tarree galchaa"
   },
   "statement": {
     "back": "Qonnaan bultoota hunda",
@@ -396,5 +397,34 @@
     "stripLast": "Buna dhumaa {date}, {days, plural, =0 {har'a} =1 {guyyaa 1 dura} other {guyyoota # dura}}",
     "stripNone": "Waqtii kana buna hin fidne; {days, plural, =0 {guyyaa 0} =1 {guyyaa 1} other {guyyoota #}} callise",
     "stripWarn": "Guyyaa 14 ol callise: liqii haaraa osoo hin kennin herregaan mari'adhaa."
+  },
+  "farmerImport": {
+    "title": "Qonnaan bultoota galchi",
+    "intro": "Excel ykn Google Sheets irraa qonnaan bultoota hedduu yeroo tokkotti galchaa. Duraan dursaa waraqaa sana CSV taasisaa olkaa'aa (File > Save as > CSV).",
+    "format": "Tarjaalee: maqaa, ganda, bilbila (sarara mata dureetiin ykn malee). Maqaa fi gandi barbaachisu. Qonnaan bulaan hundi lakkoofsa itti aanu argata.",
+    "file": "Faayilii CSV",
+    "fileHint": "Faayilii tokkoon hanga qonnaan bultoota {max}.",
+    "willAdd": "{count, plural, =0 {Qonnaan bulaan galu hin jiru} =1 {Qonnaan bulaa 1 ni gala} other {Qonnaan bultoonni # ni galu}}",
+    "andMore": "…fi kan biroo {count}",
+    "willSkip": "{count, plural, =1 {Sararri 1 ni darba:} other {Sararoonni # ni darbu:}}",
+    "problemLine": "Sarara {line}: {reason}",
+    "problem_name": "maqaan hin jiru ykn baay'ee dheeraa dha",
+    "problem_kebele": "gandi hin jiru ykn baay'ee dheeraa dha",
+    "problem_phone": "lakkoofsi bilbilaa hin beekamne",
+    "problem_duplicateInFile": "qonnaan bulaa sarara duraa wajjin tokko",
+    "problem_alreadyAFarmer": "galmee qonnaan bultootaa keessa jira (bilbila tokko, ykn maqaa tokko ganda tokko keessatti)",
+    "tooMany": "Qonnaan bultoota {max} jalqabaa qofatu gala. Kan hafan faayilii lammaffaan galchaa.",
+    "noPhoneColumn": "Tarjaan bilbilaa waan hin argamneef qonnaan bultoonni lakkoofsa bilbilaa malee galu.",
+    "add": "{count, plural, =1 {Qonnaan bulaa 1 galchi} other {Qonnaan bultoota # galchi}}",
+    "addNone": "Qonnaan bultoota galchi",
+    "done": "{count, plural, =1 {Qonnaan bulaan 1 gale.} other {Qonnaan bultoonni # galan.}}",
+    "doneSkipped": "{count, plural, =1 {Sararri 1 darbe.} other {Sararoonni # darban.}}",
+    "doneFailed": "{count, plural, =1 {Qonnaan bulaa 1 olkaa'uun hin danda'amne; harkaan galchaa.} other {Qonnaan bultoota # olkaa'uun hin danda'amne; harkaan galchaa.}}",
+    "toFarmers": "Qonnaan bultoota ilaali",
+    "errorRole": "Qonnaan bultoota galchuu kan danda'u abbaa qabeenyaa ykn hoggansa qofa.",
+    "errorEmpty": "Dura faayilii CSV filadhu.",
+    "errorTooBig": "Faayiliin kun baay'ee guddaa dha. Faayiloota hanga qonnaan bultoota 300 qabanitti qoodi.",
+    "errorNothing": "Faayilii kana keessaa qonnaan bulaan galuu danda'u hin jiru.",
+    "errorSave": "Olkaa'uun hin danda'amne. Walqunnamtii keessan mirkaneessaatii irra deebi'aa yaalaa."
   }
 }

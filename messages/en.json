@@ -146,7 +146,8 @@
     "addAction": "Add farmer",
     "name": "Full name",
     "kebele": "Kebele",
-    "phone": "Phone (optional)"
+    "phone": "Phone (optional)",
+    "importLink": "Have your farmers in Excel? Import the list"
   },
   "statement": {
     "back": "All farmers",
@@ -396,5 +397,34 @@
     "stripLast": "Last coffee {date}, {days, plural, =0 {today} =1 {1 day ago} other {# days ago}}",
     "stripNone": "No coffee this season; quiet for {days, plural, =0 {0 days} =1 {1 day} other {# days}}",
     "stripWarn": "Quiet for more than 14 days: talk it through with the statement before a new advance."
+  },
+  "farmerImport": {
+    "title": "Import farmers",
+    "intro": "Add many farmers at once from Excel or Google Sheets. Save the sheet as CSV first (File > Save as > CSV).",
+    "format": "Columns: name, kebele, phone (with or without a header row). Name and kebele are needed. Each farmer gets the next farmer number.",
+    "file": "CSV file",
+    "fileHint": "Up to {max} farmers per file.",
+    "willAdd": "{count, plural, =0 {No farmers to add} =1 {1 farmer will be added} other {# farmers will be added}}",
+    "andMore": "…and {count} more",
+    "willSkip": "{count, plural, =1 {1 line will be skipped:} other {# lines will be skipped:}}",
+    "problemLine": "Line {line}: {reason}",
+    "problem_name": "name missing or too long",
+    "problem_kebele": "kebele missing or too long",
+    "problem_phone": "phone number not recognised",
+    "problem_duplicateInFile": "same farmer as an earlier line",
+    "problem_alreadyAFarmer": "already in the farmer book (same phone, or same name in the same kebele)",
+    "tooMany": "Only the first {max} farmers are added. Import the rest in a second file.",
+    "noPhoneColumn": "No phone column was found, so farmers are added without phone numbers.",
+    "add": "{count, plural, =1 {Add 1 farmer} other {Add # farmers}}",
+    "addNone": "Add farmers",
+    "done": "{count, plural, =1 {1 farmer added.} other {# farmers added.}}",
+    "doneSkipped": "{count, plural, =1 {1 line was skipped.} other {# lines were skipped.}}",
+    "doneFailed": "{count, plural, =1 {1 farmer could not be saved; add them by hand.} other {# farmers could not be saved; add them by hand.}}",
+    "toFarmers": "See farmers",
+    "errorRole": "Only the owner or a manager can import farmers.",
+    "errorEmpty": "Pick a CSV file first.",
+    "errorTooBig": "This file is too big. Split it into files of up to 300 farmers.",
+    "errorNothing": "No farmer in this file can be added.",
+    "errorSave": "Could not save. Check your connection and try again."
   }
 }
