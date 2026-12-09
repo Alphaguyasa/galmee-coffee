@@ -130,7 +130,8 @@
     "goSetup": "Go to Setup",
     "needFarmers": "Register your first farmer before buying.",
     "goFarmers": "Go to Farmers",
-    "queued": "No connection. {kg} kg for {name} is saved on this phone and will be sent when the connection is back."
+    "queued": "No connection. {kg} kg for {name} is saved on this phone and will be sent when the connection is back.",
+    "printReceipt": "Print receipt"
   },
   "farmers": {
     "title": "Farmers",
@@ -426,5 +427,19 @@
     "errorTooBig": "This file is too big. Split it into files of up to 300 farmers.",
     "errorNothing": "No farmer in this file can be added.",
     "errorSave": "Could not save. Check your connection and try again."
+  },
+  "receipt": {
+    "title": "Coffee purchase",
+    "farmer": "Farmer: {name}",
+    "lot": "Lot {code}",
+    "moisture": "Moisture: {note}",
+    "number": "Receipt {no}",
+    "amount": "Amount",
+    "stillOwes": "Farmer still owes",
+    "nowDue": "Now due to the farmer",
+    "footer": "Keep this receipt. Thank you!",
+    "paperWidth": "Paper width",
+    "print": "Print receipt",
+    "next": "Next purchase"
   }
 }

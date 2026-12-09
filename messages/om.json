@@ -130,7 +130,8 @@
     "goSetup": "Gara Qindaa'inaa",
     "needFarmers": "Bittaa dura qonnaan bulaa jalqabaa galmeessi.",
     "goFarmers": "Gara Qonnaan bultootaa",
-    "queued": "Walqunnamtiin hin jiru. Kiiloon {kg} kan {name} bilbila kana irratti olkaa'ameera; yeroo walqunnamtiin deebi'u ni ergama."
+    "queued": "Walqunnamtiin hin jiru. Kiiloon {kg} kan {name} bilbila kana irratti olkaa'ameera; yeroo walqunnamtiin deebi'u ni ergama.",
+    "printReceipt": "Nagahee maxxansi"
   },
   "farmers": {
     "title": "Qonnaan bultoota",
@@ -426,5 +427,19 @@
     "errorTooBig": "Faayiliin kun baay'ee guddaa dha. Faayiloota hanga qonnaan bultoota 300 qabanitti qoodi.",
     "errorNothing": "Faayilii kana keessaa qonnaan bulaan galuu danda'u hin jiru.",
     "errorSave": "Olkaa'uun hin danda'amne. Walqunnamtii keessan mirkaneessaatii irra deebi'aa yaalaa."
+  },
+  "receipt": {
+    "title": "Bittaa bunaa",
+    "farmer": "Qonnaan bulaa: {name}",
+    "lot": "Lootii {code}",
+    "moisture": "Jiidhina: {note}",
+    "number": "Nagahee {no}",
+    "amount": "Hamma",
+    "stillOwes": "Liqii qonnaan bulaan qabu",
+    "nowDue": "Qonnaan bulaaf kan kaffalamu",
+    "footer": "Nagahee kana kuusaa. Galatoomaa!",
+    "paperWidth": "Bal'ina waraqaa",
+    "print": "Nagahee maxxansi",
+    "next": "Bittaa itti aanu"
   }
 }

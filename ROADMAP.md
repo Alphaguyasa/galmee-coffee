@@ -74,7 +74,8 @@ Out of scope: moisture-meter integrations and quality scoring beyond the free-te
 
 ## M5: Client ready
 
-- [ ] Receipt printing (58/80 mm thermal) and Telegram receipt
+- [x] Receipt printing (58/80 mm thermal): each weighing, from the "recorded" note on Buy
+- [ ] Telegram receipt
 - [x] Data import from Excel/CSV (farmer list: name, kebele, phone; Amharic, Afaan Oromo or English headers; people already in the book skipped)
 - [x] Export all tenant data to Excel (see M-after)
 - [x] Error monitoring hook (Sentry, DSN via env): server errors from pages, routes and actions

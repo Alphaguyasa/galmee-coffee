@@ -29,7 +29,10 @@ export default async function BuyPage({ searchParams }: { searchParams: Promise<
           <p className="flex items-center gap-2 font-semibold"><CheckCircle2 className="size-5 text-primary" aria-hidden />{t("recorded", { name: receipt.farmer })}</p>
           <p className="num text-sm">{formatKg(receipt.kg)} kg · {receipt.grade} · {t("lot", { code: receipt.lot })} · {formatBirr(receipt.amount, locale)}</p>
           <p className="num text-sm font-semibold">{receipt.due < 0 ? t("stillOwes", { amount: formatBirr(-receipt.due, locale) }) : t("nowDue", { amount: formatBirr(receipt.due, locale) })}</p>
-          <Link href={`/farmers/${receipt.farmerId}`} className="text-sm font-semibold text-primary underline underline-offset-4">{t("seeStatement")}</Link>
+          <div className="flex flex-wrap gap-x-4 gap-y-1">
+            <Link href={`/buy/receipt/${done}`} className="text-sm font-semibold text-primary underline underline-offset-4">{t("printReceipt")}</Link>
+            <Link href={`/farmers/${receipt.farmerId}`} className="text-sm font-semibold text-primary underline underline-offset-4">{t("seeStatement")}</Link>
+          </div>
         </section>
       ) : null}
       {grades.length === 0 ? (
