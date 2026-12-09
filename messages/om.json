@@ -104,7 +104,8 @@
     "byGrade": "Sadarkaan",
     "avgPrice": "Giddu galeessaan kiiloo tokkoof {price}",
     "weighings": "Madaallii",
-    "reports": "Gabaasa"
+    "reports": "Gabaasa",
+    "risk": "Liqii hin deebine"
   },
   "buy": {
     "title": "Bittaa galmeessi",
@@ -372,5 +373,24 @@
       "rows": "Tarreewwan",
       "truncated": "Tarreewwan {cap} jalqabaa qofa; garagalcha guutuu gaafadhu"
     }
+  },
+  "risk": {
+    "title": "Liqii hin deebine",
+    "season": "Waqtii kana, {from} irraa. Hammaanni herrega qonnaan bulaa tokkoon tokkoo irraa fudhatame.",
+    "closed": "Waqtiin {from} hanga {to} cufameera: kan hin kaffalamin itti fufa. Hammaanni herrega qonnaan bulaa tokkoon tokkoo irraa fudhatame.",
+    "out": "Liqii bunaan hin haguugamne",
+    "farmers": "{count, plural, =0 {qonnaan bulaan hin jiru} =1 {qonnaan bulaa 1} other {qonnaan bultoota #}}",
+    "underwater": "Kan liqii qabanii guyyaa {days} ol callisan",
+    "filter": "Agarsiisi",
+    "showAll": "Warra liqii qabu hunda",
+    "showUnderwater": "Warra callisan qofa",
+    "empty": "Qonnaan bulaan liqii qabu hin jiru. Waqtii gaarii.",
+    "emptyUnderwater": "Warri liqii qaban hundi ammallee buna fidaa jiru.",
+    "lastCoffee": "Buna dhumaa {date}",
+    "noCoffee": "Waqtii kana buna hin fidne",
+    "pace": "Saffisa isaa idileetiin torban {weeks} naannootti haguugama",
+    "paceUnknown": "Saffisni ammallee hin beekamu",
+    "quiet": "{days, plural, =0 {har'a} =1 {guyyaa 1} other {guyyoota #}}",
+    "hint": "Callisuu = guyyoota qonnaan bulaan buna dhumaa erga fidee ykn liqii erga fudhatee darban. Herrega ilaaluuf qonnaan bulaa tuqi."
   }
 }

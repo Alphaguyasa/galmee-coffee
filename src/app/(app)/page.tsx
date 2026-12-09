@@ -35,7 +35,12 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
         {formatBirr(totalAmount, locale)} · {t("farmers", { count: farmers })}
       </Readout>
 
-      {profile.role !== "staff" ? <Link href="/reports" className="text-sm font-semibold text-primary underline underline-offset-4">{t("reports")}</Link> : null}
+      {profile.role !== "staff" ? (
+        <div className="flex flex-wrap gap-x-4 gap-y-1">
+          <Link href="/reports" className="text-sm font-semibold text-primary underline underline-offset-4">{t("reports")}</Link>
+          <Link href="/risk" className="text-sm font-semibold text-primary underline underline-offset-4">{t("risk")}</Link>
+        </div>
+      ) : null}
 
       {grades.length === 0 ? (
         <EmptyState

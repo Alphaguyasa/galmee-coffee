@@ -104,7 +104,8 @@
     "byGrade": "By grade",
     "avgPrice": "Average {price} per kg",
     "weighings": "Weighings",
-    "reports": "Reports"
+    "reports": "Reports",
+    "risk": "Advances out"
   },
   "buy": {
     "title": "Record a purchase",
@@ -372,5 +373,24 @@
       "rows": "Rows",
       "truncated": "Only the first {cap} rows; ask for a full copy"
     }
+  },
+  "risk": {
+    "title": "Advances out",
+    "season": "This season, from {from}. Amounts come from each farmer's statement.",
+    "closed": "Season {from} to {to} is closed: what is still owed carries over. Amounts come from each farmer's statement.",
+    "out": "Advances not yet covered by coffee",
+    "farmers": "{count, plural, =0 {no farmers} =1 {1 farmer} other {# farmers}}",
+    "underwater": "Owe and quiet for more than {days} days",
+    "filter": "Show",
+    "showAll": "Everyone who owes",
+    "showUnderwater": "Quiet only",
+    "empty": "No farmer owes an advance. Good season.",
+    "emptyUnderwater": "Everyone who owes is still bringing coffee.",
+    "lastCoffee": "Last coffee {date}",
+    "noCoffee": "No coffee this season",
+    "pace": "Covered in about {weeks} weeks at their usual pace",
+    "paceUnknown": "Pace not known yet",
+    "quiet": "{days, plural, =0 {today} =1 {1 day} other {# days}}",
+    "hint": "Quiet = days since the farmer last brought coffee or took an advance. Tap a farmer for the statement to talk it through."
   }
 }
