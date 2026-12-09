@@ -391,6 +391,10 @@
     "pace": "Saffisa isaa idileetiin torban {weeks} naannootti haguugama",
     "paceUnknown": "Saffisni ammallee hin beekamu",
     "quiet": "{days, plural, =0 {har'a} =1 {guyyaa 1} other {guyyoota #}}",
-    "hint": "Callisuu = guyyoota qonnaan bulaan buna dhumaa erga fidee ykn liqii erga fudhatee darban. Herrega ilaaluuf qonnaan bulaa tuqi."
+    "hint": "Callisuu = guyyoota qonnaan bulaan buna dhumaa erga fidee ykn liqii erga fudhatee darban. Herrega ilaaluuf qonnaan bulaa tuqi.",
+    "stripOwes": "Liqii bunaan hin haguugamne {amount} qaba",
+    "stripLast": "Buna dhumaa {date}, {days, plural, =0 {har'a} =1 {guyyaa 1 dura} other {guyyoota # dura}}",
+    "stripNone": "Waqtii kana buna hin fidne; {days, plural, =0 {guyyaa 0} =1 {guyyaa 1} other {guyyoota #}} callise",
+    "stripWarn": "Guyyaa 14 ol callise: liqii haaraa osoo hin kennin herregaan mari'adhaa."
   }
 }

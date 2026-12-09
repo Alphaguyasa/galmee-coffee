@@ -391,6 +391,10 @@
     "pace": "Covered in about {weeks} weeks at their usual pace",
     "paceUnknown": "Pace not known yet",
     "quiet": "{days, plural, =0 {today} =1 {1 day} other {# days}}",
-    "hint": "Quiet = days since the farmer last brought coffee or took an advance. Tap a farmer for the statement to talk it through."
+    "hint": "Quiet = days since the farmer last brought coffee or took an advance. Tap a farmer for the statement to talk it through.",
+    "stripOwes": "Owes {amount} in advances not yet covered by coffee",
+    "stripLast": "Last coffee {date}, {days, plural, =0 {today} =1 {1 day ago} other {# days ago}}",
+    "stripNone": "No coffee this season; quiet for {days, plural, =0 {0 days} =1 {1 day} other {# days}}",
+    "stripWarn": "Quiet for more than 14 days: talk it through with the statement before a new advance."
   }
 }

@@ -136,3 +136,34 @@ export function advanceRisk({
     underwaterFarmers: under.length,
   };
 }
+
+/** A statement line as the farmer page has it. */
+export type RiskStatementLine = { day: string; entry: "purchase" | "advance" | "payment"; kg: number | null; credit: number; voided: boolean };
+
+/** The same risk numbers for one farmer, from their statement lines; null when they owe nothing. */
+export function farmerRisk({
+  farmer,
+  lines,
+  today,
+  window,
+  stallDays = DEFAULT_STALL_DAYS,
+}: {
+  farmer: RiskFarmer;
+  lines: RiskStatementLine[];
+  today: string;
+  window: SeasonWindow;
+  stallDays?: number;
+}): RiskRow | null {
+  const live = lines.filter((l) => !l.voided);
+  const board = advanceRisk({
+    farmers: [farmer],
+    purchases: live
+      .filter((l) => l.entry === "purchase" && l.kg !== null)
+      .map((l) => ({ farmerId: farmer.id, day: l.day, kg: l.kg ?? 0, amount: l.credit })),
+    advances: live.filter((l) => l.entry === "advance").map((l) => ({ farmerId: farmer.id, day: l.day })),
+    today,
+    window,
+    stallDays,
+  });
+  return board.rows[0] ?? null;
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { advanceRisk, seasonWindow, type RiskFarmer, type RiskPurchase } from "./advance-risk";
+import { advanceRisk, farmerRisk, seasonWindow, type RiskFarmer, type RiskPurchase } from "./advance-risk";
 import { addDays } from "./day";
 
 const TODAY = "2026-12-09"; // Hidar 30, 2019 — in season
@@ -106,5 +106,26 @@ describe("advanceRisk", () => {
     });
     expect(board.rows.map((r) => r.farmerId)).toEqual(["c", "b", "a"]);
     expect(board).toMatchObject({ outstanding: 14000, underwaterAmount: 5000, underwaterFarmers: 2 });
+  });
+});
+
+describe("farmerRisk", () => {
+  const f = farmer({ due: -2500 });
+  it("reads the farmer's own statement lines, voided ones left out", () => {
+    const row = farmerRisk({
+      farmer: f,
+      lines: [
+        { day: "2026-10-01", entry: "advance", kg: null, credit: 0, voided: false },
+        { day: addDays(TODAY, -20), entry: "purchase", kg: 25, credit: 2500, voided: false },
+        { day: addDays(TODAY, -2), entry: "purchase", kg: 99, credit: 9900, voided: true },
+      ],
+      today: TODAY,
+      window: WINDOW,
+    })!;
+    expect(row).toMatchObject({ outstanding: 2500, kgSeason: 25, daysStale: 20, underwater: true, weeksToRecover: 1 });
+  });
+
+  it("is null when the farmer owes nothing", () => {
+    expect(farmerRisk({ farmer: farmer({ due: 300 }), lines: [], today: TODAY, window: WINDOW })).toBeNull();
   });
 });

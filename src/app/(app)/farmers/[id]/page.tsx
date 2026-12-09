@@ -6,12 +6,15 @@ import { recordAdvanceAction, updateFarmerAction, voidEntryAction } from "@/acti
 import { ActionForm } from "@/components/coffee/action-form";
 import { SelectField, selectClass } from "@/components/coffee/fields";
 import { Readout } from "@/components/coffee/readout";
+import { RiskStrip } from "@/components/coffee/risk-strip";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { Locale } from "@/i18n/config";
+import { farmerRisk, seasonWindow } from "@/lib/advance-risk";
+import { addisToday } from "@/lib/day";
 import { formatEthiopianDate } from "@/lib/ethiopian-date";
 import { formatBirr, formatKg } from "@/lib/money";
-import { getFarmer } from "@/server/dal/coffee";
+import { getFarmer, listSeasons } from "@/server/dal/coffee";
 import { getSession } from "@/server/dal/session";
 import { idSchema, METHODS } from "@/server/validation";
 
@@ -20,9 +23,17 @@ export default async function FarmerPage({ params }: { params: Promise<{ id: str
   const id = idSchema.safeParse(idRaw).data;
   if (!id) notFound();
   const locale = (await getLocale()) as Locale;
-  const [t, tMethods, data, { profile }] = await Promise.all([getTranslations("statement"), getTranslations("methods"), getFarmer(id), getSession()]);
+  const [t, tMethods, data, { profile }, seasons] = await Promise.all([getTranslations("statement"), getTranslations("methods"), getFarmer(id), getSession(), listSeasons()]);
   if (!data) notFound();
   const { farmer, balance, lines } = data;
+  const today = addisToday();
+  const opened = seasons.map((s) => s.opensOn).filter((d) => d <= today).sort().at(-1) ?? null;
+  const risk = farmerRisk({
+    farmer: { id: farmer.id, no: farmer.no, name: farmer.name, kebele: farmer.kebele, due: balance.due },
+    lines,
+    today,
+    window: seasonWindow(today, opened),
+  });
   const canManage = profile.role !== "staff";
   const newestFirst = [...lines].reverse();
 
@@ -40,6 +51,7 @@ export default async function FarmerPage({ params }: { params: Promise<{ id: str
 
       <section className="grid gap-3 rounded-md border bg-card p-3 print:hidden">
         <h2 className="font-semibold">{t("giveMoney")}</h2>
+        {risk ? <RiskStrip row={risk} locale={locale} /> : null}
         <ActionForm action={recordAdvanceAction} submitLabel={t("recordMoney")} doneLabel={t("moneyRecorded")} className="grid gap-3 md:grid-cols-2">
           <input type="hidden" name="farmer" value={farmer.id} />
           <div className="grid gap-2">
