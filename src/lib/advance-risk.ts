@@ -26,10 +26,18 @@ export type RiskRow = {
   /** Outstanding ÷ (weekly kg × this season's average price), null without deliveries. */
   weeksToRecover: number | null;
   underwater: boolean;
+  /** Kilos this farmer brought last season. */
+  lastSeasonKg: number;
+  /** Kilos still expected this season: last season's kilos × the share of last season still to come. Null off-season or without last season. */
+  expectedKg: number | null;
+  /** Advance left at season end if the expected kilos come in at this season's price (positive = still owed). Null when not forecast. */
+  projected: number | null;
 };
 
 export type RiskBoard = {
   rows: RiskRow[];
+  /** Share of last season's kilos that came after today's date last year (the season curve), or null. */
+  shareRemaining: number | null;
   outstanding: number;
   underwaterAmount: number;
   underwaterFarmers: number;
@@ -60,6 +68,26 @@ export function seasonWindow(today: string, opensOn?: string | null): SeasonWind
   return { from, to: inSeason ? today : yekatit30, inSeason };
 }
 
+/** The same buying window one Ethiopian year earlier (Meskerem 1 to Yekatit 30). */
+export function lastSeasonWindow(window: SeasonWindow): SeasonWindow {
+  const { year } = toEthiopian(parseGregorian(window.from));
+  return {
+    from: isoOfJdn(ethiopianToJdn({ year: year - 1, month: 1, day: 1 })),
+    to: isoOfJdn(ethiopianToJdn({ year: year - 1, month: 6, day: 30 })),
+    inSeason: false,
+  };
+}
+
+/** Today's place on last season's curve: the share of last season's kilos bought after this Ethiopian day. */
+export function shareOfSeasonRemaining(lastSeason: RiskPurchase[], today: string): number | null {
+  const total = lastSeason.reduce((s, p) => s + p.kg, 0);
+  if (total <= 0) return null;
+  const e = toEthiopian(parseGregorian(today));
+  const sameDayLastYear = isoOfJdn(ethiopianToJdn({ year: e.year - 1, month: e.month, day: Math.min(e.day, 30) }));
+  const after = lastSeason.filter((p) => p.day > sameDayLastYear).reduce((s, p) => s + p.kg, 0);
+  return after / total;
+}
+
 function median(values: number[]): number | null {
   if (values.length === 0) return null;
   const s = [...values].sort((a, b) => a - b);
@@ -80,6 +108,7 @@ export function advanceRisk({
   today,
   window,
   stallDays = DEFAULT_STALL_DAYS,
+  lastSeason = [],
 }: {
   farmers: RiskFarmer[];
   purchases: RiskPurchase[];
@@ -87,8 +116,14 @@ export function advanceRisk({
   today: string;
   window: SeasonWindow;
   stallDays?: number;
+  /** Every weighing of last season (all farmers), for the season curve and each farmer's last-season kilos. */
+  lastSeason?: RiskPurchase[];
 }): RiskBoard {
   const inWindow = (d: string) => d >= window.from && d <= window.to;
+  const shareRemaining = window.inSeason ? shareOfSeasonRemaining(lastSeason, today) : null;
+  const seasonKg = purchases.filter((p) => inWindow(p.day)).reduce((s, p) => s + p.kg, 0);
+  const seasonValue = purchases.filter((p) => inWindow(p.day)).reduce((s, p) => s + p.amount, 0);
+  const overallPrice = seasonKg > 0 ? seasonValue / seasonKg : null;
   const rows: RiskRow[] = [];
   for (const f of farmers) {
     const outstanding = cents(Math.max(0, -f.due));
@@ -112,6 +147,11 @@ export function advanceRisk({
     const avgPrice = kgSeason > 0 ? valueSeason / kgSeason : 0;
     const weeksToRecover = weeklyKg && avgPrice > 0 ? Math.round((outstanding / (weeklyKg * avgPrice)) * 10) / 10 : null;
 
+    const lastSeasonKg = lastSeason.filter((p) => p.farmerId === f.id).reduce((s, p) => s + p.kg, 0);
+    const price = avgPrice > 0 ? avgPrice : overallPrice;
+    const expectedKg = shareRemaining !== null && lastSeasonKg > 0 ? Math.round(lastSeasonKg * shareRemaining * 10) / 10 : null;
+    const projected = expectedKg !== null && price ? cents(outstanding - expectedKg * price) : null;
+
     rows.push({
       farmerId: f.id,
       no: f.no,
@@ -125,12 +165,25 @@ export function advanceRisk({
       weeklyKg,
       weeksToRecover,
       underwater: daysStale > stallDays,
+      lastSeasonKg,
+      expectedKg,
+      projected,
     });
   }
-  rows.sort((a, b) => Number(b.underwater) - Number(a.underwater) || b.outstanding - a.outstanding || a.no - b.no);
+  // In season, farmers who will still owe at season end come first (biggest shortfall first),
+  // while a visit can still change it; then the quiet ones; then by amount.
+  const shortfall = (r: RiskRow) => (r.projected !== null && r.projected > 0 ? r.projected : 0);
+  rows.sort(
+    (a, b) =>
+      shortfall(b) - shortfall(a) ||
+      Number(b.underwater) - Number(a.underwater) ||
+      b.outstanding - a.outstanding ||
+      a.no - b.no,
+  );
   const under = rows.filter((r) => r.underwater);
   return {
     rows,
+    shareRemaining,
     outstanding: cents(rows.reduce((s, r) => s + r.outstanding, 0)),
     underwaterAmount: cents(under.reduce((s, r) => s + r.outstanding, 0)),
     underwaterFarmers: under.length,

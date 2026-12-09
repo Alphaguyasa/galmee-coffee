@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { advanceRisk, farmerRisk, seasonWindow, type RiskFarmer, type RiskPurchase } from "./advance-risk";
+import { advanceRisk, farmerRisk, lastSeasonWindow, seasonWindow, shareOfSeasonRemaining, type RiskFarmer, type RiskPurchase } from "./advance-risk";
 import { addDays } from "./day";
 
 const TODAY = "2026-12-09"; // Hidar 30, 2019 — in season
@@ -127,5 +127,56 @@ describe("farmerRisk", () => {
 
   it("is null when the farmer owes nothing", () => {
     expect(farmerRisk({ farmer: farmer({ due: 300 }), lines: [], today: TODAY, window: WINDOW })).toBeNull();
+  });
+});
+
+describe("season-end forecast", () => {
+  // Last season (2018): Meskerem 1 = 2025-09-11. Today (Hidar 30, 2019) matches 2025-12-09 last year.
+  const lastSeason: RiskPurchase[] = [
+    buy("2025-10-01", 400, 100, "other"), // before the same day last year
+    buy("2025-12-20", 600, 100, "other"), // after it → 60% of last season still to come
+    buy("2025-10-05", 120, 100, "bonsa"),
+    buy("2026-01-10", 180, 100, "bonsa"), // Bonsa brought 300 kg last season
+  ];
+
+  it("reads today's place on last season's curve", () => {
+    // all kilos: 1300; after 2025-12-09: 780 → 0.6
+    expect(shareOfSeasonRemaining(lastSeason, TODAY)).toBeCloseTo(0.6);
+    expect(shareOfSeasonRemaining([], TODAY)).toBeNull();
+    expect(lastSeasonWindow(WINDOW)).toEqual({ from: "2025-09-11", to: "2026-03-09", inSeason: false });
+  });
+
+  it("projects what a farmer will still owe at season end and puts them first", () => {
+    const board = advanceRisk({
+      farmers: [
+        farmer({ id: "quiet", no: 1, due: -1000 }),
+        farmer({ id: "bonsa", no: 2, name: "Bonsa Gemeda", due: -20100 }),
+      ],
+      purchases: [buy(addDays(TODAY, -2), 10, 100, "bonsa"), buy(addDays(TODAY, -30), 5, 100, "quiet")],
+      advances: [],
+      today: TODAY,
+      window: WINDOW,
+      lastSeason,
+    });
+    expect(board.shareRemaining).toBeCloseTo(0.6);
+    const bonsa = board.rows[0];
+    expect(bonsa.farmerId).toBe("bonsa"); // not quiet, but short at season end
+    expect(bonsa.lastSeasonKg).toBe(300);
+    expect(bonsa.expectedKg).toBe(180);
+    expect(bonsa.projected).toBe(2100); // 20,100 − 180 kg × 100 birr
+    expect(board.rows[1]).toMatchObject({ farmerId: "quiet", underwater: true, expectedKg: null, projected: null });
+  });
+
+  it("does not forecast off-season", () => {
+    const board = advanceRisk({
+      farmers: [farmer({ id: "bonsa", due: -500 })],
+      purchases: [],
+      advances: [],
+      today: "2027-04-20",
+      window: seasonWindow("2027-04-20"),
+      lastSeason,
+    });
+    expect(board.shareRemaining).toBeNull();
+    expect(board.rows[0].projected).toBeNull();
   });
 });

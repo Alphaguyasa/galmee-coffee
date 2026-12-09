@@ -2,7 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { coffeeErrorKey } from "@/lib/coffee-errors";
-import { advanceRisk, seasonWindow, type RiskBoard, type SeasonWindow } from "@/lib/advance-risk";
+import { advanceRisk, lastSeasonWindow, seasonWindow, type RiskBoard, type SeasonWindow } from "@/lib/advance-risk";
 import { addDays } from "@/lib/day";
 import type { ImportRow, KnownFarmer } from "@/lib/farmer-import";
 
@@ -330,19 +330,23 @@ export async function getAdvanceRisk(today: string): Promise<RiskBoard & { windo
     readAll<BalanceRow>((a, b) => supabase.from("cf_farmer_balances").select("farmer_id, due").lt("due", 0).order("farmer_id").range(a, b)),
     readAll<FarmerRow>((a, b) => supabase.from("cf_farmers").select(FARMER_COLUMNS).order("id").range(a, b)),
   ]);
-  if (balances.length === 0) return { rows: [], outstanding: 0, underwaterAmount: 0, underwaterFarmers: 0, window };
+  if (balances.length === 0) return { rows: [], shareRemaining: null, outstanding: 0, underwaterAmount: 0, underwaterFarmers: 0, window };
   const owing = new Set(balances.map((b) => b.farmer_id));
-  const [purchases, advances] = await Promise.all([
+  const last = lastSeasonWindow(window);
+  const purchasesBetween = (from: string, to: string) =>
     readAll<PurchaseRow>((a, b) =>
       supabase
         .from("cf_purchases")
         .select("farmer_id, purchased_on, kg, amount")
         .is("voided_at", null)
-        .gte("purchased_on", window.from)
-        .lte("purchased_on", window.to)
+        .gte("purchased_on", from)
+        .lte("purchased_on", to)
         .order("id")
         .range(a, b),
-    ),
+    );
+  const [purchases, lastSeason, advances] = await Promise.all([
+    purchasesBetween(window.from, window.to),
+    window.inSeason ? purchasesBetween(last.from, last.to) : Promise.resolve([] as PurchaseRow[]),
     readAll<AdvanceRow>((a, b) =>
       supabase
         .from("cf_advances")
@@ -360,12 +364,11 @@ export async function getAdvanceRisk(today: string): Promise<RiskBoard & { windo
       const f = byId.get(b.farmer_id);
       return f ? [{ id: f.id, no: f.farmer_no, name: f.name, kebele: f.kebele, due: toNumber(b.due) }] : [];
     }),
-    purchases: purchases
-      .filter((p) => owing.has(p.farmer_id))
-      .map((p) => ({ farmerId: p.farmer_id, day: p.purchased_on, kg: toNumber(p.kg), amount: toNumber(p.amount) })),
+    purchases: purchases.map((p) => ({ farmerId: p.farmer_id, day: p.purchased_on, kg: toNumber(p.kg), amount: toNumber(p.amount) })),
     advances: advances.filter((a) => owing.has(a.farmer_id)).map((a) => ({ farmerId: a.farmer_id, day: a.paid_on })),
     today,
     window,
+    lastSeason: lastSeason.map((p) => ({ farmerId: p.farmer_id, day: p.purchased_on, kg: toNumber(p.kg), amount: toNumber(p.amount) })),
   });
   return { ...board, window };
 }
