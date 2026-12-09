@@ -85,6 +85,13 @@ export default async function RiskPage({ searchParams }: { searchParams: Promise
                   <span className="num">
                     {r.weeksToRecover === null ? t("paceUnknown") : t("pace", { weeks: r.weeksToRecover })}
                   </span>
+                  {r.projected !== null && r.expectedKg !== null ? (
+                    <span className={cn("num", r.projected > 0 && "font-semibold text-urgent")}>
+                      {r.projected > 0
+                        ? t("endShort", { kg: formatKg(r.expectedKg), amount: birr(r.projected) })
+                        : t("endCovered", { kg: formatKg(r.expectedKg) })}
+                    </span>
+                  ) : null}
                 </>
               }
               right={
@@ -100,6 +107,9 @@ export default async function RiskPage({ searchParams }: { searchParams: Promise
         </ListSheet>
       )}
       <p className="text-sm text-muted-foreground">{t("hint")}</p>
+      {board.shareRemaining !== null ? (
+        <p className="num text-sm text-muted-foreground">{t("curve", { percent: Math.round(board.shareRemaining * 100) })}</p>
+      ) : null}
     </div>
   );
 }

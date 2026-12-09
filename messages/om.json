@@ -397,7 +397,10 @@
     "stripOwes": "Liqii bunaan hin haguugamne {amount} qaba",
     "stripLast": "Buna dhumaa {date}, {days, plural, =0 {har'a} =1 {guyyaa 1 dura} other {guyyoota # dura}}",
     "stripNone": "Waqtii kana buna hin fidne; {days, plural, =0 {guyyaa 0} =1 {guyyaa 1} other {guyyoota #}} callise",
-    "stripWarn": "Guyyaa 14 ol callise: liqii haaraa osoo hin kennin herregaan mari'adhaa."
+    "stripWarn": "Guyyaa 14 ol callise: liqii haaraa osoo hin kennin herregaan mari'adhaa.",
+    "endShort": "Dhuma waqtii: kg {kg} naannoo ammallee ni eegama, liqiin {amount} naannoo ni hafa. Dafaa daawwadhaa.",
+    "endCovered": "Dhuma waqtii: kg {kg} naannoo ammallee ni eegama, liqii haguuguuf gaha.",
+    "curve": "Waqtii darbe, bunni {percent}% guyyaa kanaa booda dhufe. Qonnaan bultoonni dhuma waqtiitti liqii qaban dursanii tarreeffamaniiru."
   },
   "farmerImport": {
     "title": "Qonnaan bultoota galchi",

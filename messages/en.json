@@ -397,7 +397,10 @@
     "stripOwes": "Owes {amount} in advances not yet covered by coffee",
     "stripLast": "Last coffee {date}, {days, plural, =0 {today} =1 {1 day ago} other {# days ago}}",
     "stripNone": "No coffee this season; quiet for {days, plural, =0 {0 days} =1 {1 day} other {# days}}",
-    "stripWarn": "Quiet for more than 14 days: talk it through with the statement before a new advance."
+    "stripWarn": "Quiet for more than 14 days: talk it through with the statement before a new advance.",
+    "endShort": "Season end: about {kg} kg still expected, still owes about {amount}. Visit soon.",
+    "endCovered": "Season end: about {kg} kg still expected, enough to cover it.",
+    "curve": "Last season, {percent}% of the coffee came after this date. Farmers who will still owe at season end are listed first."
   },
   "farmerImport": {
     "title": "Import farmers",

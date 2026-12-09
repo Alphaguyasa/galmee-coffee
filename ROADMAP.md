@@ -20,6 +20,7 @@
 - [x] Season opening letter per farmer (print): last season's kilos, bonus, advance available, opening day
 - [x] Advance risk board (owner/manager): advances not yet covered by coffee, farmers quiet for more than 14 days first, recovery pace, tap through to the statement
 - [x] Risk strip on the farmer page and before giving a new advance
+- [x] Season-end forecast on the risk board: kilos still expected from last season's curve, who will still owe at season end listed first
 - [ ] Season dates and quiet-days setting per business (default Meskerem 1 to Yekatit 30, 14 days)
 
 Out of scope: moisture-meter integrations and quality scoring beyond the free-text moisture note; a second calendar screen (the Ethiopian date is already shown everywhere).
