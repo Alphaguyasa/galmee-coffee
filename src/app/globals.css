@@ -150,15 +150,26 @@
   }
 }
 
-/* 58 mm thermal receipt: ReceiptPreview prints alone, everything else hides. */
+/* 58 or 80 mm thermal receipt: ReceiptPreview prints alone, everything else hides. */
 @media print {
-  body:has(.receipt-58) > *:not(:has(.receipt-58)) {
+  body:has(.receipt-58) > *:not(:has(.receipt-58)),
+  body:has(.receipt-80) > *:not(:has(.receipt-80)) {
     display: none !important;
+  }
+  .receipt-58,
+  .receipt-80 {
+    margin: 0;
+    border: 0;
+    padding: 2mm;
+    max-width: none;
+    color: #000;
+    background: #fff;
   }
   .receipt-58 {
     width: 58mm;
-    color: #000;
-    background: #fff;
+  }
+  .receipt-80 {
+    width: 80mm;
   }
 }
 
