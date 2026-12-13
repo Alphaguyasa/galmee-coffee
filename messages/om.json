@@ -248,7 +248,10 @@
     "moneyOut": "Maallaqa qonnaan bultootaaf kenname",
     "advanced": "Liqii",
     "paid": "Kaffaltii",
-    "export": "CSV buusi"
+    "export": "CSV buusi",
+    "byClerk": "Galmeessaan",
+    "clerkLine": "Madaallii {count}",
+    "formerClerk": "Hojjetaa duraanii"
   },
   "letters": {
     "title": "Xalayaawwan banaa yeroo",

@@ -10,7 +10,7 @@ import { formatEthiopianDate } from "@/lib/ethiopian-date";
 import { formatBirr, formatKg } from "@/lib/money";
 import { periodRange, PERIODS, type Period } from "@/lib/period";
 import { cn } from "@/lib/utils";
-import { periodReport } from "@/server/dal/coffee";
+import { periodReport, purchasesByClerk } from "@/server/dal/coffee";
 import { getSession } from "@/server/dal/session";
 
 /** The owner's one-file copy of every record (served by /reports/export-all). */
@@ -20,7 +20,7 @@ async function ExportAll() {
     <section aria-labelledby="export-all" className="grid gap-2 border-t pt-5 md:max-w-md">
       <h2 id="export-all" className="text-lg font-bold">{t("title")}</h2>
       <p className="text-muted-foreground">{t("hint")}</p>
-      <a href="/reports/export-all" download className={cn(buttonVariants({ variant: "outline", size: "lg" }), "justify-self-start")}>
+      <a href="/reports/export-all" download className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-auto min-h-11 max-w-full justify-self-start py-2 whitespace-normal")}>
         <Download aria-hidden className="size-4" />
         {t("button")}
       </a>
@@ -35,17 +35,17 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
   const period: Period = PERIODS.find((p) => p === raw) ?? "today";
   const { from, to } = periodRange(period, addisToday());
   const locale = (await getLocale()) as Locale;
-  const [t, report] = await Promise.all([getTranslations("reports"), periodReport(from, to)]);
+  const [t, report, clerks] = await Promise.all([getTranslations("reports"), periodReport(from, to), purchasesByClerk(from, to)]);
   const totalKg = report.grades.reduce((sum, g) => sum + g.kg, 0);
   const totalAmount = report.grades.reduce((sum, g) => sum + g.amount, 0);
 
   return (
-    <div className="grid gap-4">
+    <div className="grid gap-4 *:min-w-0">
       <h1 className="text-[1.5625rem] leading-tight font-bold">{t("title")}</h1>
       <nav aria-label={t("title")} className="grid grid-cols-3 gap-2">
         {PERIODS.map((p) => (
           <Link key={p} href={`/reports?period=${p}`} aria-current={p === period ? "page" : undefined}
-            className={cn("flex min-h-12 items-center justify-center rounded-md border bg-card px-2 text-center text-sm", p === period && "border-primary bg-accent font-semibold")}>
+            className={cn("flex min-h-12 min-w-0 items-center justify-center rounded-md border bg-card px-2 text-center text-sm break-words hyphens-auto", p === period && "border-primary bg-accent font-semibold")}>
             {t(p)}
           </Link>
         ))}
@@ -70,6 +70,24 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
           </ul>
         </section>
       )}
+
+      {clerks.length > 0 ? (
+        <section className="grid gap-2" aria-labelledby="by-clerk">
+          <h2 id="by-clerk" className="font-semibold">{t("byClerk")}</h2>
+          <ul className="grid gap-2 md:grid-cols-2">
+            {clerks.map((c) => (
+              <li key={c.userId} className="grid gap-1 rounded-md border bg-card p-3">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="min-w-0 break-words font-semibold">{c.fullName ?? t("formerClerk")}</span>
+                  <span className="num text-xl font-bold whitespace-nowrap">{formatKg(c.kg)} kg</span>
+                </div>
+                <p className="num text-sm">{formatBirr(c.amount, locale)}</p>
+                <p className="num text-sm text-muted-foreground">{t("clerkLine", { count: c.weighings })}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <section className="grid gap-1 rounded-md border bg-card p-3">
         <h2 className="font-semibold">{t("moneyOut")}</h2>

@@ -248,7 +248,10 @@
     "moneyOut": "Money given to farmers",
     "advanced": "Advances",
     "paid": "Payments",
-    "export": "Download CSV"
+    "export": "Download CSV",
+    "byClerk": "By clerk",
+    "clerkLine": "{count, plural, one {# weighing} other {# weighings}}",
+    "formerClerk": "Former staff member"
   },
   "letters": {
     "title": "Season opening letters",

@@ -14,7 +14,8 @@
 - [ ] Collection-point field on purchases + per-point report
 - [x] Season settlement sheet per farmer (print)
 - [ ] Owner evening Telegram summary
-- [ ] Staff invite + per-clerk purchase report
+- [ ] Staff invite
+- [x] Per-clerk purchase report on Reports (weighings, kilos and money per clerk for today, this week or this Ethiopian month)
 - [ ] Lot dispatch: buyer, price realized, margin per lot
 - [x] Export-all to Excel
 - [x] Season opening letter per farmer (print): last season's kilos, bonus, advance available, opening day

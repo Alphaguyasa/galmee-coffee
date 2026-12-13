@@ -5,6 +5,7 @@ import { coffeeErrorKey } from "@/lib/coffee-errors";
 import { advanceRisk, lastSeasonWindow, seasonWindow, type RiskBoard, type SeasonWindow } from "@/lib/advance-risk";
 import { addDays } from "@/lib/day";
 import type { ImportRow, KnownFarmer } from "@/lib/farmer-import";
+import { byClerk, type ClerkLine, type ClerkPurchaseRow } from "@/lib/by-clerk";
 
 export type Result<T = void> = { ok: true; data: T } | { ok: false; error: string };
 
@@ -190,6 +191,26 @@ export async function periodReport(from: string, to: string): Promise<PeriodRepo
     advanced: toNumber(m.advanced),
     paid: toNumber(m.paid),
   };
+}
+
+/** Purchases in the period per clerk (who recorded the weighing), read in pages of 1000, at most 20,000. */
+export async function purchasesByClerk(from: string, to: string): Promise<ClerkLine[]> {
+  const supabase = await db();
+  const rows: ClerkPurchaseRow[] = [];
+  for (let page = 0; page < 20; page++) {
+    const { data, error } = await supabase
+      .from("cf_purchases")
+      .select("id, created_by, kg, amount")
+      .gte("purchased_on", from).lte("purchased_on", to).is("voided_at", null)
+      .order("id").range(page * 1000, page * 1000 + 999);
+    if (error) throw new Error("load clerks");
+    rows.push(...(data as ClerkPurchaseRow[]));
+    if (data.length < 1000) break;
+  }
+  if (rows.length === 0) return [];
+  const { data: people, error } = await supabase.from("profiles").select("user_id, full_name").limit(200);
+  if (error) throw new Error("load clerks");
+  return byClerk(rows, people);
 }
 
 export type ExportRowDTO = { day: string; farmerNo: number; farmer: string; kebele: string; grade: string; lot: string; kg: number; price: number; amount: number; moisture: string };

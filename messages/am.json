@@ -248,7 +248,10 @@
     "moneyOut": "ለገበሬዎች የተሰጠ ገንዘብ",
     "advanced": "ብድር",
     "paid": "ክፍያ",
-    "export": "CSV አውርድ"
+    "export": "CSV አውርድ",
+    "byClerk": "በመዝጋቢ",
+    "clerkLine": "{count} ሚዛኖች",
+    "formerClerk": "የቀድሞ ሠራተኛ"
   },
   "letters": {
     "title": "የወቅት መክፈቻ ደብዳቤዎች",
