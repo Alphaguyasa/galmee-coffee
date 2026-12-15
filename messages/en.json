@@ -48,7 +48,8 @@
     "error": "Could not create the business. Please try again.",
     "errorPhone": "Enter an Ethiopian phone number, for example 0911 234 567.",
     "errorRequired": "Fill in all three fields.",
-    "companyName": "Business name"
+    "companyName": "Business name",
+    "haveCode": "Joining a coffee business as a clerk or manager? Enter your invite code"
   },
   "home": {
     "welcome": "Welcome, {name}"
@@ -233,7 +234,8 @@
     "seasonTerms": "Bonus {bonus} per kg · Advance {ceiling} per kg",
     "printLetters": "Print season letters",
     "addSeason": "Add a season",
-    "addSeasonAction": "Add season"
+    "addSeasonAction": "Add season",
+    "staffLink": "People who work here: invite clerks and managers"
   },
   "reports": {
     "title": "Reports",

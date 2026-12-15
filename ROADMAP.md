@@ -14,7 +14,7 @@
 - [ ] Collection-point field on purchases + per-point report
 - [x] Season settlement sheet per farmer (print)
 - [ ] Owner evening Telegram summary
-- [ ] Staff invite
+- [x] Staff invite: owner or manager invites a clerk or manager by link, code or QR (Setup → People who work here); the person signs up or logs in and joins with the code
 - [x] Per-clerk purchase report on Reports (weighings, kilos and money per clerk for today, this week or this Ethiopian month)
 - [ ] Lot dispatch: buyer, price realized, margin per lot
 - [x] Export-all to Excel
@@ -35,7 +35,7 @@ Out of scope: moisture-meter integrations and quality scoring beyond the free-te
 - [x] next-intl with `am`, `om`, `en`; language switcher; Ethiopic-friendly font (Noto Sans Ethiopic)
 - [x] Ethiopian calendar date display helper + tests
 - [x] App shell: bottom navigation on mobile, sidebar on desktop, tenant name and logo
-- [ ] Staff management (owner only): invite staff, set role
+- [x] Staff management (owner only): invite staff, set role, switch someone off
 - [ ] Generated Supabase TypeScript types committed
 
 ## M1: Core screens

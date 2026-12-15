@@ -48,7 +48,8 @@
     "error": "ንግዱን መፍጠር አልተቻለም። እባክዎ እንደገና ይሞክሩ።",
     "errorPhone": "የኢትዮጵያ ስልክ ቁጥር ያስገቡ፣ ለምሳሌ 0911 234 567።",
     "errorRequired": "ሦስቱንም መስኮች ይሙሉ።",
-    "companyName": "የንግድ ስም"
+    "companyName": "የንግድ ስም",
+    "haveCode": "እንደ ጸሐፊ ወይም ሥራ አስኪያጅ የቡና ንግድ ሊቀላቀሉ ነው? የግብዣ ኮድዎን ያስገቡ"
   },
   "home": {
     "welcome": "እንኳን ደህና መጡ፣ {name}"
@@ -233,7 +234,8 @@
     "seasonTerms": "ጉርሻ በኪሎ {bonus} · ቅድሚያ በኪሎ {ceiling}",
     "printLetters": "የወቅት ደብዳቤዎችን አትም",
     "addSeason": "ወቅት ያክሉ",
-    "addSeasonAction": "ወቅት ጨምር"
+    "addSeasonAction": "ወቅት ጨምር",
+    "staffLink": "እዚህ የሚሠሩ ሰዎች፦ ጸሐፊዎችንና ሥራ አስኪያጆችን ይጋብዙ"
   },
   "reports": {
     "title": "ሪፖርት",

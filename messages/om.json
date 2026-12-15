@@ -48,7 +48,8 @@
     "error": "Daldala uumuun hin danda'amne. Maaloo irra deebi'ii yaali.",
     "errorPhone": "Lakkoofsa bilbila Itoophiyaa galchi, fkn 0911 234 567.",
     "errorRequired": "Bakkeewwan sadanuu guuti.",
-    "companyName": "Maqaa daldalaa"
+    "companyName": "Maqaa daldalaa",
+    "haveCode": "Akka barreessaa ykn hoggantootaatti daldala buna makamuuf? Koodii affeerraa galchi"
   },
   "home": {
     "welcome": "Baga nagaan dhufte, {name}"
@@ -233,7 +234,8 @@
     "seasonTerms": "Boonasii kiilootti {bonus} · Liqaa kiilootti {ceiling}",
     "printLetters": "Xalayaa yeroo maxxansi",
     "addSeason": "Yeroo dabali",
-    "addSeasonAction": "Yeroo dabali"
+    "addSeasonAction": "Yeroo dabali",
+    "staffLink": "Namoota asitti hojjetan: barreessitootaa fi hoggantoota affeeri"
   },
   "reports": {
     "title": "Gabaasa",

@@ -22,6 +22,9 @@ export default async function SetupPage() {
   return (
     <div className="grid gap-4">
       <h1 className="text-[1.5625rem] leading-tight font-bold">{t("title")}</h1>
+      <Link href="/staff" className="inline-flex min-h-11 w-fit items-center rounded-md border bg-card px-4 text-sm font-semibold hover:bg-muted">
+        {t("staffLink")}
+      </Link>
       <section className="grid gap-2">
         <h2 className="font-semibold">{t("grades")}</h2>
         <p className="text-sm text-muted-foreground">{t("gradesHint")}</p>
