@@ -93,3 +93,4 @@ Out of scope: moisture-meter integrations and quality scoring beyond the free-te
 - [x] Playwright screenshot script for 360 px and 1280 px
 - [x] `npm audit` clean, Dependabot active
 - [ ] Self-audit (the security guidelines section 9) recorded in the dev log
+- [x] Public "Your data and Galmee" page (`/trust`, am/om/en): whose data it is, who sees it, weighings and advances that cannot be edited or deleted, weighing without network, leaving with your data, how to report a problem; each sentence is shown only when the feature behind it has shipped here (claims checklist checked by tests). `/.well-known/security.txt`; link on the login and sign-up pages
