@@ -13,6 +13,7 @@ import { formatBirr, formatKg } from "@/lib/money";
 import { dailyByGrade, dayPurchases } from "@/server/dal/coffee";
 import { getSession } from "@/server/dal/session";
 import { daySchema } from "@/server/validation";
+import { ThemeSetting } from "@/components/galmee/theme-setting";
 
 export default async function TodayPage({ searchParams }: { searchParams: Promise<{ day?: string }> }) {
   const { day: dayRaw } = await searchParams;
@@ -89,6 +90,8 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
           </section>
         </>
       )}
+      {/* On a phone the header has no room: the screen theme sits at the end of home (the side bar has it on wide screens). */}
+      <ThemeSetting className="md:hidden" />
     </div>
   );
 }
