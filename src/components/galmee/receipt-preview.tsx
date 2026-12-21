@@ -3,6 +3,9 @@ import { cn } from "@/lib/utils";
 
 export type ReceiptLine = { name: string; qty: string; amount: string };
 
+/** Roll width in millimetres: 58 (small Bluetooth printers) or 80 (desk printers). */
+export type ReceiptWidth = 58 | 80;
+
 /**
  * A 58 mm (or 80 mm) receipt, on screen and in print: tenant header, dashed rules, item
  * lines, tabular totals, the Ethiopian date. All strings arrive as props.
@@ -16,6 +19,7 @@ export function ReceiptPreview({
   lines,
   totals,
   footer,
+  extra,
   paper = 58,
   className,
 }: {
@@ -29,17 +33,20 @@ export function ReceiptPreview({
   /** e.g. total, paid, change — the last entry is set bold. */
   totals: { label: string; amount: string }[];
   footer?: string;
+  /** Printed between the totals and the footer, e.g. a signature line. */
+  extra?: React.ReactNode;
   /** Roll width in millimetres: 58 (small Bluetooth printers) or 80 (desk printers). */
-  paper?: 58 | 80;
+  paper?: ReceiptWidth;
   className?: string;
 }) {
   return (
     <div
       className={cn(
-        "mx-auto max-w-full border bg-white p-3 text-black",
+        "receipt-paper mx-auto max-w-full border bg-white p-3 text-black",
         paper === 80 ? "receipt-80 w-[80mm] text-sm" : "receipt-58 w-[58mm] text-[0.8125rem]",
         className,
       )}
+      data-width={paper}
     >
       <div className="grid justify-items-center gap-0.5 text-center">
         <p className="text-base font-bold break-words">{tenantName}</p>
@@ -78,6 +85,12 @@ export function ReceiptPreview({
           ))}
         </tbody>
       </table>
+      {extra ? (
+        <>
+          <hr className="my-2 border-t border-dashed border-black" />
+          {extra}
+        </>
+      ) : null}
       <hr className="my-2 border-t border-dashed border-black" />
       <div className="grid justify-items-center gap-0.5 text-center">
         {footer ? <p className="break-words">{footer}</p> : null}
