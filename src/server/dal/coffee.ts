@@ -1,6 +1,6 @@
 import "server-only";
-import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
+import type { Database } from "@/lib/database.types";
 import { coffeeErrorKey } from "@/lib/coffee-errors";
 import { advanceRisk, lastSeasonWindow, seasonWindow, type RiskBoard, type SeasonWindow } from "@/lib/advance-risk";
 import { addDays } from "@/lib/day";
@@ -9,9 +9,9 @@ import { byClerk, type ClerkLine, type ClerkPurchaseRow } from "@/lib/by-clerk";
 
 export type Result<T = void> = { ok: true; data: T } | { ok: false; error: string };
 
-// The generated database types cover the core tables; cf_* rows are typed by the DTOs below.
-async function db(): Promise<SupabaseClient> {
-  return (await createClient()) as unknown as SupabaseClient;
+// Typed by the generated database types (core + cf_* tables, views and functions).
+async function db() {
+  return createClient();
 }
 
 function failure(message: string | undefined): Result<never> {
@@ -232,9 +232,12 @@ export async function exportPurchases(from: string, to: string): Promise<ExportR
   }));
 }
 
-async function rpc<T>(name: string, args: Record<string, unknown>): Promise<Result<T>> {
+type Fns = Database["public"]["Functions"];
+
+/** `name` is checked against the database's functions; arguments stay loose because SQL nulls are typed as optional. */
+async function rpc<T>(name: keyof Fns, args: Record<string, unknown>): Promise<Result<T>> {
   const supabase = await db();
-  const { data, error } = await supabase.rpc(name, args);
+  const { data, error } = await supabase.rpc(name, args as never);
   return error ? failure(error.message) : { ok: true, data: data as T };
 }
 
@@ -312,7 +315,7 @@ export async function updateSeason(i: SeasonInput & { season: string }): Promise
 /** One letter per active farmer, or only `farmer`'s letter. */
 export async function getSeasonLetters(season: string, farmer?: string): Promise<SeasonLetterDTO[]> {
   const supabase = await db();
-  const { data, error } = await supabase.rpc("cf_season_letters", { p_season: season, p_farmer: farmer ?? null });
+  const { data, error } = await supabase.rpc("cf_season_letters", { p_season: season, p_farmer: farmer });
   if (error) throw new Error("load season letters");
   return (data as Record<string, unknown>[]).map((r) => ({
     farmerId: String(r.farmer_id), farmerNo: Number(r.farmer_no), name: String(r.name), kebele: String(r.kebele),
