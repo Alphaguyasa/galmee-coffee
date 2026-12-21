@@ -1,5 +1,9 @@
 # ROADMAP: Galmee Coffee
 
+## M-polish: everyday details
+
+- [x] Season start, end and next-opening days are picked in the Ethiopian calendar (day, month, year) with the shared day field instead of a Gregorian date box
+
 ## M-next: Tier 1 close-out
 
 - [ ] SMS sender wiring for queued farmer receipts (shared Edge Function)
