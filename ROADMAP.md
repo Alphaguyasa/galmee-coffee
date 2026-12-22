@@ -2,6 +2,8 @@
 
 ## M-polish: everyday details
 
+- [x] Farmer card with a QR code: made for one farmer or a whole kebele, printed on the 80 mm roll or one per A6 page; a lost card is replaced and the old one stops working
+- [x] Scan a farmer's card on Buy (also with no network, from the list on the phone) and on Farmers (opens the statement, where advances are given); the printed number F-0042 can be typed instead
 - [x] Season start, end and next-opening days are picked in the Ethiopian calendar (day, month, year) with the shared day field instead of a Gregorian date box
 
 ## M-next: Tier 1 close-out

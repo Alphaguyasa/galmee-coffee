@@ -234,6 +234,14 @@
   .receipt-80 .farmer-card {
     break-inside: avoid;
   }
+  /* Nothing may follow the last card: anything after it would start a page of its own. */
+  body:has(.receipt-a6) > *:not(:has(.receipt-a6)) {
+    display: none !important;
+  }
+  body:has(.receipt-a6),
+  body:has(.receipt-a6) *:has(.receipt-a6) {
+    min-height: 0;
+  }
   .receipt-a6 {
     width: 105mm;
     margin: 0;
