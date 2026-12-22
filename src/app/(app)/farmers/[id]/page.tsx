@@ -26,7 +26,7 @@ export default async function FarmerPage({ params }: { params: Promise<{ id: str
   const id = idSchema.safeParse(idRaw).data;
   if (!id) notFound();
   const locale = (await getLocale()) as Locale;
-  const [t, tMethods, tCards, data, card, { profile, userId, tenant }, seasons, rules] = await Promise.all([getTranslations("statement"), getTranslations("methods"), getTranslations("cards"), getFarmer(id), getFarmerCard(id), getSession(), listSeasons(), getSeasonRules()]);
+  const [t, tPay, tMethods, tCards, data, card, { profile, userId, tenant }, seasons, rules] = await Promise.all([getTranslations("statement"), getTranslations("pay"), getTranslations("methods"), getTranslations("cards"), getFarmer(id), getFarmerCard(id), getSession(), listSeasons(), getSeasonRules()]);
   if (!data) notFound();
   const { farmer, balance, lines } = data;
   const today = addisToday();
@@ -90,6 +90,9 @@ export default async function FarmerPage({ params }: { params: Promise<{ id: str
                     <span className="shrink-0">{l.voided ? t("voided") : formatBirr(l.balance, locale)}</span>
                   </div>
                   {l.voided && l.voidReason ? <p className="text-sm">{t("voidedBecause", { reason: l.voidReason })}</p> : null}
+                  {l.entry !== "purchase" && !l.voided ? (
+                    <Link href={`/pay/slip/${l.id}`} prefetch={false} className="justify-self-start py-1 text-sm text-primary underline underline-offset-4 print:hidden">{tPay("printSlip")}</Link>
+                  ) : null}
                   {canManage && !l.voided ? (
                     <details className="print:hidden">
                       <summary className="cursor-pointer text-sm text-muted-foreground">{t("void")}</summary>

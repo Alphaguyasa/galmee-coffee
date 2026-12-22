@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore, useTransition } from "react";
+import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { CheckCircle2, CloudOff } from "lucide-react";
 import { recordAdvanceAction } from "@/actions/coffee";
@@ -67,7 +68,7 @@ export function MoneyForm({
   // One reference per handover of money: a double tap, a retry or a later sync cannot record it twice.
   const [clientRef, setClientRef] = useState(() => crypto.randomUUID());
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<{ kept: boolean; text: string } | null>(null);
+  const [notice, setNotice] = useState<{ kept: boolean; text: string; slip?: string } | null>(null);
   const [pending, startTransition] = useTransition();
 
   const farmer = fixed ?? picked?.farmer ?? null;
@@ -86,8 +87,8 @@ export function MoneyForm({
     if (next) setNotice(null);
   }
 
-  function finish(text: string, kept: boolean) {
-    setNotice({ text, kept });
+  function finish(text: string, kept: boolean, slip?: string) {
+    setNotice({ text, kept, slip });
     setClientRef(crypto.randomUUID());
     setPicked(null);
     setChosenKind(null);
@@ -122,7 +123,7 @@ export function MoneyForm({
         if (waitingRows) await queue.sync();
         const state = await recordAdvanceAction(undefined, data);
         if (state?.error) setError(state.error);
-        else finish(t(kind === "payment" ? "donePayment" : "doneAdvance", shown), false);
+        else finish(t(kind === "payment" ? "donePayment" : "doneAdvance", shown), false, state?.id);
       } catch (e) {
         // A failed fetch is a TypeError; anything else (a redirect to the login) is passed on.
         if (!(e instanceof TypeError)) throw e;
@@ -135,10 +136,13 @@ export function MoneyForm({
     <div className="grid gap-4">
       <QueuePanel rows={queue.rows} syncing={queue.syncing} onRetry={(ref) => void queue.retry(ref)} onDiscard={(ref) => void queue.discard(ref)} />
       {notice ? (
-        <p role="status" className="flex items-start gap-2 rounded-md border border-primary bg-accent p-3 font-semibold">
+        <div role="status" className="flex items-start gap-2 rounded-md border border-primary bg-accent p-3 font-semibold">
           {notice.kept ? <CloudOff className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden /> : <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />}
-          <span className="num">{notice.text}</span>
-        </p>
+          <div className="grid gap-1">
+            <p className="num">{notice.text}</p>
+            {notice.slip ? <Link href={`/pay/slip/${notice.slip}`} className="text-sm text-primary underline underline-offset-4">{t("printSlip")}</Link> : null}
+          </div>
+        </div>
       ) : null}
       <form onSubmit={submit} className="grid gap-4">
         {fixed ? null : (

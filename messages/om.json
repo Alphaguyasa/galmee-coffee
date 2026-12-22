@@ -560,6 +560,19 @@
     "doneAdvance": "Liqiin {amount} kan {name} galmaa'eera.",
     "queued": "Walqunnamtiin hin jiru. {amount} kan {name} bilbila kana irratti olkaa'ameera; yeroo walqunnamtiin deebi'u ni ergama.",
     "needFarmers": "Dura qonnaan bulaa galmeessi.",
-    "goFarmers": "Gara Qonnaan bultootaa"
+    "goFarmers": "Gara Qonnaan bultootaa",
+    "printSlip": "Nagahee maxxansi"
+  },
+  "slip": {
+    "titlePayment": "Kaffaltii qonnaan bulaa",
+    "titleAdvance": "Liqii qonnaan bulaa",
+    "paidWith": "Karaa itti kaffalame: {method}",
+    "note": "Yaadannoo: {note}",
+    "sign": "Mallattoo ykn ashaaraa quba qonnaan bulaa",
+    "voided": "Galmeen kun haqameera. Nagahee hin kenninaa.",
+    "next": "Maallaqa biraa kenni",
+    "dueNow": "Amma qonnaan bulaaf kaffalamuu qaba",
+    "owesNow": "Amma qonnaan bulaa irra jira",
+    "print": "Nagahee maxxansi"
   }
 }

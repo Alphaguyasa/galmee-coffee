@@ -242,6 +242,23 @@ export async function getReceipt(id: string): Promise<ReceiptDTO | null> {
   return { ...toPurchase(row), day: row.purchased_on, moisture: row.moisture_note, due: toNumber((bal as { due: number } | null)?.due) };
 }
 
+export type SlipDTO = { id: string; farmerId: string; farmer: string; farmerNo: number; day: string; kind: "advance" | "payment"; amount: number; method: string; note: string | null; voided: boolean; due: number };
+
+/** Money given once, for the farmer's slip, with what is due now. */
+export async function getSlip(id: string): Promise<SlipDTO | null> {
+  const supabase = await db();
+  const { data, error } = await supabase.from("cf_advances").select("id, farmer_id, kind, amount, method, note, paid_on, voided_at, cf_farmers(name, farmer_no)").eq("id", id).maybeSingle();
+  if (error) throw new Error("load slip");
+  if (!data) return null;
+  const row = data as unknown as { id: string; farmer_id: string; kind: SlipDTO["kind"]; amount: number; method: string; note: string | null; paid_on: string; voided_at: string | null; cf_farmers: { name: string; farmer_no: number } };
+  const { data: bal, error: balError } = await supabase.from("cf_farmer_balances").select("due").eq("farmer_id", row.farmer_id).maybeSingle();
+  if (balError) throw new Error("load slip balance");
+  return {
+    id: row.id, farmerId: row.farmer_id, farmer: row.cf_farmers.name, farmerNo: row.cf_farmers.farmer_no, day: row.paid_on, kind: row.kind,
+    amount: toNumber(row.amount), method: row.method, note: row.note, voided: row.voided_at !== null, due: toNumber(bal?.due),
+  };
+}
+
 export async function stockByGrade(): Promise<StockDTO[]> {
   const supabase = await db();
   const { data, error } = await supabase.from("cf_stock_by_grade").select("grade_id, code, name, kg_on_hand, cost_on_hand, kg_dispatched, active").order("code");

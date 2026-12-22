@@ -41,7 +41,7 @@ Out of scope: moisture-meter integrations and quality scoring beyond the free-te
 - [x] Today shows the money given to farmers, cash apart from other ways, with each handover
 - [x] Period CSV and season letters hold every row, also past 1,000 weighings or farmers
 - [x] Forms keep what was typed when something is refused; a missing record keeps the navigation
-- [ ] Payment slip for the farmer (80 mm), with what is still due
+- [x] Slip for each payment or advance (58 or 80 mm), with what is still due and a line for the farmer's signature or thumbprint
 - [ ] Cash given to a clerk in the morning and counted back in the evening
 
 ## M0: Foundation (shared pattern for all Galmee products)

@@ -32,7 +32,7 @@ import {
 } from "@/server/validation";
 
 /** `error` is a key in the `errors` message namespace. */
-export type ActionState = { error?: string; done?: boolean } | undefined;
+export type ActionState = { error?: string; done?: boolean; /** What was recorded, where a slip can be printed for it. */ id?: string } | undefined;
 
 // Server Actions are public endpoints: every one checks the login and validates; the RPCs re-check tenant and role.
 async function requireLogin() {
@@ -141,7 +141,7 @@ export async function recordAdvanceAction(_prev: ActionState, formData: FormData
   revalidatePath(`/farmers/${parsed.data.farmer}`);
   revalidatePath("/pay");
   revalidatePath("/");
-  return { done: true };
+  return { done: true, id: result.data };
 }
 
 /** Sends money given to a farmer from the offline queue. Safe to repeat, like `syncPurchaseAction`. */

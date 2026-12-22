@@ -560,6 +560,19 @@
     "doneAdvance": "ለ{name} የ{amount} ብድር ተመዝግቧል።",
     "queued": "ግንኙነት የለም። ለ{name} {amount} በዚህ ስልክ ተቀምጧል፤ ግንኙነት ሲመለስ ይላካል።",
     "needFarmers": "መጀመሪያ ገበሬ ይመዝግቡ።",
-    "goFarmers": "ወደ ገበሬዎች"
+    "goFarmers": "ወደ ገበሬዎች",
+    "printSlip": "ደረሰኝ አትም"
+  },
+  "slip": {
+    "titlePayment": "ለገበሬ የተከፈለ",
+    "titleAdvance": "ለገበሬ የተሰጠ ብድር",
+    "paidWith": "የተከፈለበት መንገድ፦ {method}",
+    "note": "ማስታወሻ፦ {note}",
+    "sign": "የገበሬው ፊርማ ወይም የጣት አሻራ",
+    "voided": "ይህ መዝገብ ተሰርዟል። ደረሰኝ አይስጡ።",
+    "next": "ሌላ ገንዘብ ስጥ",
+    "dueNow": "አሁን ለገበሬው የሚከፈል",
+    "owesNow": "አሁን ገበሬው ያለበት",
+    "print": "ደረሰኝ አትም"
   }
 }

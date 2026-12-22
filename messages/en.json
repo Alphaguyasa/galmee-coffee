@@ -560,6 +560,19 @@
     "doneAdvance": "Advance of {amount} recorded for {name}.",
     "queued": "No connection. {amount} for {name} is saved on this phone and will be sent when the connection is back.",
     "needFarmers": "Register a farmer first.",
-    "goFarmers": "Go to Farmers"
+    "goFarmers": "Go to Farmers",
+    "printSlip": "Print a slip"
+  },
+  "slip": {
+    "titlePayment": "Payment to farmer",
+    "titleAdvance": "Advance to farmer",
+    "paidWith": "Paid with: {method}",
+    "note": "Note: {note}",
+    "sign": "Farmer's signature or thumbprint",
+    "voided": "This entry was voided. Do not hand out a slip for it.",
+    "next": "Give more money",
+    "dueNow": "Now due to the farmer",
+    "owesNow": "Farmer still owes",
+    "print": "Print slip"
   }
 }
