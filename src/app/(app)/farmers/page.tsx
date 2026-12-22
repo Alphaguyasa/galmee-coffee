@@ -4,11 +4,13 @@ import { Search, Users } from "lucide-react";
 import { addFarmerAction } from "@/actions/coffee";
 import { EmptyState } from "@/components/galmee/empty-state";
 import { ListRow, ListSheet } from "@/components/galmee/list-row";
+import { FarmerScanLink } from "@/components/coffee/farmer-scan";
 import { ActionForm } from "@/components/coffee/action-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { Locale } from "@/i18n/config";
+import { farmerCardNumber } from "@/lib/galmee/farmer-card";
 import { formatBirr, formatKg } from "@/lib/money";
 import { searchFarmers } from "@/server/dal/coffee";
 import { getSession } from "@/server/dal/session";
@@ -25,10 +27,11 @@ export default async function FarmersPage({ searchParams }: { searchParams: Prom
       <form className="flex gap-2" role="search">
         <div className="relative min-w-0 flex-1">
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-          <Input name="q" defaultValue={q} aria-label={t("search")} placeholder={t("search")} className="pl-9" />
+          <Input id="farmer-search" name="q" defaultValue={q} aria-label={t("search")} placeholder={t("search")} className="pl-9" />
         </div>
         <Button type="submit" variant="outline">{t("searchAction")}</Button>
       </form>
+      <FarmerScanLink searchId="farmer-search" />
 
       {rows.length === 0 ? (
         <EmptyState icon={Users} message={q ? t("noMatch") : t("empty")} />
@@ -39,7 +42,7 @@ export default async function FarmersPage({ searchParams }: { searchParams: Prom
               key={f.id}
               href={`/farmers/${f.id}`}
               title={`${f.name}${f.active ? "" : ` (${t("inactive")})`}`}
-              sub={<span className="num">{f.no} · {f.kebele}{f.phone ? ` · ${f.phone}` : ""}</span>}
+              sub={<span className="num">{farmerCardNumber(f.no)} · {f.kebele}{f.phone ? ` · ${f.phone}` : ""}</span>}
               right={
                 <>
                   <span className={`num font-semibold whitespace-nowrap ${f.due < 0 ? "text-owed" : ""}`}>{formatBirr(Math.abs(f.due), locale)}</span>

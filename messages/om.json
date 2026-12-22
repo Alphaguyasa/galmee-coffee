@@ -89,7 +89,9 @@
     "lot_empty": "Loota kana keessa bunni hin jiru.",
     "grade_exists": "Sadarkaan koodii kana qabu duraan jira.",
     "season_exists": "Yeroon maqaa kanaan duraan jira.",
-    "bad_season_dates": "Guyyoota mirkaneessaa: yeroon erga jalqabee booda xumuramuu qaba, bittaanis erga yeroon xumuramee booda jalqabuu qaba."
+    "bad_season_dates": "Guyyoota mirkaneessaa: yeroon erga jalqabee booda xumuramuu qaba, bittaanis erga yeroon xumuramee booda jalqabuu qaba.",
+    "farmer_inactive": "Qonnaan bulaan kun akka hin hojjenneetti galmaa'eera.",
+    "rate_limited": "Daqiiqaa tokkotti kaardii baay'ee dubbisteetta. Xiqqoo eegii yaali."
   },
   "methods": {
     "cash": "Maallaqa callaa",
@@ -472,5 +474,15 @@
     "paperWidth": "Bal'ina waraqaa",
     "print": "Nagahee maxxansi",
     "next": "Bittaa itti aanu"
+  },
+  "scan": {
+    "scan": "Kaardii qonnaan bulaa dubbisi",
+    "checking": "Kaardiin mirkanaa'aa jira…",
+    "read": "Kaardiin dubbifameera",
+    "dueUnknown": "Hanga kaffalamuu neetworkii malee hin beekamu",
+    "not_card": "Kun kaardii qonnaan bulaa miti. Irra deebi'ii dubbisi, ykn lakkoofsa qonnaan bulaa barreessi.",
+    "unknown": "Kaardiin kun hin hojjetu; jijjiirameera ta'a. Qonnaan bulaa maqaan ykn lakkoofsaan barbaadi.",
+    "offline_unknown": "Neetworkiin hin jiru, kaardiin kunis ammaaf bilbila irra hin jiru. Al tokko walqunnamsiisi, ykn maqaan barbaadi.",
+    "failed": "Kaardii mirkaneessuun hin danda'amne. Irra deebi'ii yaali, ykn maqaan ykn lakkoofsaan barbaadi."
   }
 }

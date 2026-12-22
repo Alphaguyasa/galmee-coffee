@@ -3,6 +3,8 @@ import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/lib/database.types";
 import { coffeeErrorKey } from "@/lib/coffee-errors";
 import { advanceRisk, lastSeasonWindow, seasonWindow, type RiskBoard, type SeasonWindow } from "@/lib/advance-risk";
+import type { ScanFarmer } from "@/lib/card-scan";
+import { parseFarmerCardNumber } from "@/lib/galmee/farmer-card";
 import { addDays } from "@/lib/day";
 import type { ImportRow, KnownFarmer } from "@/lib/farmer-import";
 import type { LotSale } from "@/lib/lot-sale";
@@ -73,7 +75,9 @@ export async function searchFarmers(q: string): Promise<{ rows: FarmerRowDTO[]; 
   let query = supabase.from("cf_farmers").select(FARMER_COLUMNS).order("name").limit(LIST_LIMIT + 1);
   const term = searchTerm(q);
   if (term) {
-    const number = /^\d{1,7}$/.test(term) ? `,farmer_no.eq.${term}` : "";
+    // "42" may be a number or part of a phone; "F-0042" is the number printed on the farmer's card.
+    const no = parseFarmerCardNumber(term);
+    const number = no === null ? "" : `,farmer_no.eq.${no}`;
     query = query.or(`name.ilike.*${term}*,phone.ilike.*${term}*,kebele.ilike.*${term}*${number}`);
   }
   const { data, error } = await query;
@@ -91,12 +95,21 @@ export async function searchFarmers(q: string): Promise<{ rows: FarmerRowDTO[]; 
   };
 }
 
-/** Compact list of active farmers for the buying form, which filters on the phone. */
-export async function listActiveFarmers(): Promise<Pick<FarmerDTO, "id" | "no" | "name" | "kebele" | "phone">[]> {
+/** Compact list of active farmers for the buying form, which filters and reads cards on the phone (also offline). */
+export async function listActiveFarmers(): Promise<ScanFarmer[]> {
   const supabase = await db();
-  const { data, error } = await supabase.from("cf_farmers").select(FARMER_COLUMNS).eq("active", true).order("name").limit(5000);
+  const { data, error } = await supabase.from("cf_farmers").select("id, farmer_no, name, kebele, phone, card_code").eq("active", true).order("name").limit(5000);
   if (error) throw new Error("load farmers");
-  return (data as FarmerRow[]).map(({ id, farmer_no, name, kebele, phone }) => ({ id, no: farmer_no, name, kebele, phone }));
+  return data.map((f) => ({ id: f.id, no: f.farmer_no, name: f.name, kebele: f.kebele, phone: f.phone, cardCode: f.card_code }));
+}
+
+/** The active farmer whose current card has this code, with what is due; null when there is none in this business. */
+export async function lookupCard(code: string): Promise<Result<{ farmer: ScanFarmer; due: number } | null>> {
+  type Card = { found: boolean; farmer_id: string; farmer_no: number; name: string; kebele: string; due: number };
+  const result = await rpc<Card>("cf_lookup_card", { p_code: code });
+  if (!result.ok) return result;
+  const c = result.data;
+  return { ok: true, data: c?.found ? { farmer: { id: c.farmer_id, no: c.farmer_no, name: c.name, kebele: c.kebele, phone: null, cardCode: code }, due: toNumber(c.due) } : null };
 }
 
 export async function getFarmer(id: string): Promise<{ farmer: FarmerDTO; balance: BalanceDTO; lines: StatementLineDTO[] } | null> {

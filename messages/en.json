@@ -89,7 +89,9 @@
     "lot_empty": "This lot has no coffee in it.",
     "grade_exists": "A grade with that code already exists.",
     "season_exists": "A season with this name already exists.",
-    "bad_season_dates": "Check the dates: the season must end after it starts, and buying must open after it ends."
+    "bad_season_dates": "Check the dates: the season must end after it starts, and buying must open after it ends.",
+    "farmer_inactive": "This farmer is marked inactive.",
+    "rate_limited": "Too many scans in one minute. Wait a moment and try again."
   },
   "methods": {
     "cash": "Cash",
@@ -472,5 +474,15 @@
     "paperWidth": "Paper width",
     "print": "Print receipt",
     "next": "Next purchase"
+  },
+  "scan": {
+    "scan": "Scan farmer card",
+    "checking": "Checking the card…",
+    "read": "Card read",
+    "dueUnknown": "Amount due not known without a connection",
+    "not_card": "This is not a farmer card. Scan the card again, or type the farmer's number.",
+    "unknown": "This card is not in use. It may have been replaced. Find the farmer by name or number.",
+    "offline_unknown": "No connection, and this card is not on the phone yet. Connect once, or find the farmer by name.",
+    "failed": "The card could not be checked. Try again, or find the farmer by name or number."
   }
 }

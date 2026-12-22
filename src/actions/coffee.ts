@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import * as dal from "@/server/dal/coffee";
+import type { CardReply } from "@/lib/card-scan";
+import { CARD_CODE } from "@/lib/galmee/farmer-card";
 import { MAX_IMPORT_CHARS, planImport } from "@/lib/farmer-import";
 import { getSession, getUserId } from "@/server/dal/session";
 import {
@@ -85,6 +87,14 @@ export async function syncPurchaseAction(input: Record<string, unknown>): Promis
   revalidatePath("/");
   revalidatePath("/stock");
   return { ok: true };
+}
+
+/** The farmer of a scanned card in this business, or `card: null` when the card is unknown or was replaced. */
+export async function lookupCardAction(code: string): Promise<CardReply> {
+  if (!(await getUserId())) return { ok: false, error: "not_logged_in" };
+  if (typeof code !== "string" || !CARD_CODE.test(code)) return { ok: true, card: null };
+  const result = await dal.lookupCard(code);
+  return result.ok ? { ok: true, card: result.data } : { ok: false, error: result.error };
 }
 
 export async function recordAdvanceAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
