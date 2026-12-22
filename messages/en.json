@@ -114,7 +114,8 @@
     "avgPrice": "Average {price} per kg",
     "weighings": "Weighings",
     "reports": "Reports",
-    "risk": "Advances out"
+    "risk": "Advances out",
+    "showAll": "Show all {count} weighings"
   },
   "buy": {
     "title": "Record a purchase",

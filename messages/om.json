@@ -114,7 +114,8 @@
     "avgPrice": "Giddu galeessaan kiiloo tokkoof {price}",
     "weighings": "Madaallii",
     "reports": "Gabaasa",
-    "risk": "Liqii hin deebine"
+    "risk": "Liqii hin deebine",
+    "showAll": "Madaallii {count} hunda agarsiisi"
   },
   "buy": {
     "title": "Bittaa galmeessi",

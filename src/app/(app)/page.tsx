@@ -15,13 +15,17 @@ import { getSession } from "@/server/dal/session";
 import { daySchema } from "@/server/validation";
 import { ThemeSetting } from "@/components/galmee/theme-setting";
 
-export default async function TodayPage({ searchParams }: { searchParams: Promise<{ day?: string }> }) {
-  const { day: dayRaw } = await searchParams;
+/** Weighings listed before "show all"; the figures above always count every one. */
+const SHOWN = 50;
+
+export default async function TodayPage({ searchParams }: { searchParams: Promise<{ day?: string; list?: string }> }) {
+  const { day: dayRaw, list } = await searchParams;
   const day = daySchema.safeParse(dayRaw).data ?? addisToday();
   const locale = (await getLocale()) as Locale;
   const [t, grades, purchases, { profile, userId, tenant }] = await Promise.all([getTranslations("today"), dailyByGrade(day), dayPurchases(day), getSession()]);
   const totalKg = grades.reduce((sum, g) => sum + g.kg, 0);
   const totalAmount = grades.reduce((sum, g) => sum + g.amount, 0);
+  const shown = list === "all" ? purchases : purchases.slice(0, SHOWN);
   const farmers = new Set(purchases.map((p) => p.farmerId)).size;
 
   return (
@@ -72,7 +76,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
           <section className="grid gap-2">
             <h2 className="font-semibold">{t("weighings")}</h2>
             <ListSheet>
-              {purchases.map((p) => (
+              {shown.map((p) => (
                 <ListRow
                   key={p.id}
                   href={`/farmers/${p.farmerId}`}
@@ -87,6 +91,11 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
                 />
               ))}
             </ListSheet>
+            {shown.length < purchases.length ? (
+              <Link href={`/?day=${day}&list=all`} prefetch={false} className={buttonVariants({ variant: "outline" })}>
+                {t("showAll", { count: purchases.length })}
+              </Link>
+            ) : null}
           </section>
         </>
       )}

@@ -114,7 +114,8 @@
     "avgPrice": "አማካይ በኪሎ {price}",
     "weighings": "ሚዛኖች",
     "reports": "ሪፖርት",
-    "risk": "ያልተመለሰ ብድር"
+    "risk": "ያልተመለሰ ብድር",
+    "showAll": "ሁሉንም {count} ሚዛኖች አሳይ"
   },
   "buy": {
     "title": "ግዢ ይመዝግቡ",

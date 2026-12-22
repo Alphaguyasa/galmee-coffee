@@ -202,11 +202,13 @@ const toPurchase = (r: PurchaseRow): DayPurchaseDTO => ({
   kg: toNumber(r.kg), price: toNumber(r.price_per_kg), amount: toNumber(r.amount),
 });
 
+/** Every weighing of the day, newest first: a busy harvest day over several scales passes a few hundred. */
 export async function dayPurchases(day: string): Promise<DayPurchaseDTO[]> {
   const supabase = await db();
-  const { data, error } = await supabase.from("cf_purchases").select(PURCHASE_COLUMNS).eq("purchased_on", day).is("voided_at", null).order("created_at", { ascending: false }).limit(200);
-  if (error) throw new Error("load purchases");
-  return (data as unknown as PurchaseRow[]).map(toPurchase);
+  const rows = await readAll<PurchaseRow>((a, b) =>
+    supabase.from("cf_purchases").select(PURCHASE_COLUMNS).eq("purchased_on", day).is("voided_at", null).order("created_at", { ascending: false }).order("id").range(a, b),
+  );
+  return rows.map(toPurchase);
 }
 
 export async function getReceipt(id: string): Promise<ReceiptDTO | null> {
