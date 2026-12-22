@@ -1,14 +1,21 @@
 import { getLocale, getTranslations } from "next-intl/server";
-import { closeLotAction, dispatchLotAction } from "@/actions/coffee";
+import { closeLotAction, dispatchLotAction, recordLotSaleAction } from "@/actions/coffee";
 import { ActionForm } from "@/components/coffee/action-form";
 import { Readout } from "@/components/coffee/readout";
+import { BirrInput } from "@/components/galmee/birr-input";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { Locale } from "@/i18n/config";
 import { formatEthiopianDate } from "@/lib/ethiopian-date";
+import { saleSummary, weightDifference } from "@/lib/lot-sale";
 import { formatBirr, formatKg } from "@/lib/money";
 import { listLots, stockByGrade } from "@/server/dal/coffee";
 import { getSession } from "@/server/dal/session";
+
+function WeightNote({ difference, t }: { difference: number; t: Awaited<ReturnType<typeof getTranslations<"stock">>> }) {
+  if (difference === 0) return null;
+  return <p className="text-muted-foreground">{t(difference > 0 ? "weightLost" : "weightGained", { kg: formatKg(Math.abs(difference)) })}</p>;
+}
 
 export default async function StockPage() {
   const locale = (await getLocale()) as Locale;
@@ -16,6 +23,8 @@ export default async function StockPage() {
   const canManage = profile.role !== "staff";
   const totalKg = stock.reduce((sum, s) => sum + s.kgOnHand, 0);
   const totalCost = stock.reduce((sum, s) => sum + s.costOnHand, 0);
+
+  const sales = saleSummary(lots);
 
   return (
     <div className="grid gap-4">
@@ -40,6 +49,20 @@ export default async function StockPage() {
 
       <section className="grid gap-2">
         <h2 className="font-semibold">{t("lots")}</h2>
+        {canManage && (sales.soldLots > 0 || sales.waiting > 0) ? (
+          <div className="grid gap-1 rounded-md border bg-card p-3">
+            {sales.soldLots > 0 ? (
+              <>
+                <p className="flex items-baseline justify-between gap-2">
+                  <span className="font-semibold">{t(sales.margin < 0 ? "lossTotal" : "marginTotal")}</span>
+                  <span className="num text-xl font-bold whitespace-nowrap">{formatBirr(Math.abs(sales.margin), locale)}</span>
+                </p>
+                <p className="num text-sm text-muted-foreground">{t("salesLine", { count: sales.soldLots, amount: formatBirr(sales.soldAmount, locale) })}</p>
+              </>
+            ) : null}
+            {sales.waiting > 0 ? <p className="text-sm font-semibold">{t("salesWaiting", { count: sales.waiting })}</p> : null}
+          </div>
+        ) : null}
         {lots.length === 0 ? (
           <p className="text-muted-foreground">{t("noLots")}</p>
         ) : (
@@ -55,6 +78,25 @@ export default async function StockPage() {
                   {t("lotLine", { date: formatEthiopianDate(lot.openedOn, locale), count: lot.purchases })}
                   {lot.dispatchedTo ? ` · ${t("sentTo", { to: lot.dispatchedTo })}` : ""}
                 </p>
+                {canManage && lot.sale ? (
+                  <div className="num grid gap-1 border-t pt-2 text-sm">
+                    <p>{t("soldLine", { kg: formatKg(lot.sale.kg), amount: formatBirr(lot.sale.amount, locale), price: formatBirr(lot.sale.pricePerKg, locale) })}</p>
+                    <p className="font-semibold">{t(lot.sale.margin < 0 ? "loss" : "margin", { amount: formatBirr(Math.abs(lot.sale.margin), locale) })}</p>
+                    <WeightNote difference={weightDifference(lot.kg, lot.sale.kg)} t={t} />
+                  </div>
+                ) : null}
+                {canManage && lot.status === "dispatched" ? (
+                  <details>
+                    <summary className="cursor-pointer py-1 text-sm font-semibold">{t(lot.sale ? "correctSale" : "recordSale")}</summary>
+                    <ActionForm action={recordLotSaleAction} submitLabel={t("saveSale")} doneLabel={t("saleSaved")} className="mt-2 grid gap-2">
+                      <input type="hidden" name="lot" value={lot.id} />
+                      <Label htmlFor={`kg-${lot.id}`}>{t("soldKg")}</Label>
+                      <Input id={`kg-${lot.id}`} name="kg" inputMode="decimal" autoComplete="off" required className="num" defaultValue={lot.sale?.kg ?? lot.kg} />
+                      <Label htmlFor={`amount-${lot.id}`}>{t("soldAmount")}</Label>
+                      <BirrInput id={`amount-${lot.id}`} name="amount" required unitLabel={t("birr")} defaultValue={lot.sale?.amount} />
+                    </ActionForm>
+                  </details>
+                ) : null}
                 {canManage && lot.status !== "dispatched" ? (
                   <div className="grid gap-2">
                     {lot.status === "open" ? (

@@ -205,7 +205,23 @@
     "close": "ሎት ዝጋ",
     "dispatch": "አውጣ",
     "dispatchAction": "ሎት መውጣቱን መዝግብ",
-    "buyer": "የተላከለት (ገዢ ወይም ላኪ)"
+    "buyer": "የተላከለት (ገዢ ወይም ላኪ)",
+    "recordSale": "ሽያጩን መዝግብ",
+    "correctSale": "ሽያጩን አስተካክል",
+    "saveSale": "ሽያጩን አስቀምጥ",
+    "saleSaved": "ሽያጩ ተቀምጧል።",
+    "soldKg": "ገዢው የከፈለበት ክብደት (ኪሎ)",
+    "soldAmount": "ለሎቱ የተቀበሉት ገንዘብ",
+    "birr": "ብር",
+    "soldLine": "{kg} ኪሎ በ{amount} ተሽጧል · በኪሎ {price}",
+    "margin": "ትርፍ {amount}",
+    "loss": "ኪሳራ {amount}",
+    "weightLost": "ከተገዛው በ{kg} ኪሎ ያነሰ",
+    "weightGained": "ከተገዛው በ{kg} ኪሎ የበለጠ",
+    "marginTotal": "ከታች ከተሸጡት ሎቶች የተገኘ ትርፍ",
+    "lossTotal": "ከታች በተሸጡት ሎቶች ላይ የደረሰ ኪሳራ",
+    "salesLine": "{count} ሎት በ{amount} ተሽጧል፤ ለገበሬዎች የተከፈለው ተቀንሶ",
+    "salesWaiting": "{count} ሎት ወጥቷል፤ ሽያጩ ገና አልተመዘገበም"
   },
   "setup": {
     "title": "ማዋቀሪያ",
@@ -370,7 +386,11 @@
       "endsOn": "የሚያልቅበት",
       "bonus": "ጉርሻ በኪሎ (ብር)",
       "ceiling": "ቅድመ ክፍያ በኪሎ (ብር)",
-      "opensOn": "ግዢ የሚጀምርበት"
+      "opensOn": "ግዢ የሚጀምርበት",
+      "soldKg": "የተሸጠ ኪሎ",
+      "soldAmount": "የተሸጠበት",
+      "soldRecordedAt": "ሽያጩ የተመዘገበበት",
+      "soldRecordedBy": "ሽያጩን የመዘገበው"
     },
     "about": {
       "field": "ነገር",

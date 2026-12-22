@@ -485,9 +485,14 @@ export type Database = {
           created_at: string
           created_by: string
           customer_id: string | null
+          decided_at: string | null
+          decision: string | null
           expires_at: string
           id: string
           kind: string
+          pending_at: string | null
+          pending_chat: string | null
+          pending_name: string | null
           tenant_id: string
           used_at: string | null
           user_id: string | null
@@ -498,9 +503,14 @@ export type Database = {
           created_at?: string
           created_by?: string
           customer_id?: string | null
+          decided_at?: string | null
+          decision?: string | null
           expires_at: string
           id?: string
           kind: string
+          pending_at?: string | null
+          pending_chat?: string | null
+          pending_name?: string | null
           tenant_id: string
           used_at?: string | null
           user_id?: string | null
@@ -510,9 +520,14 @@ export type Database = {
           created_at?: string
           created_by?: string
           customer_id?: string | null
+          decided_at?: string | null
+          decision?: string | null
           expires_at?: string
           id?: string
           kind?: string
+          pending_at?: string | null
+          pending_chat?: string | null
+          pending_name?: string | null
           tenant_id?: string
           used_at?: string | null
           user_id?: string | null
@@ -614,6 +629,7 @@ export type Database = {
       bot_links: {
         Row: {
           active: boolean
+          brief_day: string | null
           chat_id: string
           created_at: string
           customer_id: string | null
@@ -628,6 +644,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           active?: boolean
+          brief_day?: string | null
           chat_id: string
           created_at?: string
           customer_id?: string | null
@@ -641,6 +658,7 @@ export type Database = {
         }
         Update: {
           active?: boolean
+          brief_day?: string | null
           chat_id?: string
           created_at?: string
           customer_id?: string | null
@@ -1029,9 +1047,111 @@ export type Database = {
           },
         ]
       }
+      cf_card_lookups: {
+        Row: {
+          minute: string
+          n: number
+          tenant_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          minute: string
+          n?: number
+          tenant_id?: string
+          user_id: string
+        }
+        Update: {
+          minute?: string
+          n?: number
+          tenant_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cf_card_lookups_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "cf_owner_summary"
+            referencedColumns: ["tenant_id"]
+          },
+          {
+            foreignKeyName: "cf_card_lookups_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "cl_owner_summary"
+            referencedColumns: ["tenant_id"]
+          },
+          {
+            foreignKeyName: "cf_card_lookups_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "dr_owner_summary"
+            referencedColumns: ["tenant_id"]
+          },
+          {
+            foreignKeyName: "cf_card_lookups_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "gr_owner_summary"
+            referencedColumns: ["tenant_id"]
+          },
+          {
+            foreignKeyName: "cf_card_lookups_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "ht_owner_summary"
+            referencedColumns: ["tenant_id"]
+          },
+          {
+            foreignKeyName: "cf_card_lookups_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "ph_owner_summary"
+            referencedColumns: ["tenant_id"]
+          },
+          {
+            foreignKeyName: "cf_card_lookups_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "rn_owner_summary"
+            referencedColumns: ["tenant_id"]
+          },
+          {
+            foreignKeyName: "cf_card_lookups_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "sc_owner_summary"
+            referencedColumns: ["tenant_id"]
+          },
+          {
+            foreignKeyName: "cf_card_lookups_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cf_card_lookups_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tr_owner_summary"
+            referencedColumns: ["tenant_id"]
+          },
+          {
+            foreignKeyName: "cf_card_lookups_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "wh_owner_summary"
+            referencedColumns: ["tenant_id"]
+          },
+        ]
+      }
       cf_farmers: {
         Row: {
           active: boolean
+          card_code: string | null
+          card_issued_at: string | null
           created_at: string
           created_by: string | null
           farmer_no: number
@@ -1044,6 +1164,8 @@ export type Database = {
         ComputedFields: never
         Insert: {
           active?: boolean
+          card_code?: string | null
+          card_issued_at?: string | null
           created_at?: string
           created_by?: string | null
           farmer_no: number
@@ -1055,6 +1177,8 @@ export type Database = {
         }
         Update: {
           active?: boolean
+          card_code?: string | null
+          card_issued_at?: string | null
           created_at?: string
           created_by?: string | null
           farmer_no?: number
@@ -1272,6 +1396,10 @@ export type Database = {
           id: string
           lot_no: number
           opened_on: string
+          sold_amount: number | null
+          sold_kg: number | null
+          sold_recorded_at: string | null
+          sold_recorded_by: string | null
           status: string
           tenant_id: string
         }
@@ -1287,6 +1415,10 @@ export type Database = {
           id?: string
           lot_no: number
           opened_on?: string
+          sold_amount?: number | null
+          sold_kg?: number | null
+          sold_recorded_at?: string | null
+          sold_recorded_by?: string | null
           status?: string
           tenant_id?: string
         }
@@ -1301,6 +1433,10 @@ export type Database = {
           id?: string
           lot_no?: number
           opened_on?: string
+          sold_amount?: number | null
+          sold_kg?: number | null
+          sold_recorded_at?: string | null
+          sold_recorded_by?: string | null
           status?: string
           tenant_id?: string
         }
@@ -1308,6 +1444,13 @@ export type Database = {
           {
             foreignKeyName: "cf_lots_created_by_fkey"
             columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "cf_lots_sold_recorded_by_fkey"
+            columns: ["sold_recorded_by"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["user_id"]
@@ -2766,6 +2909,7 @@ export type Database = {
           full_name: string
           phone: string | null
           role: Database["public"]["Enums"]["user_role"]
+          sessions_revoked_at: string | null
           tenant_id: string
           user_id: string
         }
@@ -2776,6 +2920,7 @@ export type Database = {
           full_name: string
           phone?: string | null
           role?: Database["public"]["Enums"]["user_role"]
+          sessions_revoked_at?: string | null
           tenant_id: string
           user_id: string
         }
@@ -2785,6 +2930,7 @@ export type Database = {
           full_name?: string
           phone?: string | null
           role?: Database["public"]["Enums"]["user_role"]
+          sessions_revoked_at?: string | null
           tenant_id?: string
           user_id?: string
         }
@@ -3536,26 +3682,44 @@ export type Database = {
       }
       subscriptions: {
         Row: {
+          canceled_at: string | null
+          exempt: boolean
+          grace_days: number
           monthly_fee: number | null
           paid_until: string | null
           plan: string
           setup_fee: number | null
           tenant_id: string
+          trial_days: number
+          trial_started_on: string
+          updated_at: string
         }
         ComputedFields: never
         Insert: {
+          canceled_at?: string | null
+          exempt?: boolean
+          grace_days?: number
           monthly_fee?: number | null
           paid_until?: string | null
           plan?: string
           setup_fee?: number | null
           tenant_id: string
+          trial_days?: number
+          trial_started_on?: string
+          updated_at?: string
         }
         Update: {
+          canceled_at?: string | null
+          exempt?: boolean
+          grace_days?: number
           monthly_fee?: number | null
           paid_until?: string | null
           plan?: string
           setup_fee?: number | null
           tenant_id?: string
+          trial_days?: number
+          trial_started_on?: string
+          updated_at?: string
         }
         Relationships: [
           {
@@ -4006,8 +4170,12 @@ export type Database = {
           grade_name: string | null
           kg: number | null
           lot_id: string | null
+          margin: number | null
           opened_on: string | null
           purchases: number | null
+          sold_amount: number | null
+          sold_kg: number | null
+          sold_price_per_kg: number | null
           status: string | null
           tenant_id: string | null
         }
@@ -4499,7 +4667,10 @@ export type Database = {
         Args: { p_batch: string; p_new_qty: number; p_reason: string }
         Returns: undefined
       }
-      bot_bind_chat: { Args: { p_chat: string; p_code: string }; Returns: Json }
+      bot_bind_chat: {
+        Args: { p_chat: string; p_chat_name?: string; p_code: string }
+        Returns: Json
+      }
       bot_chat_lang: { Args: { p_chat: string }; Returns: string }
       bot_create_link_code: {
         Args: { p_customer?: string; p_kind: string; p_user?: string }
@@ -4581,6 +4752,8 @@ export type Database = {
           voided: boolean
         }[]
       }
+      cf_issue_card: { Args: { p_farmer: string }; Returns: Json }
+      cf_lookup_card: { Args: { p_code: string }; Returns: Json }
       cf_period_by_grade: {
         Args: { p_from: string; p_to: string }
         Returns: {
@@ -4601,6 +4774,17 @@ export type Database = {
           paid: number
         }[]
       }
+      cf_prepare_cards: {
+        Args: { p_kebele?: string }
+        Returns: {
+          card_code: string
+          card_issued_at: string
+          farmer_id: string
+          farmer_no: number
+          kebele: string
+          name: string
+        }[]
+      }
       cf_record_advance: {
         Args: {
           p_amount: number
@@ -4612,6 +4796,10 @@ export type Database = {
           p_note?: string
         }
         Returns: string
+      }
+      cf_record_lot_sale: {
+        Args: { p_amount: number; p_kg: number; p_lot: string }
+        Returns: undefined
       }
       cf_record_purchase: {
         Args: {

@@ -5,6 +5,7 @@ import { coffeeErrorKey } from "@/lib/coffee-errors";
 import { advanceRisk, lastSeasonWindow, seasonWindow, type RiskBoard, type SeasonWindow } from "@/lib/advance-risk";
 import { addDays } from "@/lib/day";
 import type { ImportRow, KnownFarmer } from "@/lib/farmer-import";
+import type { LotSale } from "@/lib/lot-sale";
 import { byClerk, type ClerkLine, type ClerkPurchaseRow } from "@/lib/by-clerk";
 
 export type Result<T = void> = { ok: true; data: T } | { ok: false; error: string };
@@ -43,7 +44,7 @@ export type DailyGradeDTO = { gradeId: string; code: string; name: string; purch
 export type DayPurchaseDTO = { id: string; farmerId: string; farmer: string; grade: string; kg: number; price: number; amount: number; lot: string };
 export type ReceiptDTO = DayPurchaseDTO & { day: string; moisture: string | null; due: number };
 export type StockDTO = { gradeId: string; code: string; name: string; kgOnHand: number; costOnHand: number; kgDispatched: number };
-export type LotDTO = { id: string; code: string; grade: string; status: "open" | "closed" | "dispatched"; openedOn: string; dispatchedTo: string | null; kg: number; amount: number; purchases: number };
+export type LotDTO = { id: string; code: string; grade: string; status: "open" | "closed" | "dispatched"; openedOn: string; dispatchedTo: string | null; kg: number; amount: number; purchases: number; sale: LotSale | null };
 
 type FarmerRow = { id: string; farmer_no: number; name: string; kebele: string; phone: string | null; active: boolean };
 const FARMER_COLUMNS = "id, farmer_no, name, kebele, phone, active";
@@ -167,10 +168,11 @@ export async function stockByGrade(): Promise<StockDTO[]> {
 
 export async function listLots(): Promise<LotDTO[]> {
   const supabase = await db();
-  const { data, error } = await supabase.from("cf_lot_totals").select("lot_id, code, grade_name, status, opened_on, dispatched_to, kg, amount, purchases").order("opened_on", { ascending: false }).limit(100);
+  const { data, error } = await supabase.from("cf_lot_totals").select("lot_id, code, grade_name, status, opened_on, dispatched_to, kg, amount, purchases, sold_kg, sold_amount, sold_price_per_kg, margin").order("opened_on", { ascending: false }).limit(100);
   if (error) throw new Error("load lots");
-  return (data as { lot_id: string; code: string; grade_name: string; status: LotDTO["status"]; opened_on: string; dispatched_to: string | null; kg: number; amount: number; purchases: number }[]).map((l) => ({
+  return (data as { lot_id: string; code: string; grade_name: string; status: LotDTO["status"]; opened_on: string; dispatched_to: string | null; kg: number; amount: number; purchases: number; sold_kg: number | null; sold_amount: number | null; sold_price_per_kg: number | null; margin: number | null }[]).map((l) => ({
     id: l.lot_id, code: l.code, grade: l.grade_name, status: l.status, openedOn: l.opened_on, dispatchedTo: l.dispatched_to, kg: toNumber(l.kg), amount: toNumber(l.amount), purchases: toNumber(l.purchases),
+    sale: l.sold_kg == null ? null : { kg: toNumber(l.sold_kg), amount: toNumber(l.sold_amount), pricePerKg: toNumber(l.sold_price_per_kg), margin: toNumber(l.margin) },
   }));
 }
 
@@ -257,6 +259,9 @@ export const voidPurchase = (id: string, reason: string) => rpc<void>("cf_void_p
 export const voidAdvance = (id: string, reason: string) => rpc<void>("cf_void_advance", { p_advance: id, p_reason: reason });
 export const closeLot = (lot: string) => rpc<void>("cf_close_lot", { p_lot: lot });
 export const dispatchLot = (lot: string, to: string) => rpc<void>("cf_dispatch_lot", { p_lot: lot, p_to: to });
+
+export const recordLotSale = (i: { lot: string; kg: number; amount: number }) =>
+  rpc<void>("cf_record_lot_sale", { p_lot: i.lot, p_kg: i.kg, p_amount: i.amount });
 
 export async function addGrade(i: { code: string; name: string; price: number }): Promise<Result> {
   const supabase = await db();

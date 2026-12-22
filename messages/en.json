@@ -205,7 +205,23 @@
     "close": "Close lot",
     "dispatch": "Send out",
     "dispatchAction": "Record lot sent out",
-    "buyer": "Sent to (buyer or exporter)"
+    "buyer": "Sent to (buyer or exporter)",
+    "recordSale": "Record the sale",
+    "correctSale": "Correct the sale",
+    "saveSale": "Save sale",
+    "saleSaved": "Sale saved.",
+    "soldKg": "Weight the buyer paid for (kg)",
+    "soldAmount": "Money received for the lot",
+    "birr": "birr",
+    "soldLine": "Sold {kg} kg for {amount} · {price} per kg",
+    "margin": "Margin {amount}",
+    "loss": "Loss {amount}",
+    "weightLost": "{kg} kg less than was bought",
+    "weightGained": "{kg} kg more than was bought",
+    "marginTotal": "Margin on the sold lots below",
+    "lossTotal": "Loss on the sold lots below",
+    "salesLine": "{count, plural, one {# lot} other {# lots}} sold for {amount}, after what the farmers were paid",
+    "salesWaiting": "{count, plural, one {# lot} other {# lots}} sent out with no sale recorded"
   },
   "setup": {
     "title": "Setup",
@@ -370,7 +386,11 @@
       "endsOn": "Ends on",
       "bonus": "Bonus per kg (birr)",
       "ceiling": "Advance per kg (birr)",
-      "opensOn": "Buying opens on"
+      "opensOn": "Buying opens on",
+      "soldKg": "Sold kg",
+      "soldAmount": "Sold for",
+      "soldRecordedAt": "Sale recorded at",
+      "soldRecordedBy": "Sale recorded by"
     },
     "about": {
       "field": "Item",

@@ -205,7 +205,23 @@
     "close": "Loota cufi",
     "dispatch": "Baasi",
     "dispatchAction": "Ba'uu loota galmeessi",
-    "buyer": "Eenyuuf ergame (bittaa ykn ergaa)"
+    "buyer": "Eenyuuf ergame (bittaa ykn ergaa)",
+    "recordSale": "Gurgurtaa galmeessi",
+    "correctSale": "Gurgurtaa sirreessi",
+    "saveSale": "Gurgurtaa olkaa'i",
+    "saleSaved": "Gurgurtaan olkaa'ameera.",
+    "soldKg": "Ulfaatina bitataan kaffale (kg)",
+    "soldAmount": "Maallaqa lootichaaf argame",
+    "birr": "birrii",
+    "soldLine": "Kiiloo {kg} {amount}n gurgurame · kiiloon {price}",
+    "margin": "Bu'aa {amount}",
+    "loss": "Kasaaraa {amount}",
+    "weightLost": "Kan bitame irra kiiloo {kg} xiqqaa",
+    "weightGained": "Kan bitame irra kiiloo {kg} caalaa",
+    "marginTotal": "Bu'aa lootota gurguramanii armaan gadii",
+    "lossTotal": "Kasaaraa lootota gurguramanii armaan gadii",
+    "salesLine": "Loota {count} {amount}n gurgurame, kan qonnaan bultootaaf kaffalame hir'isee",
+    "salesWaiting": "Loota {count} ba'eera, gurgurtaan isaa hin galmoofne"
   },
   "setup": {
     "title": "Qindaa'ina",
@@ -370,7 +386,11 @@
       "endsOn": "Xumura",
       "bonus": "Boonasii kiiloo (qarshii)",
       "ceiling": "Liqii kiiloo (qarshii)",
-      "opensOn": "Bittaan kan jalqabu"
+      "opensOn": "Bittaan kan jalqabu",
+      "soldKg": "Kiiloo gurgurame",
+      "soldAmount": "Gatii gurgurtaa",
+      "soldRecordedAt": "Yeroo gurgurtaan galmaa'e",
+      "soldRecordedBy": "Kan gurgurtaa galmeesse"
     },
     "about": {
       "field": "Wanta",

@@ -13,6 +13,7 @@ import {
   formToObject,
   gradeSchema,
   gradeUpdateSchema,
+  lotSaleSchema,
   lotSchema,
   purchaseSchema,
   SEASON_KEYS,
@@ -126,6 +127,21 @@ export async function dispatchLotAction(_prev: ActionState, formData: FormData):
   const parsed = dispatchSchema.safeParse(formToObject(formData, ["lot", "to"]));
   if (!parsed.success) return { error: "buyer_required" };
   const result = await dal.dispatchLot(parsed.data.lot, parsed.data.to);
+  if (!result.ok) return { error: result.error };
+  revalidatePath("/stock");
+  return { done: true };
+}
+
+/** Records, or corrects, what the buyer weighed and paid for a lot that was sent out. */
+export async function recordLotSaleAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const denied = await requireManager();
+  if (denied) return denied;
+  const parsed = lotSaleSchema.safeParse(formToObject(formData, ["lot", "kg", "amount"]));
+  if (!parsed.success) {
+    const field = parsed.error.issues[0]?.path[0];
+    return { error: field === "kg" ? "bad_kg" : field === "amount" ? "bad_amount" : "form" };
+  }
+  const result = await dal.recordLotSale(parsed.data);
   if (!result.ok) return { error: result.error };
   revalidatePath("/stock");
   return { done: true };

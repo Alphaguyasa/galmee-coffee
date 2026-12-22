@@ -15,7 +15,7 @@ const data: TenantExportInput = {
   staff: table([{ user_id: "u1", full_name: "Clerk One" }]),
   grades: table([{ id: "g1", code: "G1", name: "Red cherry", default_price: "120.00", active: true, created_at: "2026-10-01" }]),
   farmers: table([{ id: "f1", farmer_no: 17, name: "=HYPERLINK(1)", kebele: "Aleta", phone: null, active: false, created_at: "2026-10-01" }]),
-  lots: table([{ id: "l1", grade_id: "g1", code: "G1-003", status: "open", opened_on: "2026-11-02" }]),
+  lots: table([{ id: "l1", grade_id: "g1", code: "G1-003", status: "open", opened_on: "2026-11-02" }, { id: "l2", grade_id: "g1", code: "G1-002", status: "dispatched", opened_on: "2026-10-20", dispatched_to: "Exporter", sold_kg: "812.40", sold_amount: "99000.00", sold_recorded_at: "2026-11-01", sold_recorded_by: "u1" }]),
   purchases: table([{ id: "p1", purchased_on: "2026-11-02", farmer_id: "f1", grade_id: "g1", lot_id: "l1", kg: "35.50", price_per_kg: 120, amount: "4260.00", created_by: "u1" }], true),
   advances: table([{ id: "a1", paid_on: "2026-11-03", farmer_id: "f1", kind: "payment", amount: "500.5", method: "cash", created_by: "u1" }]),
   seasons: table([]),
@@ -38,6 +38,13 @@ describe("coffee tenant export", () => {
   it("names advances and payments and keeps money to the cent", () => {
     expect(byName.get("Advances and payments")?.[1].slice(0, 6)).toEqual(["2026-11-03", 17, "=HYPERLINK(1)", "Payment", 500.5, "cash"]);
     expect(byName.get("Farmers")?.[1].slice(0, 5)).toEqual([17, "=HYPERLINK(1)", "Aleta", null, "No"]);
+  });
+
+  it("shows what a sent-out lot sold for and who recorded it", () => {
+    const [head, open, sold] = byName.get("Lots") ?? [];
+    expect(head.slice(7, 11)).toEqual(["Sold kg", "Sold for", "Sale recorded at", "Sale recorded by"]);
+    expect(open.slice(7, 11)).toEqual([null, null, null, null]);
+    expect(sold.slice(6, 11)).toEqual(["Exporter", 812.4, 99000, "2026-11-01", "Clerk One"]);
   });
 
   it("builds a workbook that keeps formula-looking text as text", () => {

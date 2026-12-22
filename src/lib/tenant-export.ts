@@ -91,9 +91,10 @@ export function tenantExportSheets(data: TenantExportInput, t: ExportT, exported
       key: "lots",
       table: data.lots,
       rows: [
-        head("lot", "grade", "status", "openedOn", "closedAt", "dispatchedAt", "dispatchedTo", "id"),
+        head("lot", "grade", "status", "openedOn", "closedAt", "dispatchedAt", "dispatchedTo", "soldKg", "soldAmount", "soldRecordedAt", "soldRecordedBy", "id"),
         ...data.lots.rows.map((r) => [
-          text(r.code), grade(r.grade_id), text(r.status), text(r.opened_on), text(r.closed_at), text(r.dispatched_at), text(r.dispatched_to), text(r.id),
+          text(r.code), grade(r.grade_id), text(r.status), text(r.opened_on), text(r.closed_at), text(r.dispatched_at), text(r.dispatched_to),
+          num(r.sold_kg), money(r.sold_amount), text(r.sold_recorded_at), person(r.sold_recorded_by), text(r.id),
         ]),
       ],
     },

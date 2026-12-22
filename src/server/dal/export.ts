@@ -62,7 +62,7 @@ export async function exportTenantData(): Promise<ExportResult> {
       readAll("profiles", "user_id, full_name", "user_id"),
       readAll("cf_grades", "id, code, name, default_price, active, created_at", "code"),
       readAll("cf_farmers", "id, farmer_no, name, kebele, phone, active, created_at", "farmer_no"),
-      readAll("cf_lots", "id, grade_id, code, status, opened_on, closed_at, dispatched_at, dispatched_to, created_at", "created_at"),
+      readAll("cf_lots", "id, grade_id, code, status, opened_on, closed_at, dispatched_at, dispatched_to, sold_kg, sold_amount, sold_recorded_at, sold_recorded_by, created_at", "created_at"),
       readAll(
         "cf_purchases",
         "id, purchased_on, farmer_id, grade_id, lot_id, kg, price_per_kg, amount, moisture_note, created_by, created_at, voided_at, void_reason, client_ref",
