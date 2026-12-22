@@ -13,6 +13,8 @@ export type TenantExportInput = {
   advances: Table;
   seasons: Table;
   points: Table;
+  /** Cash handed to the people at the scales; null while the database does not have it. */
+  cash: Table | null;
 };
 
 /** Translator for keys under `export` (sheet.*, col.*, about.*, kind.*, yes, no). */
@@ -123,6 +125,19 @@ export function tenantExportSheets(data: TenantExportInput, t: ExportT, exported
       table: data.points,
       rows: [head("name", "active", "created", "id"), ...data.points.rows.map((r) => [text(r.name), yesNo(r.active), text(r.created_at), text(r.id)])],
     },
+    ...(data.cash
+      ? [{
+          key: "cash",
+          table: data.cash,
+          rows: [
+            head("created", "person", "kind", "amount", "note", "recordedBy", "voidedAt", "voidReason", "id", "clientRef"),
+            ...data.cash.rows.map((r) => [
+              text(r.created_at), person(r.user_id), t(r.kind === "returned" ? "kind.returned" : "kind.given"), money(r.amount), text(r.note),
+              person(r.created_by), text(r.voided_at), text(r.void_reason), text(r.id), text(r.client_ref),
+            ]),
+          ],
+        }]
+      : []),
   ];
 
   const about: XlsxCell[][] = [

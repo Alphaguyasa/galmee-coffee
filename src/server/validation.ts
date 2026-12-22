@@ -80,6 +80,15 @@ export const advanceSchema = z.object({
   day: z.union([z.literal(""), daySchema]).optional().default(""),
   clientRef,
 });
+export const CASH_KINDS = ["given", "returned"] as const;
+export const cashSchema = z.object({
+  user: uuid,
+  kind: z.enum(CASH_KINDS),
+  amount: z.coerce.number().positive().max(100_000_000),
+  note: optional(300),
+  clientRef: uuid,
+});
+export const voidCashSchema = z.object({ id: uuid, reason: z.string().trim().min(2).max(300) });
 export const voidSchema = z.object({
   id: uuid,
   farmer: uuid,

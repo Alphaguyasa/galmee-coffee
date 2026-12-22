@@ -20,6 +20,7 @@ const data: TenantExportInput = {
   advances: table([{ id: "a1", paid_on: "2026-11-03", farmer_id: "f1", kind: "payment", amount: "500.5", method: "cash", created_by: "u1" }]),
   seasons: table([]),
   points: table([{ id: "s1", name: "Market scale", active: true, created_at: "2026-10-01" }]),
+  cash: null,
 };
 
 describe("coffee tenant export", () => {
@@ -48,6 +49,12 @@ describe("coffee tenant export", () => {
     expect(sold.slice(6, 11)).toEqual(["Exporter", 812.4, 99000, "2026-11-01", "Clerk One"]);
   });
 
+  it("lists the cash handed to clerks once the database has it", () => {
+    const cash = table([{ id: "m1", user_id: "u1", kind: "returned", amount: "1500.00", note: null, created_by: "u1", created_at: "2026-11-02" }]);
+    const rows = tenantExportSheets({ ...data, cash }, t, "2026-12-01T10:00:00Z", 50_000).at(-1)!;
+    expect(rows.name).toBe("Cash with clerks");
+    expect(rows.rows[1].slice(1, 4)).toEqual(["Clerk One", "Brought back", 1500]);
+  });
   it("builds a workbook that keeps formula-looking text as text", () => {
     const file = buildXlsx(sheets);
     expect(file[0]).toBe(0x50); // "PK" zip header

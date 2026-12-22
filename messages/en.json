@@ -95,7 +95,10 @@
     "point_not_found": "That place was closed. Choose another one.",
     "point_exists": "There is already a place with this name.",
     "bad_season_rules": "The season must end after it starts, inside one Ethiopian year.",
-    "locked": "Read-only for now: the Galmee subscription is not paid or the account is on hold, so nothing new can be recorded. The owner can settle it with Galmee."
+    "locked": "Read-only for now: the Galmee subscription is not paid or the account is on hold, so nothing new can be recorded. The owner can settle it with Galmee.",
+    "offline": "No connection, so nothing was saved. Try again when it is back.",
+    "person_not_found": "Choose someone who works here.",
+    "cash_not_found": "That entry was not found."
   },
   "methods": {
     "cash": "Cash",
@@ -373,7 +376,9 @@
     "no": "No",
     "kind": {
       "advance": "Advance",
-      "payment": "Payment"
+      "payment": "Payment",
+      "given": "Given",
+      "returned": "Brought back"
     },
     "sheet": {
       "about": "About",
@@ -383,7 +388,8 @@
       "lots": "Lots",
       "grades": "Grades",
       "seasons": "Seasons",
-      "points": "Places"
+      "points": "Places",
+      "cash": "Cash with clerks"
     },
     "col": {
       "id": "ID",
@@ -424,7 +430,8 @@
       "soldAmount": "Sold for",
       "soldRecordedAt": "Sale recorded at",
       "soldRecordedBy": "Sale recorded by",
-      "point": "Place"
+      "point": "Place",
+      "person": "Person"
     },
     "about": {
       "field": "Item",
@@ -574,5 +581,32 @@
     "dueNow": "Now due to the farmer",
     "owesNow": "Farmer still owes",
     "print": "Print slip"
+  },
+  "cash": {
+    "title": "Cash with the clerks",
+    "intro": "Write down the cash when you hand it over, before they start paying, and again when they bring some back. Payments and advances they record in cash are taken off by themselves.",
+    "myTitle": "Your cash",
+    "held": "Should hold",
+    "over": "Paid out more than given",
+    "formula": "{given} given − {paid} paid to farmers − {returned} brought back",
+    "none": "No cash handed over yet.",
+    "inactive": "Switched off",
+    "record": "Hand over or take back",
+    "person": "Who",
+    "kind": "What",
+    "given": "Given to them",
+    "returned": "Brought back",
+    "amount": "Amount",
+    "note": "Note (optional)",
+    "save": "Record",
+    "saved": "Recorded.",
+    "moves": "Latest handovers",
+    "voided": "Voided: {reason}",
+    "void": "Void this entry",
+    "reason": "Reason",
+    "voidAction": "Void entry",
+    "youHold": "Cash you should hold: {amount}",
+    "youOver": "You paid out {amount} more than the cash written down for you.",
+    "link": "Cash with the clerks"
   }
 }

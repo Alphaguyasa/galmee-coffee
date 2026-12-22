@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import * as dal from "@/server/dal/coffee";
+import { recordCash, voidCash } from "@/server/dal/clerk-cash";
 import { cardsHref } from "@/lib/card-pages";
 import type { CardReply } from "@/lib/card-scan";
 import { CARD_CODE } from "@/lib/galmee/farmer-card";
@@ -11,6 +12,7 @@ import { getSession, getUserId } from "@/server/dal/session";
 import {
   advanceSchema,
   cardSchema,
+  cashSchema,
   dispatchSchema,
   farmerSchema,
   farmerUpdateSchema,
@@ -28,6 +30,7 @@ import {
   seasonRulesSchema,
   seasonSchema,
   seasonUpdateSchema,
+  voidCashSchema,
   voidSchema,
 } from "@/server/validation";
 
@@ -167,6 +170,32 @@ export async function voidEntryAction(_prev: ActionState, formData: FormData): P
   revalidatePath(`/farmers/${parsed.data.farmer}`);
   revalidatePath("/");
   revalidatePath("/stock");
+  return { done: true };
+}
+
+/** Cash handed to someone at the scales, or brought back. */
+export async function recordCashAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const denied = await requireManager();
+  if (denied) return denied;
+  const parsed = cashSchema.safeParse(formToObject(formData, ["user", "kind", "amount", "note", "clientRef"]));
+  if (!parsed.success) {
+    const field = parsed.error.issues[0]?.path[0];
+    return { error: field === "amount" ? "bad_amount" : field === "user" ? "person_not_found" : "form" };
+  }
+  const result = await recordCash(parsed.data);
+  if (!result.ok) return { error: result.error };
+  revalidatePath("/cash");
+  return { done: true };
+}
+
+export async function voidCashAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const denied = await requireManager();
+  if (denied) return denied;
+  const parsed = voidCashSchema.safeParse(formToObject(formData, ["id", "reason"]));
+  if (!parsed.success) return { error: "reason_required" };
+  const result = await voidCash(parsed.data);
+  if (!result.ok) return { error: result.error };
+  revalidatePath("/cash");
   return { done: true };
 }
 

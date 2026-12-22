@@ -11,6 +11,7 @@ import type { Locale } from "@/i18n/config";
 import { addisToday } from "@/lib/day";
 import { formatBirr, formatKg } from "@/lib/money";
 import { dailyByGrade, dayMoney, dayPurchases } from "@/server/dal/coffee";
+import { listCashHeld } from "@/server/dal/clerk-cash";
 import { getSession } from "@/server/dal/session";
 import { daySchema } from "@/server/validation";
 import { ThemeSetting } from "@/components/galmee/theme-setting";
@@ -22,7 +23,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   const { day: dayRaw, list } = await searchParams;
   const day = daySchema.safeParse(dayRaw).data ?? addisToday();
   const locale = (await getLocale()) as Locale;
-  const [t, tKind, tMethods, grades, purchases, money, { profile, userId, tenant }] = await Promise.all([getTranslations("today"), getTranslations("statement"), getTranslations("methods"), dailyByGrade(day), dayPurchases(day), dayMoney(day), getSession()]);
+  const [t, tCash, tKind, tMethods, grades, purchases, money, held, { profile, userId, tenant }] = await Promise.all([getTranslations("today"), getTranslations("cash"), getTranslations("statement"), getTranslations("methods"), dailyByGrade(day), dayPurchases(day), dayMoney(day), listCashHeld(), getSession()]);
   const totalKg = grades.reduce((sum, g) => sum + g.kg, 0);
   const totalAmount = grades.reduce((sum, g) => sum + g.amount, 0);
   const shown = list === "all" ? purchases : purchases.slice(0, SHOWN);
@@ -32,6 +33,8 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     { key: "givenCash", amount: cash },
     { key: "givenOther", amount: sum(money.filter((m) => m.method !== "cash")) },
   ].filter((g) => g.amount > 0);
+  // Null until handovers can be written down. Everyone who carries cash sees what should be left of it.
+  const mine = held?.find((h) => h.userId === userId);
   const farmers = new Set(purchases.map((p) => p.farmerId)).size;
 
   return (
@@ -44,6 +47,11 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
         </div>
       </div>
       <PhoneQueue owner={{ userId, tenantId: tenant.id }} />
+      {mine ? (
+        <Link href="/cash" className="num rounded-md border bg-card p-3 font-semibold">
+          {mine.held < 0 ? tCash("youOver", { amount: formatBirr(-mine.held, locale) }) : tCash("youHold", { amount: formatBirr(mine.held, locale) })}
+        </Link>
+      ) : null}
       <DayNav path="/" day={day} maxToday />
       <Readout label={t("bought")} value={formatKg(totalKg)} unit="kg">
         {formatBirr(totalAmount, locale)} · {t("farmers", { count: farmers })}
@@ -53,6 +61,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
         <div className="flex flex-wrap gap-x-4 gap-y-1">
           <Link href="/reports" className="text-sm font-semibold text-primary underline underline-offset-4">{t("reports")}</Link>
           <Link href="/risk" className="text-sm font-semibold text-primary underline underline-offset-4">{t("risk")}</Link>
+          {held ? <Link href="/cash" className="text-sm font-semibold text-primary underline underline-offset-4">{tCash("link")}</Link> : null}
         </div>
       ) : null}
 

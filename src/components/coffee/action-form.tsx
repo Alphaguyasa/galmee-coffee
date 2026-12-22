@@ -1,12 +1,14 @@
 "use client";
 
-import { Fragment, startTransition, useActionState } from "react";
+import { Fragment, startTransition, useActionState, useRef } from "react";
 import { useTranslations } from "next-intl";
 import type { ActionState } from "@/actions/coffee";
 import { Button } from "@/components/ui/button";
 
 /**
  * Form bound to a server action: shows the translated error and a success note.
+ * Without a connection it says so instead of losing the screen, and trying again is safe: the same `clientRef` goes
+ * with every attempt until one is saved.
  * What was typed stays after a refusal and after saving; `clearOnDone` empties the fields once saved, for "add" forms.
  */
 export function ActionForm({
@@ -27,9 +29,18 @@ export function ActionForm({
   children?: React.ReactNode;
 }) {
   const t = useTranslations("errors");
+  const clientRef = useRef<string | null>(null);
   const [state, formAction, pending] = useActionState(
     async (prev: { result: ActionState; saved: number }, formData: FormData) => {
-      const result = await action(prev.result, formData);
+      let result: ActionState;
+      try {
+        result = await action(prev.result, formData);
+      } catch (error) {
+        // A failed fetch is a TypeError; anything else (a redirect after saving) is passed on.
+        if (!(error instanceof TypeError)) throw error;
+        result = { error: "offline" };
+      }
+      if (result?.done) clientRef.current = null;
       return { result, saved: prev.saved + (result?.done ? 1 : 0) };
     },
     { result: undefined, saved: 0 },
@@ -40,6 +51,8 @@ export function ActionForm({
   function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
+    clientRef.current ??= crypto.randomUUID();
+    formData.set("clientRef", clientRef.current);
     startTransition(() => formAction(formData));
   }
   return (

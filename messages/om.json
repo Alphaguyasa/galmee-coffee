@@ -95,7 +95,10 @@
     "point_not_found": "Iddoon kun cufameera. Kan biraa filadhu.",
     "point_exists": "Iddoon maqaa kana qabu duraan jira.",
     "bad_season_rules": "Waqtiin erga jalqabee booda, waggaa Itoophiyaa tokko keessatti xumuramuu qaba.",
-    "locked": "Yeroof ilaaluuf qofa: kaffaltiin Galmee waan hin kaffalamneef ykn herregni waan dhaabbateef wanti haaraan galmaa'uu hin danda'u. Abbaan qabeenyaa Galmee waliin furuu danda'a."
+    "locked": "Yeroof ilaaluuf qofa: kaffaltiin Galmee waan hin kaffalamneef ykn herregni waan dhaabbateef wanti haaraan galmaa'uu hin danda'u. Abbaan qabeenyaa Galmee waliin furuu danda'a.",
+    "offline": "Walqunnamtiin waan hin jirreef wanti olkaa'ame hin jiru. Yeroo deebi'u irra deebi'aa yaalaa.",
+    "person_not_found": "Nama asitti hojjetu filadhu.",
+    "cash_not_found": "Galmeen sun hin argamne."
   },
   "methods": {
     "cash": "Maallaqa callaa",
@@ -373,7 +376,9 @@
     "no": "Lakki",
     "kind": {
       "advance": "Liqii",
-      "payment": "Kaffaltii"
+      "payment": "Kaffaltii",
+      "given": "Kenname",
+      "returned": "Deebi'e"
     },
     "sheet": {
       "about": "Waa'ee",
@@ -383,7 +388,8 @@
       "lots": "Lootii",
       "grades": "Sadarkaa",
       "seasons": "Waqtii",
-      "points": "Iddoowwan"
+      "points": "Iddoowwan",
+      "cash": "Maallaqa hojjettootaa"
     },
     "col": {
       "id": "Eenyummeessaa",
@@ -424,7 +430,8 @@
       "soldAmount": "Gatii gurgurtaa",
       "soldRecordedAt": "Yeroo gurgurtaan galmaa'e",
       "soldRecordedBy": "Kan gurgurtaa galmeesse",
-      "point": "Iddoo"
+      "point": "Iddoo",
+      "person": "Nama"
     },
     "about": {
       "field": "Wanta",
@@ -574,5 +581,32 @@
     "dueNow": "Amma qonnaan bulaaf kaffalamuu qaba",
     "owesNow": "Amma qonnaan bulaa irra jira",
     "print": "Nagahee maxxansi"
+  },
+  "cash": {
+    "title": "Maallaqa harka hojjettootaa",
+    "intro": "Yeroo maallaqa kennitan, osoo isaan kaffaluu hin jalqabin galmeessaa; yeroo deebisanis akkasuma. Kaffaltii fi liqiin isaan callaan galmeessan ofumaan irraa hir'ata.",
+    "myTitle": "Maallaqa harka keessan jiru",
+    "held": "Harka jiraachuu qaba",
+    "over": "Kan kennameef caalaa kaffaleera",
+    "formula": "{given} kenname − {paid} qonnaan bultootaaf kaffalame − {returned} deebi'e",
+    "none": "Hanga ammaatti maallaqni kenname hin jiru.",
+    "inactive": "Kan dhaabbate",
+    "record": "Kennuu ykn fudhachuu",
+    "person": "Eenyu",
+    "kind": "Maal",
+    "given": "Isaaniif kenname",
+    "returned": "Deebi'e",
+    "amount": "Hanga",
+    "note": "Yaadannoo (yoo jiraate)",
+    "save": "Galmeessi",
+    "saved": "Galmaa'eera.",
+    "moves": "Walharkaa fuudhinsa dhihoo",
+    "voided": "Haqameera: {reason}",
+    "void": "Kana haqi",
+    "reason": "Sababa",
+    "voidAction": "Haqi",
+    "youHold": "Maallaqa harka keessan jiraachuu qabu: {amount}",
+    "youOver": "Maallaqa isiniif galmaa'e caalaa {amount} kaffaltaniittu.",
+    "link": "Maallaqa harka hojjettootaa"
   }
 }

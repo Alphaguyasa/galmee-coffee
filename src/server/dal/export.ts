@@ -6,11 +6,11 @@ import { getSession } from "./session";
 const PAGE = 1000;
 export const EXPORT_ROW_CAP = 50_000;
 
-type Table = "profiles" | "cf_grades" | "cf_farmers" | "cf_lots" | "cf_purchases" | "cf_advances" | "cf_seasons" | "cf_points";
+type Table = "profiles" | "cf_grades" | "cf_farmers" | "cf_lots" | "cf_purchases" | "cf_advances" | "cf_seasons" | "cf_points" | "cf_cash_moves";
 
 type Query = {
   order(column: string): Query;
-  range(from: number, to: number): PromiseLike<{ data: unknown[] | null; error: { message: string } | null }>;
+  range(from: number, to: number): PromiseLike<{ data: unknown[] | null; error: { message: string; code?: string } | null }>;
 };
 
 export type ExportTable = { rows: Record<string, unknown>[]; truncated: boolean };
@@ -25,6 +25,7 @@ export type TenantExportDTO = {
   advances: ExportTable;
   seasons: ExportTable;
   points: ExportTable;
+  cash: ExportTable | null;
 };
 
 export type ExportResult = { ok: true; data: TenantExportDTO } | { ok: false; code: "forbidden" | "generic" };
@@ -48,7 +49,7 @@ export async function exportTenantData(): Promise<ExportResult> {
     for (let from = 0; from < EXPORT_ROW_CAP; from += PAGE) {
       const to = Math.min(from + PAGE, EXPORT_ROW_CAP) - 1;
       const { data, error } = await sorted(db.from(table).select(columns)).range(from, to);
-      if (error) throw new Error(`export_${table}`);
+      if (error) throw new Error(`export_${table}`, { cause: error.code });
       const page = (data ?? []) as unknown as Record<string, unknown>[];
       rows.push(...page);
       if (page.length < to - from + 1) return { rows, truncated: false };
@@ -59,7 +60,7 @@ export async function exportTenantData(): Promise<ExportResult> {
   }
 
   try {
-    const [staff, grades, farmers, lots, purchases, advances, seasons, points] = await Promise.all([
+    const [staff, grades, farmers, lots, purchases, advances, seasons, points, cash] = await Promise.all([
       readAll("profiles", "user_id, full_name", "user_id"),
       readAll("cf_grades", "id, code, name, default_price, active, created_at", "code"),
       readAll("cf_farmers", "id, farmer_no, name, kebele, phone, active, created_at", "farmer_no"),
@@ -72,8 +73,13 @@ export async function exportTenantData(): Promise<ExportResult> {
       readAll("cf_advances", "id, paid_on, farmer_id, kind, amount, method, note, created_by, created_at, voided_at, void_reason, client_ref", "created_at"),
       readAll("cf_seasons", "id, name, starts_on, ends_on, bonus_per_kg, ceiling_per_kg, opens_on", "starts_on"),
       readAll("cf_points", "id, name, active, created_at", "name"),
+      // Newer than the rest: without the table the file is made without this sheet. Any other failure stops the export.
+      readAll("cf_cash_moves", "id, user_id, kind, amount, note, created_by, created_at, voided_at, void_reason, client_ref", "created_at").catch((error: unknown) => {
+        if (error instanceof Error && (error.cause === "PGRST205" || error.cause === "42P01")) return null;
+        throw error;
+      }),
     ]);
-    return { ok: true, data: { tenantName: session.tenant.name, staff, grades, farmers, lots, purchases, advances, seasons, points } };
+    return { ok: true, data: { tenantName: session.tenant.name, staff, grades, farmers, lots, purchases, advances, seasons, points, cash } };
   } catch {
     return { ok: false, code: "generic" };
   }
