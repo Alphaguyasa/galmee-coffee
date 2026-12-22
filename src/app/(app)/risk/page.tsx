@@ -11,6 +11,7 @@ import type { Locale } from "@/i18n/config";
 import { DEFAULT_STALL_DAYS } from "@/lib/advance-risk";
 import { addisToday } from "@/lib/day";
 import { formatEthiopianDate } from "@/lib/ethiopian-date";
+import { farmerCardNumber } from "@/lib/galmee/farmer-card";
 import { formatBirr, formatKg } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { getAdvanceRisk } from "@/server/dal/coffee";
@@ -74,7 +75,7 @@ export default async function RiskPage({ searchParams }: { searchParams: Promise
             <ListRow
               key={r.farmerId}
               href={`/farmers/${r.farmerId}`}
-              title={`${r.no}. ${r.name}`}
+              title={`${farmerCardNumber(r.no)} ${r.name}`}
               sub={
                 <>
                   <span>{r.kebele}</span>

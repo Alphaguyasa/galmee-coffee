@@ -10,7 +10,7 @@ import { formatEthiopianDate } from "@/lib/ethiopian-date";
 import { formatBirr, formatKg } from "@/lib/money";
 import { periodRange, PERIODS, type Period } from "@/lib/period";
 import { cn } from "@/lib/utils";
-import { periodReport, purchasesByClerk } from "@/server/dal/coffee";
+import { periodBreakdown, periodReport } from "@/server/dal/coffee";
 import { getSession } from "@/server/dal/session";
 
 /** The owner's one-file copy of every record (served by /reports/export-all). */
@@ -35,7 +35,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
   const period: Period = PERIODS.find((p) => p === raw) ?? "today";
   const { from, to } = periodRange(period, addisToday());
   const locale = (await getLocale()) as Locale;
-  const [t, report, clerks] = await Promise.all([getTranslations("reports"), periodReport(from, to), purchasesByClerk(from, to)]);
+  const [t, report, { clerks, kebeles }] = await Promise.all([getTranslations("reports"), periodReport(from, to), periodBreakdown(from, to)]);
   const totalKg = report.grades.reduce((sum, g) => sum + g.kg, 0);
   const totalAmount = report.grades.reduce((sum, g) => sum + g.amount, 0);
 
@@ -76,13 +76,40 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
           <h2 id="by-clerk" className="font-semibold">{t("byClerk")}</h2>
           <ul className="grid gap-2 md:grid-cols-2">
             {clerks.map((c) => (
-              <li key={c.userId} className="grid gap-1 rounded-md border bg-card p-3">
+              <li key={c.userId} className="grid content-start gap-1 rounded-md border bg-card p-3">
                 <div className="flex items-baseline justify-between gap-2">
                   <span className="min-w-0 break-words font-semibold">{c.fullName ?? t("formerClerk")}</span>
                   <span className="num text-xl font-bold whitespace-nowrap">{formatKg(c.kg)} kg</span>
                 </div>
-                <p className="num text-sm">{formatBirr(c.amount, locale)}</p>
-                <p className="num text-sm text-muted-foreground">{t("clerkLine", { count: c.weighings })}</p>
+                <p className="num text-sm">{t("clerkLine", { count: c.weighings })} · {formatBirr(c.amount, locale)}</p>
+                {c.advances > 0 ? <p className="num text-sm">{t("clerkAdvances", { count: c.advances, amount: formatBirr(c.advanced, locale) })}</p> : null}
+                {c.paid > 0 ? <p className="num text-sm">{t("clerkPaid", { amount: formatBirr(c.paid, locale) })}</p> : null}
+                {c.advancedNoCoffee > 0 ? (
+                  <p className="num text-sm font-semibold text-urgent">{t("clerkNoCoffee", { count: c.farmersNoCoffee, amount: formatBirr(c.advancedNoCoffee, locale) })}</p>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {kebeles.length > 1 ? (
+        <section className="grid gap-2" aria-labelledby="by-kebele">
+          <h2 id="by-kebele" className="font-semibold">{t("byKebele")}</h2>
+          <ul className="grid gap-2 md:grid-cols-2">
+            {kebeles.map((k) => (
+              <li key={k.kebele} className="grid content-start gap-1 rounded-md border bg-card p-3">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="min-w-0 break-words font-semibold">{k.kebele}</span>
+                  <span className="num text-xl font-bold whitespace-nowrap">{formatKg(k.kg)} kg</span>
+                </div>
+                {k.weighings > 0 ? (
+                  <>
+                    <p className="num text-sm">{formatBirr(k.amount, locale)}</p>
+                    <p className="num text-sm text-muted-foreground">{t("line", { count: k.weighings, farmers: k.farmers, price: formatBirr(k.avgPrice, locale) })}</p>
+                  </>
+                ) : null}
+                {k.advanced > 0 ? <p className="num text-sm">{t("kebeleAdvanced", { amount: formatBirr(k.advanced, locale) })}</p> : null}
               </li>
             ))}
           </ul>

@@ -274,7 +274,12 @@
     "export": "Download CSV",
     "byClerk": "By clerk",
     "clerkLine": "{count, plural, one {# weighing} other {# weighings}}",
-    "formerClerk": "Former staff member"
+    "formerClerk": "Former staff member",
+    "byKebele": "By the farmers' kebele",
+    "clerkAdvances": "{count, plural, one {# advance} other {# advances}} given, {amount}",
+    "clerkPaid": "Payments given, {amount}",
+    "clerkNoCoffee": "{amount} in advances to {count, plural, one {# farmer who has} other {# farmers who have}} never brought coffee",
+    "kebeleAdvanced": "Advances {amount}"
   },
   "letters": {
     "title": "Season opening letters",

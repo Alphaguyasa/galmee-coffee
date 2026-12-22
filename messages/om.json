@@ -274,7 +274,12 @@
     "export": "CSV buusi",
     "byClerk": "Galmeessaan",
     "clerkLine": "Madaallii {count}",
-    "formerClerk": "Hojjetaa duraanii"
+    "formerClerk": "Hojjetaa duraanii",
+    "byKebele": "Ganda qonnaan bultootaatiin",
+    "clerkAdvances": "Liqii {count} kenneera, {amount}",
+    "clerkPaid": "Kaffaltii kenname {amount}",
+    "clerkNoCoffee": "Qonnaan bultoota {count} buna fidanii hin beekneef liqii {amount}",
+    "kebeleAdvanced": "Liqii {amount}"
   },
   "letters": {
     "title": "Xalayaawwan banaa yeroo",

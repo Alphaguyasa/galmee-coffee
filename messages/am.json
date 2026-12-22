@@ -274,7 +274,12 @@
     "export": "CSV አውርድ",
     "byClerk": "በመዝጋቢ",
     "clerkLine": "{count} ሚዛኖች",
-    "formerClerk": "የቀድሞ ሠራተኛ"
+    "formerClerk": "የቀድሞ ሠራተኛ",
+    "byKebele": "በገበሬዎቹ ቀበሌ",
+    "clerkAdvances": "{count} ብድር ሰጥቷል፣ {amount}",
+    "clerkPaid": "የሰጠው ክፍያ {amount}",
+    "clerkNoCoffee": "ቡና አምጥተው ለማያውቁ {count} ገበሬዎች {amount} ብድር",
+    "kebeleAdvanced": "ብድር {amount}"
   },
   "letters": {
     "title": "የወቅት መክፈቻ ደብዳቤዎች",

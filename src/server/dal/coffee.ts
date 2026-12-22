@@ -9,7 +9,7 @@ import { dayStartUtc } from "@/lib/galmee/eth-calendar";
 import { addDays } from "@/lib/day";
 import type { ImportRow, KnownFarmer } from "@/lib/farmer-import";
 import type { LotSale } from "@/lib/lot-sale";
-import { byClerk, type ClerkLine, type ClerkPurchaseRow } from "@/lib/by-clerk";
+import { byClerk, byKebele, type ClerkLine, type KebeleLine, type MoneyRow, type PurchaseRow as PeriodPurchase } from "@/lib/period-breakdown";
 
 export type Result<T = void> = { ok: true; data: T } | { ok: false; error: string };
 
@@ -257,24 +257,30 @@ export async function periodReport(from: string, to: string): Promise<PeriodRepo
   };
 }
 
-/** Purchases in the period per clerk (who recorded the weighing), read in pages of 1000, at most 20,000. */
-export async function purchasesByClerk(from: string, to: string): Promise<ClerkLine[]> {
+/** The period per clerk (weighings, money given) and per kebele, from every row that was not voided (at most 20,000 of each). */
+export async function periodBreakdown(from: string, to: string): Promise<{ clerks: ClerkLine[]; kebeles: KebeleLine[] }> {
   const supabase = await db();
-  const rows: ClerkPurchaseRow[] = [];
-  for (let page = 0; page < 20; page++) {
-    const { data, error } = await supabase
-      .from("cf_purchases")
-      .select("id, created_by, kg, amount")
-      .gte("purchased_on", from).lte("purchased_on", to).is("voided_at", null)
-      .order("id").range(page * 1000, page * 1000 + 999);
-    if (error) throw new Error("load clerks");
-    rows.push(...(data as ClerkPurchaseRow[]));
-    if (data.length < 1000) break;
-  }
-  if (rows.length === 0) return [];
-  const { data: people, error } = await supabase.from("profiles").select("user_id, full_name").limit(200);
-  if (error) throw new Error("load clerks");
-  return byClerk(rows, people);
+  const [purchases, money] = await Promise.all([
+    readAll<PeriodPurchase>((a, b) =>
+      supabase.from("cf_purchases").select("farmer_id, created_by, kg, amount").gte("purchased_on", from).lte("purchased_on", to).is("voided_at", null).order("id").range(a, b),
+    ),
+    readAll<MoneyRow>((a, b) =>
+      supabase.from("cf_advances").select("farmer_id, created_by, kind, amount").gte("paid_on", from).lte("paid_on", to).is("voided_at", null).order("id").range(a, b),
+    ),
+  ]);
+  if (purchases.length === 0 && money.length === 0) return { clerks: [], kebeles: [] };
+  const [people, farmers, noCoffee] = await Promise.all([
+    supabase.from("profiles").select("user_id, full_name").limit(200),
+    readAll<{ id: string; kebele: string }>((a, b) => supabase.from("cf_farmers").select("id, kebele").order("id").range(a, b)),
+    money.some((m) => m.kind === "advance")
+      ? readAll<{ farmer_id: string }>((a, b) => supabase.from("cf_farmer_balances").select("farmer_id").eq("kg", 0).order("farmer_id").range(a, b))
+      : [],
+  ]);
+  if (people.error) throw new Error("load clerks");
+  return {
+    clerks: byClerk(purchases, money, people.data, new Set(noCoffee.map((r) => r.farmer_id))),
+    kebeles: byKebele(purchases, money, new Map(farmers.map((f) => [f.id, f.kebele]))),
+  };
 }
 
 export type ExportRowDTO = { day: string; farmerNo: number; farmer: string; kebele: string; grade: string; lot: string; kg: number; price: number; amount: number; moisture: string };
