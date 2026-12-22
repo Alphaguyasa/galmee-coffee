@@ -36,7 +36,7 @@ export default async function CardsPage({ searchParams }: { searchParams: Search
   const seasonYear = isoToEth(today).year;
 
   return (
-    <div className="grid grid-cols-1 gap-4">
+    <div className="grid grid-cols-1 gap-4 print:block">
       <div className="grid gap-4 print:hidden">
         <Link href="/farmers" className="inline-flex min-h-11 items-center gap-1 text-sm text-muted-foreground"><ChevronLeft className="size-4" aria-hidden />{t("back")}</Link>
         <h1 className="text-[1.5625rem] leading-tight font-bold">{t("title")}</h1>

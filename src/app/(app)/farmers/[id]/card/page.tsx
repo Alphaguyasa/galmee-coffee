@@ -23,7 +23,7 @@ export default async function FarmerCardPage({ params, searchParams }: { params:
   const href = `/farmers/${id}/card`;
 
   return (
-    <div className="grid grid-cols-1 gap-4">
+    <div className="grid grid-cols-1 gap-4 print:block">
       <div className="grid gap-3 print:hidden">
         <Link href={`/farmers/${id}`} className="inline-flex min-h-11 items-center gap-1 text-sm text-muted-foreground"><ChevronLeft className="size-4" aria-hidden />{card.name}</Link>
         <h1 className="text-[1.5625rem] leading-tight font-bold">{t("cardTitle")}</h1>
