@@ -5,6 +5,7 @@ import { coffeeErrorKey } from "@/lib/coffee-errors";
 import { advanceRisk, lastSeasonWindow, seasonWindow, type RiskBoard, type SeasonWindow } from "@/lib/advance-risk";
 import type { ScanFarmer } from "@/lib/card-scan";
 import { parseFarmerCardNumber } from "@/lib/galmee/farmer-card";
+import { dayStartUtc } from "@/lib/galmee/eth-calendar";
 import { addDays } from "@/lib/day";
 import type { ImportRow, KnownFarmer } from "@/lib/farmer-import";
 import type { LotSale } from "@/lib/lot-sale";
@@ -132,6 +133,54 @@ export async function getFarmer(id: string): Promise<{ farmer: FarmerDTO; balanc
       credit: toNumber(l.credit), debit: toNumber(l.debit), balance: toNumber(l.balance), voided: l.voided, voidReason: l.void_reason,
     })),
   };
+}
+
+export type FarmerCardDTO = { no: number; name: string; kebele: string; code: string | null; issuedAt: string | null };
+const CARD_COLUMNS = "farmer_no, name, kebele, card_code, card_issued_at";
+type CardRow = { farmer_no: number; name: string; kebele: string; card_code: string | null; card_issued_at: string | null };
+const toCard = (r: CardRow): FarmerCardDTO => ({ no: r.farmer_no, name: r.name, kebele: r.kebele, code: r.card_code, issuedAt: r.card_issued_at });
+
+export async function getFarmerCard(id: string): Promise<FarmerCardDTO | null> {
+  const supabase = await db();
+  const { data, error } = await supabase.from("cf_farmers").select(CARD_COLUMNS).eq("id", id).maybeSingle();
+  if (error) throw new Error("load card");
+  return data && toCard(data);
+}
+
+type CardScope = { kebele: string; /** Only cards made on or after this day. */ issuedFrom: string | null };
+
+/** Active farmers with a card in this scope, and those of the kebele still without one. */
+export async function countCards({ kebele, issuedFrom }: CardScope): Promise<{ ready: number; missing: number }> {
+  const supabase = await db();
+  const farmers = () => {
+    const query = supabase.from("cf_farmers").select("id", { count: "exact", head: true }).eq("active", true);
+    return kebele ? query.eq("kebele", kebele) : query;
+  };
+  const withCard = farmers().not("card_code", "is", null);
+  const [ready, missing] = await Promise.all([
+    issuedFrom ? withCard.gte("card_issued_at", dayStartUtc(issuedFrom)) : withCard,
+    farmers().is("card_code", null),
+  ]);
+  if (ready.error || missing.error) throw new Error("count cards");
+  return { ready: ready.count ?? 0, missing: missing.count ?? 0 };
+}
+
+/** One print page of cards, by kebele and farmer number. */
+export async function listCards({ kebele, issuedFrom, from, count }: CardScope & { from: number; count: number }): Promise<FarmerCardDTO[]> {
+  const supabase = await db();
+  let query = supabase.from("cf_farmers").select(CARD_COLUMNS).eq("active", true).not("card_code", "is", null);
+  if (kebele) query = query.eq("kebele", kebele);
+  if (issuedFrom) query = query.gte("card_issued_at", dayStartUtc(issuedFrom));
+  const { data, error } = await query.order("kebele").order("farmer_no").range(from, from + count - 1);
+  if (error) throw new Error("load cards");
+  return data.map(toCard);
+}
+
+/** Kebeles with active farmers, for the card print filter. */
+export async function listKebeles(): Promise<string[]> {
+  const supabase = await db();
+  const rows = await readAll<{ kebele: string }>((a, b) => supabase.from("cf_farmers").select("kebele").eq("active", true).order("id").range(a, b));
+  return [...new Set(rows.map((r) => r.kebele))].sort((a, b) => a.localeCompare(b));
 }
 
 export async function dailyByGrade(day: string): Promise<DailyGradeDTO[]> {
@@ -273,6 +322,8 @@ export const voidAdvance = (id: string, reason: string) => rpc<void>("cf_void_ad
 export const closeLot = (lot: string) => rpc<void>("cf_close_lot", { p_lot: lot });
 export const dispatchLot = (lot: string, to: string) => rpc<void>("cf_dispatch_lot", { p_lot: lot, p_to: to });
 
+export const issueCard = (farmer: string) => rpc<unknown>("cf_issue_card", { p_farmer: farmer });
+export const prepareCards = (kebele: string) => rpc<unknown>("cf_prepare_cards", { p_kebele: kebele || null });
 export const recordLotSale = (i: { lot: string; kg: number; amount: number }) =>
   rpc<void>("cf_record_lot_sale", { p_lot: i.lot, p_kg: i.kg, p_amount: i.amount });
 

@@ -77,6 +77,8 @@ export const dispatchSchema = z.object({ lot: uuid, to: z.string().trim().min(2)
 const typedNumber = (max: number) => z.string().transform((v) => Number(v.replace(/[\s,]/g, ""))).pipe(z.number().positive().max(max));
 /** What the buyer weighed and paid for a lot that was sent out. */
 export const lotSaleSchema = z.object({ lot: uuid, kg: typedNumber(1_000_000), amount: typedNumber(1_000_000_000) });
+export const cardSchema = z.object({ farmer: uuid });
+export const prepareCardsSchema = z.object({ kebele: z.string().trim().max(80) });
 export const idSchema = uuid;
 
 const perKg = z.coerce.number().min(0).max(100_000);

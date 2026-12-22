@@ -154,11 +154,11 @@
     "name": "Maqaa guutuu",
     "kebele": "Ganda",
     "phone": "Bilbila (yoo jiraate)",
-    "importLink": "Qonnaan bultoonni keessan Excel keessa jiru? Tarree galchaa"
+    "importLink": "Qonnaan bultoonni keessan Excel keessa jiru? Tarree galchaa",
+    "cardsLink": "Kaardiiwwan qonnaan bultootaa maxxansi"
   },
   "statement": {
     "back": "Qonnaan bultoota hunda",
-    "farmerNo": "Lakk. {no}",
     "inactive": "Kan dhaabbate",
     "active": "Hojii irra",
     "paymentDue": "Kaffaltii hafe",
@@ -484,5 +484,34 @@
     "unknown": "Kaardiin kun hin hojjetu; jijjiirameera ta'a. Qonnaan bulaa maqaan ykn lakkoofsaan barbaadi.",
     "offline_unknown": "Neetworkiin hin jiru, kaardiin kunis ammaaf bilbila irra hin jiru. Al tokko walqunnamsiisi, ykn maqaan barbaadi.",
     "failed": "Kaardii mirkaneessuun hin danda'amne. Irra deebi'ii yaali, ykn maqaan ykn lakkoofsaan barbaadi."
+  },
+  "cards": {
+    "title": "Kaardiiwwan qonnaan bultootaa",
+    "cardTitle": "Kaardii qonnaan bulaa",
+    "back": "Qonnaan bultoota",
+    "hint": "Jalqaba bara oomishaatti qonnaan bulaa hundaaf kaardii maxxansi. Madaalii irratti hojjetaan kaardii yeroo dubbisu qonnaan bulaan sirriin banama.",
+    "kebele": "Ganda",
+    "allKebeles": "Gandoota hunda",
+    "which": "Kaardiiwwan",
+    "whichAll": "Kaardiiwwan hunda",
+    "whichNew": "Kan har'a qophaa'an",
+    "show": "Agarsiisi",
+    "missing": "Qonnaan bultoonni {count} ammaaf kaardii hin qaban",
+    "missingHint": "Kaardiiwwan dursanii kennaman ni hojjetu.",
+    "prepare": "Kaardii {count} qopheessi",
+    "count": "Kaardii {count}",
+    "pageOf": "kutaa {page} / {pages}, tokkoon kaardii {size}",
+    "page": "Kutaa",
+    "paper": "Waraqaa",
+    "print": "Kaardii maxxansi",
+    "printCount": "Kaardii {count} maxxansi",
+    "none": "Asitti ammaaf kaardiin hin jiru.",
+    "noNew": "Kaardiin har'a qophaa'e hin jiru.",
+    "issued": "{number} · kan qophaa'e {date}",
+    "noCard": "Qonnaan bulaan kun ammaaf kaardii hin qabu.",
+    "make": "Kaardii qopheessi",
+    "replace": "Kaardiin badee? Haaraa qopheessi",
+    "replaceWarning": "Kaardiin duraanii yeroma sana hojjechuu dhaaba. Lakkoofsi qonnaan bulaa hin jijjiiramu.",
+    "replaceAction": "Kaardii haaraa qopheessi"
   }
 }

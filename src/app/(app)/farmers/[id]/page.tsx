@@ -1,20 +1,22 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
-import { ChevronLeft, Mail, Scale } from "lucide-react";
-import { recordAdvanceAction, updateFarmerAction, voidEntryAction } from "@/actions/coffee";
+import { ChevronLeft, IdCard, Mail, Scale } from "lucide-react";
+import { issueCardAction, recordAdvanceAction, updateFarmerAction, voidEntryAction } from "@/actions/coffee";
 import { ActionForm } from "@/components/coffee/action-form";
 import { SelectField, selectClass } from "@/components/coffee/fields";
 import { Readout } from "@/components/coffee/readout";
 import { RiskStrip } from "@/components/coffee/risk-strip";
+import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { Locale } from "@/i18n/config";
 import { farmerRisk, seasonWindow } from "@/lib/advance-risk";
 import { addisToday } from "@/lib/day";
 import { formatEthiopianDate } from "@/lib/ethiopian-date";
+import { farmerCardNumber } from "@/lib/galmee/farmer-card";
 import { formatBirr, formatKg } from "@/lib/money";
-import { getFarmer, listSeasons } from "@/server/dal/coffee";
+import { getFarmer, getFarmerCard, listSeasons } from "@/server/dal/coffee";
 import { getSession } from "@/server/dal/session";
 import { idSchema, METHODS } from "@/server/validation";
 
@@ -23,7 +25,7 @@ export default async function FarmerPage({ params }: { params: Promise<{ id: str
   const id = idSchema.safeParse(idRaw).data;
   if (!id) notFound();
   const locale = (await getLocale()) as Locale;
-  const [t, tMethods, data, { profile }, seasons] = await Promise.all([getTranslations("statement"), getTranslations("methods"), getFarmer(id), getSession(), listSeasons()]);
+  const [t, tMethods, tCards, data, card, { profile }, seasons] = await Promise.all([getTranslations("statement"), getTranslations("methods"), getTranslations("cards"), getFarmer(id), getFarmerCard(id), getSession(), listSeasons()]);
   if (!data) notFound();
   const { farmer, balance, lines } = data;
   const today = addisToday();
@@ -42,7 +44,7 @@ export default async function FarmerPage({ params }: { params: Promise<{ id: str
       <Link href="/farmers" className="inline-flex items-center gap-1 text-sm text-muted-foreground print:hidden"><ChevronLeft className="size-4" aria-hidden />{t("back")}</Link>
       <div>
         <h1 className="text-[1.5625rem] leading-tight font-bold">{farmer.name}</h1>
-        <p className="num text-sm text-muted-foreground">{t("farmerNo", { no: farmer.no })} · {farmer.kebele}{farmer.phone ? ` · ${farmer.phone}` : ""}{farmer.active ? "" : ` · ${t("inactive")}`}</p>
+        <p className="num text-sm text-muted-foreground">{farmerCardNumber(farmer.no)} · {farmer.kebele}{farmer.phone ? ` · ${farmer.phone}` : ""}{farmer.active ? "" : ` · ${t("inactive")}`}</p>
       </div>
 
       <Readout label={balance.due < 0 ? t("farmerOwes") : t("paymentDue")} value={formatBirr(Math.abs(balance.due), locale)}>
@@ -112,6 +114,33 @@ export default async function FarmerPage({ params }: { params: Promise<{ id: str
           </ul>
         )}
       </section>
+
+      {farmer.active ? (
+        <section className="grid gap-3 rounded-md border bg-card p-3 print:hidden">
+          <div>
+            <h2 className="flex items-center gap-2 font-semibold"><IdCard className="size-5" aria-hidden />{tCards("cardTitle")}</h2>
+            <p className="num text-sm text-muted-foreground">
+              {card?.code && card.issuedAt ? tCards("issued", { number: farmerCardNumber(farmer.no) ?? "", date: formatEthiopianDate(addisToday(new Date(card.issuedAt)), locale) }) : tCards("noCard")}
+            </p>
+          </div>
+          {card?.code ? (
+            <Link href={`/farmers/${farmer.id}/card`} className={buttonVariants({ variant: "outline" })}>{tCards("print")}</Link>
+          ) : (
+            <ActionForm action={issueCardAction} submitLabel={tCards("make")} variant="outline">
+              <input type="hidden" name="farmer" value={farmer.id} />
+            </ActionForm>
+          )}
+          {card?.code && canManage ? (
+            <details>
+              <summary className="cursor-pointer py-1 text-sm font-semibold">{tCards("replace")}</summary>
+              <p className="mt-2 text-sm">{tCards("replaceWarning")}</p>
+              <ActionForm action={issueCardAction} submitLabel={tCards("replaceAction")} variant="destructive" className="mt-2 grid gap-2">
+                <input type="hidden" name="farmer" value={farmer.id} />
+              </ActionForm>
+            </details>
+          ) : null}
+        </section>
+      ) : null}
 
       {canManage ? (
         <Link href={`/letters?farmer=${farmer.id}`} className="inline-flex min-h-11 items-center gap-2 rounded-md border bg-card px-3 font-semibold print:hidden">

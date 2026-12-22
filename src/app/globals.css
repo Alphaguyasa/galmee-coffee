@@ -227,3 +227,38 @@
     break-after: auto;
   }
 }
+
+/* Farmer cards (farmer-card.tsx): on the 80 mm roll a card is never cut across two pieces of paper;
+   on A6 every card has its own page, ready to laminate. */
+@media print {
+  .receipt-80 .farmer-card {
+    break-inside: avoid;
+  }
+  .receipt-a6 {
+    width: 105mm;
+    margin: 0;
+    padding: 0;
+    gap: 0;
+    color: #000;
+    background: #fff;
+  }
+  .receipt-a6 .farmer-card {
+    height: 147mm;
+    min-height: 0;
+    border: 0;
+    break-after: page;
+    break-inside: avoid;
+  }
+  .receipt-a6 .farmer-card:last-child {
+    break-after: auto;
+  }
+}
+@media print and (min-width: 0) {
+  @page galmee-a6 {
+    size: A6;
+    margin: 0;
+  }
+  .receipt-a6 {
+    page: galmee-a6;
+  }
+}

@@ -56,9 +56,10 @@ export default async function FarmersPage({ searchParams }: { searchParams: Prom
       {more ? <p className="text-sm text-muted-foreground">{t("more")}</p> : null}
 
       {profile.role !== "staff" ? (
-        <Link href="/farmers/import" className="text-sm font-semibold text-primary underline underline-offset-4">
-          {t("importLink")}
-        </Link>
+        <div className="flex flex-wrap gap-x-6 gap-y-1">
+          <Link href="/cards" className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline underline-offset-4">{t("cardsLink")}</Link>
+          <Link href="/farmers/import" className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline underline-offset-4">{t("importLink")}</Link>
+        </div>
       ) : null}
 
       <details className="rounded-md border bg-card p-3" open={rows.length === 0 && !q}>

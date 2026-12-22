@@ -3,12 +3,14 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import * as dal from "@/server/dal/coffee";
+import { cardsHref } from "@/lib/card-pages";
 import type { CardReply } from "@/lib/card-scan";
 import { CARD_CODE } from "@/lib/galmee/farmer-card";
 import { MAX_IMPORT_CHARS, planImport } from "@/lib/farmer-import";
 import { getSession, getUserId } from "@/server/dal/session";
 import {
   advanceSchema,
+  cardSchema,
   dispatchSchema,
   farmerSchema,
   farmerUpdateSchema,
@@ -17,6 +19,7 @@ import {
   gradeUpdateSchema,
   lotSaleSchema,
   lotSchema,
+  prepareCardsSchema,
   purchaseSchema,
   SEASON_KEYS,
   seasonSchema,
@@ -95,6 +98,31 @@ export async function lookupCardAction(code: string): Promise<CardReply> {
   if (typeof code !== "string" || !CARD_CODE.test(code)) return { ok: true, card: null };
   const result = await dal.lookupCard(code);
   return result.ok ? { ok: true, card: result.data } : { ok: false, error: result.error };
+}
+
+/** The first card of a farmer (any member), or a new one that stops the old card (owner and manager; the RPC checks). */
+export async function issueCardAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireLogin();
+  const parsed = cardSchema.safeParse(formToObject(formData, ["farmer"]));
+  if (!parsed.success) return { error: "form" };
+  const result = await dal.issueCard(parsed.data.farmer);
+  if (!result.ok) return { error: result.error };
+  revalidatePath(`/farmers/${parsed.data.farmer}`);
+  revalidatePath("/buy");
+  redirect(`/farmers/${parsed.data.farmer}/card`);
+}
+
+/** Gives a card to every active farmer (of one kebele, or all) who has none, then shows today's new cards. */
+export async function prepareCardsAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const denied = await requireManager();
+  if (denied) return denied;
+  const parsed = prepareCardsSchema.safeParse(formToObject(formData, ["kebele"]));
+  if (!parsed.success) return { error: "form" };
+  const result = await dal.prepareCards(parsed.data.kebele);
+  if (!result.ok) return { error: result.error };
+  revalidatePath("/cards");
+  revalidatePath("/buy");
+  redirect(cardsHref({ kebele: parsed.data.kebele, onlyNew: true, paper: "80", page: 1 }));
 }
 
 export async function recordAdvanceAction(_prev: ActionState, formData: FormData): Promise<ActionState> {

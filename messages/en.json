@@ -154,11 +154,11 @@
     "name": "Full name",
     "kebele": "Kebele",
     "phone": "Phone (optional)",
-    "importLink": "Have your farmers in Excel? Import the list"
+    "importLink": "Have your farmers in Excel? Import the list",
+    "cardsLink": "Print farmer cards"
   },
   "statement": {
     "back": "All farmers",
-    "farmerNo": "No. {no}",
     "inactive": "Inactive",
     "active": "Active",
     "paymentDue": "Payment due",
@@ -484,5 +484,34 @@
     "unknown": "This card is not in use. It may have been replaced. Find the farmer by name or number.",
     "offline_unknown": "No connection, and this card is not on the phone yet. Connect once, or find the farmer by name.",
     "failed": "The card could not be checked. Try again, or find the farmer by name or number."
+  },
+  "cards": {
+    "title": "Farmer cards",
+    "cardTitle": "Farmer card",
+    "back": "Farmers",
+    "hint": "Print a card for every farmer at the start of the season. At the scale the clerk scans the card and the right farmer opens.",
+    "kebele": "Kebele",
+    "allKebeles": "All kebeles",
+    "which": "Cards",
+    "whichAll": "All cards",
+    "whichNew": "Made today",
+    "show": "Show",
+    "missing": "{count, plural, one {# farmer has} other {# farmers have}} no card yet",
+    "missingHint": "Cards already handed out stay valid.",
+    "prepare": "{count, plural, one {Make # card} other {Make # cards}}",
+    "count": "{count, plural, one {# card} other {# cards}}",
+    "pageOf": "part {page} of {pages}, {size} cards each",
+    "page": "Part",
+    "paper": "Paper",
+    "print": "Print card",
+    "printCount": "{count, plural, one {Print # card} other {Print # cards}}",
+    "none": "No cards here yet.",
+    "noNew": "No cards made today.",
+    "issued": "{number} · made {date}",
+    "noCard": "This farmer has no card yet.",
+    "make": "Make card",
+    "replace": "Lost card? Make a new one",
+    "replaceWarning": "The old card stops working at once. The farmer number stays the same.",
+    "replaceAction": "Make a new card"
   }
 }
