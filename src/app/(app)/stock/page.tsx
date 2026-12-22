@@ -68,7 +68,7 @@ export default async function StockPage() {
         ) : (
           <ul className="grid gap-2 md:grid-cols-2">
             {lots.map((lot) => (
-              <li key={lot.id} className="grid gap-2 rounded-md border bg-card p-3">
+              <li key={lot.id} className="grid content-start gap-2 rounded-md border bg-card p-3">
                 <div className="flex items-baseline justify-between gap-2">
                   <span className="num font-bold">{lot.code}</span>
                   <span className="text-sm font-semibold">{t(`status_${lot.status}`)}</span>

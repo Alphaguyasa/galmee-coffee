@@ -20,7 +20,7 @@
 - [ ] Owner evening Telegram summary
 - [x] Staff invite: owner or manager invites a clerk or manager by link, code or QR (Setup → People who work here); the person signs up or logs in and joins with the code
 - [x] Per-clerk purchase report on Reports (weighings, kilos and money per clerk for today, this week or this Ethiopian month)
-- [ ] Lot dispatch: buyer, price realized, margin per lot
+- [x] Lot dispatch: buyer, price realized, margin per lot (the sale is recorded or corrected on the Warehouse screen by the owner or a manager; weight difference and total margin shown; in the full export)
 - [x] Export-all to Excel
 - [x] Season opening letter per farmer (print): last season's kilos, bonus, advance available, opening day
 - [x] Advance risk board (owner/manager): advances not yet covered by coffee, farmers quiet for more than 14 days first, recovery pace, tap through to the statement
