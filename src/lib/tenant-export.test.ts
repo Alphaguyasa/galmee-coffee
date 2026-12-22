@@ -16,9 +16,10 @@ const data: TenantExportInput = {
   grades: table([{ id: "g1", code: "G1", name: "Red cherry", default_price: "120.00", active: true, created_at: "2026-10-01" }]),
   farmers: table([{ id: "f1", farmer_no: 17, name: "=HYPERLINK(1)", kebele: "Aleta", phone: null, active: false, created_at: "2026-10-01" }]),
   lots: table([{ id: "l1", grade_id: "g1", code: "G1-003", status: "open", opened_on: "2026-11-02" }, { id: "l2", grade_id: "g1", code: "G1-002", status: "dispatched", opened_on: "2026-10-20", dispatched_to: "Exporter", sold_kg: "812.40", sold_amount: "99000.00", sold_recorded_at: "2026-11-01", sold_recorded_by: "u1" }]),
-  purchases: table([{ id: "p1", purchased_on: "2026-11-02", farmer_id: "f1", grade_id: "g1", lot_id: "l1", kg: "35.50", price_per_kg: 120, amount: "4260.00", created_by: "u1" }], true),
+  purchases: table([{ id: "p1", purchased_on: "2026-11-02", farmer_id: "f1", grade_id: "g1", lot_id: "l1", kg: "35.50", price_per_kg: 120, amount: "4260.00", created_by: "u1", point_id: "s1" }], true),
   advances: table([{ id: "a1", paid_on: "2026-11-03", farmer_id: "f1", kind: "payment", amount: "500.5", method: "cash", created_by: "u1" }]),
   seasons: table([]),
+  points: table([{ id: "s1", name: "Market scale", active: true, created_at: "2026-10-01" }]),
 };
 
 describe("coffee tenant export", () => {
@@ -26,13 +27,13 @@ describe("coffee tenant export", () => {
   const byName = new Map(sheets.map((s) => [s.name, s.rows]));
 
   it("has an About sheet first and one sheet per record kind", () => {
-    expect(sheets.map((s) => s.name)).toEqual(["About", "Farmers", "Purchases", "Advances and payments", "Lots", "Grades", "Seasons"]);
+    expect(sheets.map((s) => s.name)).toEqual(["About", "Farmers", "Purchases", "Advances and payments", "Lots", "Grades", "Seasons", "Places"]);
     expect(byName.get("About")).toContainEqual(["Purchases", 1, "Only the first 50000 rows; ask for a full copy"]);
     expect(byName.get("About")).toContainEqual(["Seasons", 0, null]);
   });
 
-  it("looks up farmer, grade, lot and clerk beside each purchase", () => {
-    expect(byName.get("Purchases")?.[1].slice(0, 10)).toEqual(["2026-11-02", 17, "=HYPERLINK(1)", "G1", "G1-003", 35.5, 120, 4260, null, "Clerk One"]);
+  it("looks up farmer, grade, lot, place and clerk beside each purchase", () => {
+    expect(byName.get("Purchases")?.[1].slice(0, 11)).toEqual(["2026-11-02", 17, "=HYPERLINK(1)", "G1", "G1-003", 35.5, 120, 4260, null, "Market scale", "Clerk One"]);
   });
 
   it("names advances and payments and keeps money to the cent", () => {

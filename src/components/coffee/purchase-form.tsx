@@ -7,6 +7,8 @@ import { recordPurchaseAction, type ActionState } from "@/actions/coffee";
 import { FarmerScan } from "@/components/coffee/farmer-scan";
 import { QueuePanel } from "@/components/coffee/queue-panel";
 import { usePurchaseQueue } from "@/components/coffee/use-purchase-queue";
+import { selectClass } from "@/components/coffee/fields";
+import { usePhonePoint, type PointOption } from "@/components/coffee/use-phone-point";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -22,12 +24,13 @@ export type GradeOption = { id: string; code: string; name: string; defaultPrice
 
 const MAX_RESULTS = 6;
 
-export function PurchaseForm({ farmers, grades, owner }: { farmers: ScanFarmer[]; grades: GradeOption[]; owner: QueueOwner }) {
+export function PurchaseForm({ farmers, grades, points = [], owner }: { farmers: ScanFarmer[]; grades: GradeOption[]; points?: PointOption[]; owner: QueueOwner }) {
   const t = useTranslations("buy");
   const tScan = useTranslations("scan");
   const tErrors = useTranslations("errors");
   const locale = useLocale() as Locale;
   const queue = usePurchaseQueue(owner);
+  const [point, setPoint] = usePhonePoint(owner.tenantId, points);
   const formRef = useRef<HTMLFormElement>(null);
   const [queued, setQueued] = useState<{ name: string; kg: number } | null>(null);
   // One reference per weighing: a double tap, a retry or a later sync cannot record it twice.
@@ -55,7 +58,7 @@ export function PurchaseForm({ farmers, grades, owner }: { farmers: ScanFarmer[]
     const weighed = Number(formData.get("kg"));
     await queue.add({
       clientRef, farmer: farmer.id, farmerName: farmer.name, grade: grade.id, gradeName: grade.name,
-      kg: weighed, price: Number(formData.get("price")), moisture: String(formData.get("moisture") ?? ""), day: addisToday(),
+      kg: weighed, price: Number(formData.get("price")), moisture: String(formData.get("moisture") ?? ""), day: addisToday(), point: point || undefined,
     });
     setQueued({ name: farmer.name, kg: weighed });
     setClientRef(crypto.randomUUID());
@@ -98,6 +101,19 @@ export function PurchaseForm({ farmers, grades, owner }: { farmers: ScanFarmer[]
         <input type="hidden" name="clientRef" value={clientRef} />
         <input type="hidden" name="farmer" value={farmer?.id ?? ""} />
         <input type="hidden" name="grade" value={grade?.id ?? ""} />
+        {points.length > 0 ? (
+          <div className="grid gap-2 md:col-span-2 md:max-w-sm">
+            <Label htmlFor="point">{t("point")}</Label>
+            <select id="point" name="point" value={point} onChange={(e) => setPoint(e.target.value)} className={selectClass}>
+              <option value="">{t("noPoint")}</option>
+              {points.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : null}
 
         <div className="grid gap-5">
           <fieldset className="grid gap-2">

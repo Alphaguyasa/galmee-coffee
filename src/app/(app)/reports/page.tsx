@@ -10,7 +10,7 @@ import { formatEthiopianDate } from "@/lib/ethiopian-date";
 import { formatBirr, formatKg } from "@/lib/money";
 import { periodRange, PERIODS, type Period } from "@/lib/period";
 import { cn } from "@/lib/utils";
-import { periodBreakdown, periodReport } from "@/server/dal/coffee";
+import { periodBreakdown, periodByPoint, periodReport } from "@/server/dal/coffee";
 import { getSession } from "@/server/dal/session";
 
 /** The owner's one-file copy of every record (served by /reports/export-all). */
@@ -35,7 +35,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
   const period: Period = PERIODS.find((p) => p === raw) ?? "today";
   const { from, to } = periodRange(period, addisToday());
   const locale = (await getLocale()) as Locale;
-  const [t, report, { clerks, kebeles }] = await Promise.all([getTranslations("reports"), periodReport(from, to), periodBreakdown(from, to)]);
+  const [t, report, { clerks, kebeles }, points] = await Promise.all([getTranslations("reports"), periodReport(from, to), periodBreakdown(from, to), periodByPoint(from, to)]);
   const totalKg = report.grades.reduce((sum, g) => sum + g.kg, 0);
   const totalAmount = report.grades.reduce((sum, g) => sum + g.amount, 0);
 
@@ -87,6 +87,24 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
                 {c.advancedNoCoffee > 0 ? (
                   <p className="num text-sm font-semibold text-urgent">{t("clerkNoCoffee", { count: c.farmersNoCoffee, amount: formatBirr(c.advancedNoCoffee, locale) })}</p>
                 ) : null}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {points.some((p) => p.pointId) ? (
+        <section className="grid gap-2" aria-labelledby="by-point">
+          <h2 id="by-point" className="font-semibold">{t("byPoint")}</h2>
+          <ul className="grid gap-2 md:grid-cols-2">
+            {points.map((p) => (
+              <li key={p.pointId ?? "none"} className="grid content-start gap-1 rounded-md border bg-card p-3">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="min-w-0 break-words font-semibold">{p.name ?? t("noPoint")}</span>
+                  <span className="num text-xl font-bold whitespace-nowrap">{formatKg(p.kg)} kg</span>
+                </div>
+                <p className="num text-sm">{formatBirr(p.amount, locale)}</p>
+                <p className="num text-sm text-muted-foreground">{t("line", { count: p.purchases, farmers: p.farmers, price: formatBirr(p.avgPrice, locale) })}</p>
               </li>
             ))}
           </ul>

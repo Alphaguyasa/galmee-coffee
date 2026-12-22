@@ -7,7 +7,7 @@ import { formatBirr } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
 /** One farmer's advance position, shown above the give-money form so it is read before a new advance. */
-export async function RiskStrip({ row, locale }: { row: RiskRow; locale: Locale }) {
+export async function RiskStrip({ row, locale, quietDays }: { row: RiskRow; locale: Locale; quietDays: number }) {
   const t = await getTranslations("risk");
   const Icon = row.underwater ? AlertTriangle : Clock;
   return (
@@ -28,7 +28,7 @@ export async function RiskStrip({ row, locale }: { row: RiskRow; locale: Locale 
           : t("stripNone", { days: row.daysStale })}
       </p>
       <p className="num">{row.weeksToRecover === null ? t("paceUnknown") : t("pace", { weeks: row.weeksToRecover })}</p>
-      {row.underwater ? <p className="font-semibold">{t("stripWarn")}</p> : null}
+      {row.underwater ? <p className="font-semibold">{t("stripWarn", { days: quietDays })}</p> : null}
     </div>
   );
 }

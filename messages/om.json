@@ -91,7 +91,10 @@
     "season_exists": "Yeroon maqaa kanaan duraan jira.",
     "bad_season_dates": "Guyyoota mirkaneessaa: yeroon erga jalqabee booda xumuramuu qaba, bittaanis erga yeroon xumuramee booda jalqabuu qaba.",
     "farmer_inactive": "Qonnaan bulaan kun akka hin hojjenneetti galmaa'eera.",
-    "rate_limited": "Daqiiqaa tokkotti kaardii baay'ee dubbisteetta. Xiqqoo eegii yaali."
+    "rate_limited": "Daqiiqaa tokkotti kaardii baay'ee dubbisteetta. Xiqqoo eegii yaali.",
+    "point_not_found": "Iddoon kun cufameera. Kan biraa filadhu.",
+    "point_exists": "Iddoon maqaa kana qabu duraan jira.",
+    "bad_season_rules": "Waqtiin erga jalqabee booda, waggaa Itoophiyaa tokko keessatti xumuramuu qaba."
   },
   "methods": {
     "cash": "Maallaqa callaa",
@@ -137,7 +140,9 @@
     "needFarmers": "Bittaa dura qonnaan bulaa jalqabaa galmeessi.",
     "goFarmers": "Gara Qonnaan bultootaa",
     "queued": "Walqunnamtiin hin jiru. Kiiloon {kg} kan {name} bilbila kana irratti olkaa'ameera; yeroo walqunnamtiin deebi'u ni ergama.",
-    "printReceipt": "Nagahee maxxansi"
+    "printReceipt": "Nagahee maxxansi",
+    "point": "Iddoo madaallii",
+    "noPoint": "Iddoon hin filatamne"
   },
   "farmers": {
     "title": "Qonnaan bultoota",
@@ -256,7 +261,19 @@
     "printLetters": "Xalayaa yeroo maxxansi",
     "addSeason": "Yeroo dabali",
     "addSeasonAction": "Yeroo dabali",
-    "staffLink": "Namoota asitti hojjetan: barreessitootaa fi hoggantoota affeeri"
+    "staffLink": "Namoota asitti hojjetan: barreessitootaa fi hoggantoota affeeri",
+    "points": "Iddoowwan itti madaaltan",
+    "pointsHint": "Yoo iddoo tokkoo ol bitattan qofa galchaa. Bilbilli hundi iddoo isaa ni yaadata; gabaasnis wal bira qaba.",
+    "pointName": "Iddoo",
+    "pointExample": "Madaallii gabaa",
+    "addPoint": "Iddoo dabali",
+    "rules": "Waqtii bittaa idilee",
+    "rulesHint": "Tarree liqii hin deebineetti fayyada: madaalliin kam waqtii kanaa akka ta'e, akkasumas qonnaan bulaan liqii qabu yoom akka callisetti lakkaa'amu.",
+    "seasonFrom": "Bittaan yeroo baay'ee kan jalqabu",
+    "seasonTo": "Bittaan yeroo baay'ee kan xumuramu",
+    "month": "Ji'a",
+    "day": "Guyyaa",
+    "quietDays": "Osoo buna hin fidin guyyaa meeqa booda akka callisetti lakkaa'amu"
   },
   "reports": {
     "title": "Gabaasa",
@@ -279,7 +296,9 @@
     "clerkAdvances": "Liqii {count} kenneera, {amount}",
     "clerkPaid": "Kaffaltii kenname {amount}",
     "clerkNoCoffee": "Qonnaan bultoota {count} buna fidanii hin beekneef liqii {amount}",
-    "kebeleAdvanced": "Liqii {amount}"
+    "kebeleAdvanced": "Liqii {amount}",
+    "byPoint": "Iddoodhaan",
+    "noPoint": "Iddoon hin filatamne"
   },
   "letters": {
     "title": "Xalayaawwan banaa yeroo",
@@ -341,7 +360,7 @@
   },
   "export": {
     "title": "Garagalcha hundaa qabadhu",
-    "hint": "Faayilii Excel tokko qotee bulaa, bittaa, liqii, kaffaltii, lootii, sadarkaa fi waqtii hunda qabu. Abbaan qabeenyaa qofa buufachuu danda'a.",
+    "hint": "Faayilii Excel tokko qotee bulaa, bittaa, liqii, kaffaltii, lootii, sadarkaa, waqtii fi iddoo hunda qabu. Abbaan qabeenyaa qofa buufachuu danda'a.",
     "button": "Odeeffannoo hunda buufadhu (Excel)",
     "error": "Faayilicha hojjechuun hin danda'amne. Walqunnamtii kee mirkaneessiitii irra deebi'ii yaali.",
     "yes": "Eeyyee",
@@ -357,7 +376,8 @@
       "advances": "Liqii fi kaffaltii",
       "lots": "Lootii",
       "grades": "Sadarkaa",
-      "seasons": "Waqtii"
+      "seasons": "Waqtii",
+      "points": "Iddoowwan"
     },
     "col": {
       "id": "Eenyummeessaa",
@@ -397,7 +417,8 @@
       "soldKg": "Kiiloo gurgurame",
       "soldAmount": "Gatii gurgurtaa",
       "soldRecordedAt": "Yeroo gurgurtaan galmaa'e",
-      "soldRecordedBy": "Kan gurgurtaa galmeesse"
+      "soldRecordedBy": "Kan gurgurtaa galmeesse",
+      "point": "Iddoo"
     },
     "about": {
       "field": "Wanta",
@@ -432,7 +453,7 @@
     "stripOwes": "Liqii bunaan hin haguugamne {amount} qaba",
     "stripLast": "Buna dhumaa {date}, {days, plural, =0 {har'a} =1 {guyyaa 1 dura} other {guyyoota # dura}}",
     "stripNone": "Waqtii kana buna hin fidne; {days, plural, =0 {guyyaa 0} =1 {guyyaa 1} other {guyyoota #}} callise",
-    "stripWarn": "Guyyaa 14 ol callise: liqii haaraa osoo hin kennin herregaan mari'adhaa.",
+    "stripWarn": "Guyyaa {days} ol callise: liqii haaraa osoo hin kennin herregaan mari'adhaa.",
     "endShort": "Dhuma waqtii: kg {kg} naannoo ammallee ni eegama, liqiin {amount} naannoo ni hafa. Dafaa daawwadhaa.",
     "endCovered": "Dhuma waqtii: kg {kg} naannoo ammallee ni eegama, liqii haguuguuf gaha.",
     "curve": "Waqtii darbe, bunni {percent}% guyyaa kanaa booda dhufe. Qonnaan bultoonni dhuma waqtiitti liqii qaban dursanii tarreeffamaniiru."

@@ -2,7 +2,7 @@ import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/lib/database.types";
 import { coffeeErrorKey } from "@/lib/coffee-errors";
-import { advanceRisk, lastSeasonWindow, seasonWindow, type RiskBoard, type SeasonWindow } from "@/lib/advance-risk";
+import { advanceRisk, DEFAULT_RULES, lastSeasonWindow, seasonWindow, type RiskBoard, type SeasonRules, type SeasonWindow } from "@/lib/advance-risk";
 import type { ScanFarmer } from "@/lib/card-scan";
 import { parseFarmerCardNumber } from "@/lib/galmee/farmer-card";
 import { dayStartUtc } from "@/lib/galmee/eth-calendar";
@@ -99,8 +99,8 @@ export async function searchFarmers(q: string): Promise<{ rows: FarmerRowDTO[]; 
 /** Compact list of active farmers for the buying form, which filters and reads cards on the phone (also offline). */
 export async function listActiveFarmers(): Promise<ScanFarmer[]> {
   const supabase = await db();
-  const { data, error } = await supabase.from("cf_farmers").select("id, farmer_no, name, kebele, phone, card_code").eq("active", true).order("name").limit(5000);
-  if (error) throw new Error("load farmers");
+  type Row = { id: string; farmer_no: number; name: string; kebele: string; phone: string | null; card_code: string | null };
+  const data = await readAll<Row>((a, b) => supabase.from("cf_farmers").select("id, farmer_no, name, kebele, phone, card_code").eq("active", true).order("name").order("id").range(a, b));
   return data.map((f) => ({ id: f.id, no: f.farmer_no, name: f.name, kebele: f.kebele, phone: f.phone, cardCode: f.card_code }));
 }
 
@@ -317,8 +317,65 @@ export const addFarmer = (i: { name: string; kebele: string; phone: string }) =>
 export const updateFarmer = (i: { farmer: string; name: string; kebele: string; phone: string; active: boolean }) =>
   rpc<void>("cf_update_farmer", { p_farmer: i.farmer, p_name: i.name, p_kebele: i.kebele, p_phone: i.phone || null, p_active: i.active });
 
-export const recordPurchase = (i: { farmer: string; grade: string; kg: number; price: number; moisture: string; day: string; clientRef: string }) =>
-  rpc<string>("cf_record_purchase", { p_farmer: i.farmer, p_grade: i.grade, p_kg: i.kg, p_price: i.price, p_moisture: i.moisture || null, p_day: i.day || null, p_client_ref: i.clientRef || null });
+export const recordPurchase = (i: { farmer: string; grade: string; kg: number; price: number; moisture: string; day: string; clientRef: string; point?: string }) =>
+  rpc<string>("cf_record_purchase_at", {
+    p_farmer: i.farmer, p_grade: i.grade, p_kg: i.kg, p_price: i.price, p_moisture: i.moisture || null, p_day: i.day || null, p_client_ref: i.clientRef || null, p_point: i.point || null,
+  });
+
+export type PointDTO = { id: string; name: string; active: boolean };
+
+/** The places this business weighs at, open ones first. */
+export async function listPoints(onlyActive = false): Promise<PointDTO[]> {
+  const supabase = await db();
+  let query = supabase.from("cf_points").select("id, name, active").order("active", { ascending: false }).order("name");
+  if (onlyActive) query = query.eq("active", true);
+  const { data, error } = await query;
+  if (error) throw new Error("load points");
+  return data;
+}
+
+export async function addPoint(name: string): Promise<Result> {
+  const supabase = await db();
+  const { error } = await supabase.from("cf_points").insert({ name });
+  if (error) return error.code === "23505" ? { ok: false, error: "point_exists" } : failure(error.message);
+  return { ok: true, data: undefined };
+}
+
+export async function updatePoint(i: { point: string; name: string; active: boolean }): Promise<Result> {
+  const supabase = await db();
+  const { error } = await supabase.from("cf_points").update({ name: i.name, active: i.active }).eq("id", i.point);
+  if (error) return error.code === "23505" ? { ok: false, error: "point_exists" } : failure(error.message);
+  return { ok: true, data: undefined };
+}
+
+export type PointPeriodDTO = { pointId: string | null; name: string | null; purchases: number; farmers: number; kg: number; amount: number; avgPrice: number };
+
+/** Weighings of a period per place; those without a place come last with no name. */
+export async function periodByPoint(from: string, to: string): Promise<PointPeriodDTO[]> {
+  const supabase = await db();
+  const { data, error } = await supabase.rpc("cf_period_by_point", { p_from: from, p_to: to });
+  if (error) throw new Error("load points report");
+  return (data as { point_id: string | null; name: string | null; purchases: number; farmers: number; kg: number; amount: number; avg_price: number }[]).map((p) => ({
+    pointId: p.point_id, name: p.name, purchases: toNumber(p.purchases), farmers: toNumber(p.farmers), kg: toNumber(p.kg), amount: toNumber(p.amount), avgPrice: toNumber(p.avg_price),
+  }));
+}
+
+/** The business's usual season and quiet days, or the defaults while it has not set its own. */
+export async function getSeasonRules(): Promise<SeasonRules> {
+  const supabase = await db();
+  const { data, error } = await supabase.from("cf_settings").select("season_from_month, season_from_day, season_to_month, season_to_day, quiet_days").maybeSingle();
+  if (error) throw new Error("load settings");
+  if (!data) return DEFAULT_RULES;
+  return { fromMonth: data.season_from_month, fromDay: data.season_from_day, toMonth: data.season_to_month, toDay: data.season_to_day, quietDays: data.quiet_days };
+}
+
+export async function saveSeasonRules(tenantId: string, r: SeasonRules): Promise<Result> {
+  const supabase = await db();
+  const { error } = await supabase.from("cf_settings").upsert({
+    tenant_id: tenantId, season_from_month: r.fromMonth, season_from_day: r.fromDay, season_to_month: r.toMonth, season_to_day: r.toDay, quiet_days: r.quietDays, updated_at: new Date().toISOString(),
+  });
+  return error ? failure(error.message) : { ok: true, data: undefined };
+}
 
 export const recordAdvance = (i: { farmer: string; kind: string; amount: number; method: string; note: string; clientRef: string }) =>
   rpc<string>("cf_record_advance", { p_farmer: i.farmer, p_kind: i.kind, p_amount: i.amount, p_method: i.method, p_note: i.note || null, p_client_ref: i.clientRef || null });
@@ -416,11 +473,11 @@ async function readAll<T>(page: (from: number, to: number) => PromiseLike<{ data
  * Advance risk board (owner and manager): farmers whose advance is not yet covered by
  * coffee, from the same balance the statement uses, with this season's deliveries.
  */
-export async function getAdvanceRisk(today: string): Promise<RiskBoard & { window: SeasonWindow }> {
+export async function getAdvanceRisk(today: string): Promise<RiskBoard & { window: SeasonWindow; quietDays: number }> {
   const supabase = await db();
-  const seasons = await listSeasons();
+  const [seasons, rules] = await Promise.all([listSeasons(), getSeasonRules()]);
   const opened = seasons.map((s) => s.opensOn).filter((d) => d <= today).sort().at(-1) ?? null;
-  const window = seasonWindow(today, opened);
+  const window = seasonWindow(today, opened, rules);
 
   type BalanceRow = { farmer_id: string; due: number | string };
   type PurchaseRow = { farmer_id: string; purchased_on: string; kg: number | string; amount: number | string };
@@ -429,9 +486,9 @@ export async function getAdvanceRisk(today: string): Promise<RiskBoard & { windo
     readAll<BalanceRow>((a, b) => supabase.from("cf_farmer_balances").select("farmer_id, due").lt("due", 0).order("farmer_id").range(a, b)),
     readAll<FarmerRow>((a, b) => supabase.from("cf_farmers").select(FARMER_COLUMNS).order("id").range(a, b)),
   ]);
-  if (balances.length === 0) return { rows: [], shareRemaining: null, outstanding: 0, underwaterAmount: 0, underwaterFarmers: 0, window };
+  if (balances.length === 0) return { rows: [], shareRemaining: null, outstanding: 0, underwaterAmount: 0, underwaterFarmers: 0, window, quietDays: rules.quietDays };
   const owing = new Set(balances.map((b) => b.farmer_id));
-  const last = lastSeasonWindow(window);
+  const last = lastSeasonWindow(window, rules);
   const purchasesBetween = (from: string, to: string) =>
     readAll<PurchaseRow>((a, b) =>
       supabase
@@ -467,9 +524,10 @@ export async function getAdvanceRisk(today: string): Promise<RiskBoard & { windo
     advances: advances.filter((a) => owing.has(a.farmer_id)).map((a) => ({ farmerId: a.farmer_id, day: a.paid_on })),
     today,
     window,
+    stallDays: rules.quietDays,
     lastSeason: lastSeason.map((p) => ({ farmerId: p.farmer_id, day: p.purchased_on, kg: toNumber(p.kg), amount: toNumber(p.amount) })),
   });
-  return { ...board, window };
+  return { ...board, window, quietDays: rules.quietDays };
 }
 
 /** Name, kebele and phone of every farmer in the book, to skip people already there on import. */

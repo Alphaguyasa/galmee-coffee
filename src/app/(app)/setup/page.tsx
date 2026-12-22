@@ -1,23 +1,24 @@
 import { redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
-import { addGradeAction, addSeasonAction, updateGradeAction, updateSeasonAction } from "@/actions/coffee";
+import { addGradeAction, addPointAction, addSeasonAction, saveSeasonRulesAction, updateGradeAction, updatePointAction, updateSeasonAction } from "@/actions/coffee";
 import { ActionForm } from "@/components/coffee/action-form";
 import { SelectField } from "@/components/coffee/fields";
+import { SeasonRuleFields } from "@/components/coffee/season-rule-fields";
 import { SeasonFields } from "@/components/coffee/season-fields";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { Locale } from "@/i18n/config";
 import { formatEthiopianDate } from "@/lib/ethiopian-date";
 import { formatBirr } from "@/lib/money";
-import { listGrades, listSeasons } from "@/server/dal/coffee";
+import { getSeasonRules, listGrades, listPoints, listSeasons } from "@/server/dal/coffee";
 import { getSession } from "@/server/dal/session";
 
 export default async function SetupPage() {
   const { profile } = await getSession();
   if (profile.role === "staff") redirect("/");
   const locale = (await getLocale()) as Locale;
-  const [t, grades, seasons] = await Promise.all([getTranslations("setup"), listGrades(), listSeasons()]);
+  const [t, grades, seasons, points, rules] = await Promise.all([getTranslations("setup"), listGrades(), listSeasons(), listPoints(), getSeasonRules()]);
 
   return (
     <div className="grid gap-4">
@@ -55,6 +56,39 @@ export default async function SetupPage() {
           <div className="grid gap-2"><Label htmlFor="code">{t("code")}</Label><Input id="code" name="code" required maxLength={6} placeholder="G1" /></div>
           <div className="grid gap-2"><Label htmlFor="name">{t("name")}</Label><Input id="name" name="name" required maxLength={60} /></div>
           <div className="grid gap-2"><Label htmlFor="price">{t("price")}</Label><Input id="price" name="price" inputMode="decimal" className="num" required /></div>
+        </ActionForm>
+      </section>
+      <section className="grid gap-2" aria-labelledby="points">
+        <h2 id="points" className="font-semibold">{t("points")}</h2>
+        <p className="text-sm text-muted-foreground">{t("pointsHint")}</p>
+        {points.length > 0 ? (
+          <ul className="grid gap-2 md:grid-cols-2">
+            {points.map((p) => (
+              <li key={p.id} className="rounded-md border bg-card p-3">
+                <details>
+                  <summary className="cursor-pointer">
+                    <span className="font-semibold break-words">{p.name}</span>
+                    {p.active ? null : <span className="text-sm text-muted-foreground"> · {t("inactive")}</span>}
+                  </summary>
+                  <ActionForm action={updatePointAction} submitLabel={t("save")} doneLabel={t("saved")} className="mt-3 grid gap-3">
+                    <input type="hidden" name="point" value={p.id} />
+                    <div className="grid gap-2"><Label htmlFor={`point-${p.id}`}>{t("pointName")}</Label><Input id={`point-${p.id}`} name="name" defaultValue={p.name} required minLength={2} maxLength={60} /></div>
+                    <SelectField id={`point-active-${p.id}`} name="active" label={t("status")} defaultValue={String(p.active)} options={[{ value: "true", label: t("active") }, { value: "false", label: t("inactive") }]} />
+                  </ActionForm>
+                </details>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        <ActionForm action={addPointAction} submitLabel={t("addPoint")} doneLabel={t("saved")} className="grid gap-3 rounded-md border bg-card p-3">
+          <div className="grid gap-2"><Label htmlFor="new-point">{t("pointName")}</Label><Input id="new-point" name="name" required minLength={2} maxLength={60} autoComplete="off" placeholder={t("pointExample")} /></div>
+        </ActionForm>
+      </section>
+      <section className="grid gap-3 rounded-md border bg-card p-3" aria-labelledby="season-rules">
+        <h2 id="season-rules" className="font-semibold">{t("rules")}</h2>
+        <p className="text-sm text-muted-foreground">{t("rulesHint")}</p>
+        <ActionForm action={saveSeasonRulesAction} submitLabel={t("save")} doneLabel={t("saved")} className="grid gap-4">
+          <SeasonRuleFields rules={rules} />
         </ActionForm>
       </section>
       <section className="grid gap-2">

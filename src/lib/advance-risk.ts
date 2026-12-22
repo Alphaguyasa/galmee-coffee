@@ -43,7 +43,10 @@ export type RiskBoard = {
   underwaterFarmers: number;
 };
 
-export const DEFAULT_STALL_DAYS = 14;
+/** How a business buys: its usual season (Ethiopian month and day) and after how many days without coffee an owing farmer counts as quiet. */
+export type SeasonRules = { fromMonth: number; fromDay: number; toMonth: number; toDay: number; quietDays: number };
+/** Used until the owner sets their own: Meskerem 1 to Yekatit 30, 14 days. */
+export const DEFAULT_RULES: SeasonRules = { fromMonth: 1, fromDay: 1, toMonth: 6, toDay: 30, quietDays: 14 };
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const isoOfJdn = (jdn: number) => {
@@ -53,29 +56,31 @@ const isoOfJdn = (jdn: number) => {
 const jdn = (day: string) => gregorianToJdn(parseGregorian(day));
 const cents = (n: number) => Math.round(n * 100) / 100;
 
+const ethDay = (year: number, month: number, day: number) => isoOfJdn(ethiopianToJdn({ year, month, day }));
+
 /**
- * The buying season `today` falls in: Meskerem 1 to Yekatit 30 of the Ethiopian year.
- * After Yekatit the season is over and the window is the one just closed (the carryover list).
- * A season start the owner recorded (`opensOn`, the day buying opened) wins over Meskerem 1
- * when it falls inside that Ethiopian year and not after today.
+ * The buying season `today` falls in, by the business's own rules (Meskerem 1 to Yekatit 30 unless changed).
+ * Outside it the window is the season that closed last (the carryover list): this year's once it is over, last
+ * year's while this year's has not begun. A season start the owner recorded (`opensOn`, the day buying opened)
+ * wins over the usual first day when it falls inside that season and not after today.
  */
-export function seasonWindow(today: string, opensOn?: string | null): SeasonWindow {
-  const { year, month } = toEthiopian(parseGregorian(today));
-  const meskerem1 = isoOfJdn(ethiopianToJdn({ year, month: 1, day: 1 }));
-  const yekatit30 = isoOfJdn(ethiopianToJdn({ year, month: 6, day: 30 }));
-  const from = opensOn && opensOn >= meskerem1 && opensOn <= today && opensOn <= yekatit30 ? opensOn : meskerem1;
-  const inSeason = month <= 6;
-  return { from, to: inSeason ? today : yekatit30, inSeason };
+export function seasonWindow(today: string, opensOn?: string | null, rules: SeasonRules = DEFAULT_RULES): SeasonWindow {
+  const { year: now } = toEthiopian(parseGregorian(today));
+  const first = (year: number) => ethDay(year, rules.fromMonth, rules.fromDay);
+  // Buying can open early: then the season has begun although its usual first day is still to come.
+  const openedEarly = Boolean(opensOn && opensOn >= ethDay(now, 1, 1) && opensOn <= today);
+  const year = today < first(now) && !openedEarly ? now - 1 : now;
+  const usual = first(year);
+  const last = ethDay(year, rules.toMonth, rules.toDay);
+  const from = opensOn && opensOn >= ethDay(year, 1, 1) && opensOn <= today && opensOn <= last ? opensOn : usual;
+  const inSeason = today <= last;
+  return { from, to: inSeason ? today : last, inSeason };
 }
 
-/** The same buying window one Ethiopian year earlier (Meskerem 1 to Yekatit 30). */
-export function lastSeasonWindow(window: SeasonWindow): SeasonWindow {
+/** The usual buying window one Ethiopian year earlier. */
+export function lastSeasonWindow(window: SeasonWindow, rules: SeasonRules = DEFAULT_RULES): SeasonWindow {
   const { year } = toEthiopian(parseGregorian(window.from));
-  return {
-    from: isoOfJdn(ethiopianToJdn({ year: year - 1, month: 1, day: 1 })),
-    to: isoOfJdn(ethiopianToJdn({ year: year - 1, month: 6, day: 30 })),
-    inSeason: false,
-  };
+  return { from: ethDay(year - 1, rules.fromMonth, rules.fromDay), to: ethDay(year - 1, rules.toMonth, rules.toDay), inSeason: false };
 }
 
 /** Today's place on last season's curve: the share of last season's kilos bought after this Ethiopian day. */
@@ -107,7 +112,7 @@ export function advanceRisk({
   advances,
   today,
   window,
-  stallDays = DEFAULT_STALL_DAYS,
+  stallDays = DEFAULT_RULES.quietDays,
   lastSeason = [],
 }: {
   farmers: RiskFarmer[];
@@ -199,7 +204,7 @@ export function farmerRisk({
   lines,
   today,
   window,
-  stallDays = DEFAULT_STALL_DAYS,
+  stallDays = DEFAULT_RULES.quietDays,
 }: {
   farmer: RiskFarmer;
   lines: RiskStatementLine[];

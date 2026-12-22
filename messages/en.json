@@ -91,7 +91,10 @@
     "season_exists": "A season with this name already exists.",
     "bad_season_dates": "Check the dates: the season must end after it starts, and buying must open after it ends.",
     "farmer_inactive": "This farmer is marked inactive.",
-    "rate_limited": "Too many scans in one minute. Wait a moment and try again."
+    "rate_limited": "Too many scans in one minute. Wait a moment and try again.",
+    "point_not_found": "That place was closed. Choose another one.",
+    "point_exists": "There is already a place with this name.",
+    "bad_season_rules": "The season must end after it starts, inside one Ethiopian year."
   },
   "methods": {
     "cash": "Cash",
@@ -137,7 +140,9 @@
     "needFarmers": "Register your first farmer before buying.",
     "goFarmers": "Go to Farmers",
     "queued": "No connection. {kg} kg for {name} is saved on this phone and will be sent when the connection is back.",
-    "printReceipt": "Print receipt"
+    "printReceipt": "Print receipt",
+    "point": "Weighing at",
+    "noPoint": "No place chosen"
   },
   "farmers": {
     "title": "Farmers",
@@ -256,7 +261,19 @@
     "printLetters": "Print season letters",
     "addSeason": "Add a season",
     "addSeasonAction": "Add season",
-    "staffLink": "People who work here: invite clerks and managers"
+    "staffLink": "People who work here: invite clerks and managers",
+    "points": "Where you weigh",
+    "pointsHint": "Add these only if you buy at more than one place. Each phone remembers its place, and Reports compare them.",
+    "pointName": "Place",
+    "pointExample": "Market scale",
+    "addPoint": "Add place",
+    "rules": "Your usual season",
+    "rulesHint": "Used for the advances list: which weighings count as this season, and when an owing farmer is called quiet.",
+    "seasonFrom": "Buying usually starts",
+    "seasonTo": "Buying usually ends",
+    "month": "Month",
+    "day": "Day",
+    "quietDays": "Quiet after this many days without coffee"
   },
   "reports": {
     "title": "Reports",
@@ -279,7 +296,9 @@
     "clerkAdvances": "{count, plural, one {# advance} other {# advances}} given, {amount}",
     "clerkPaid": "Payments given, {amount}",
     "clerkNoCoffee": "{amount} in advances to {count, plural, one {# farmer who has} other {# farmers who have}} never brought coffee",
-    "kebeleAdvanced": "Advances {amount}"
+    "kebeleAdvanced": "Advances {amount}",
+    "byPoint": "By place",
+    "noPoint": "No place chosen"
   },
   "letters": {
     "title": "Season opening letters",
@@ -341,7 +360,7 @@
   },
   "export": {
     "title": "Keep a copy of everything",
-    "hint": "One Excel file with every farmer, purchase, advance, payment, lot, grade and season. Only the owner can download it.",
+    "hint": "One Excel file with every farmer, purchase, advance, payment, lot, grade, season and place. Only the owner can download it.",
     "button": "Download all data (Excel)",
     "error": "Could not make the file. Check your connection and try again.",
     "yes": "Yes",
@@ -357,7 +376,8 @@
       "advances": "Advances and payments",
       "lots": "Lots",
       "grades": "Grades",
-      "seasons": "Seasons"
+      "seasons": "Seasons",
+      "points": "Places"
     },
     "col": {
       "id": "ID",
@@ -397,7 +417,8 @@
       "soldKg": "Sold kg",
       "soldAmount": "Sold for",
       "soldRecordedAt": "Sale recorded at",
-      "soldRecordedBy": "Sale recorded by"
+      "soldRecordedBy": "Sale recorded by",
+      "point": "Place"
     },
     "about": {
       "field": "Item",
@@ -432,7 +453,7 @@
     "stripOwes": "Owes {amount} in advances not yet covered by coffee",
     "stripLast": "Last coffee {date}, {days, plural, =0 {today} =1 {1 day ago} other {# days ago}}",
     "stripNone": "No coffee this season; quiet for {days, plural, =0 {0 days} =1 {1 day} other {# days}}",
-    "stripWarn": "Quiet for more than 14 days: talk it through with the statement before a new advance.",
+    "stripWarn": "Quiet for more than {days} days: talk it through with the statement before a new advance.",
     "endShort": "Season end: about {kg} kg still expected, still owes about {amount}. Visit soon.",
     "endCovered": "Season end: about {kg} kg still expected, enough to cover it.",
     "curve": "Last season, {percent}% of the coffee came after this date. Farmers who will still owe at season end are listed first."

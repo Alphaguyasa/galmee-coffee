@@ -12,6 +12,7 @@ export type TenantExportInput = {
   purchases: Table;
   advances: Table;
   seasons: Table;
+  points: Table;
 };
 
 /** Translator for keys under `export` (sheet.*, col.*, about.*, kind.*, yes, no). */
@@ -43,6 +44,7 @@ export function tenantExportSheets(data: TenantExportInput, t: ExportT, exported
   const grades = index(data.grades.rows, "id");
   const lots = index(data.lots.rows, "id");
   const staff = index(data.staff.rows, "user_id");
+  const points = index(data.points.rows, "id");
 
   const farmer = (id: unknown) => (id ? farmers.get(String(id)) : undefined);
   const grade = (id: unknown): XlsxCell => (id ? text(grades.get(String(id))?.code) : null);
@@ -62,12 +64,12 @@ export function tenantExportSheets(data: TenantExportInput, t: ExportT, exported
       key: "purchases",
       table: data.purchases,
       rows: [
-        head("day", "farmerNo", "farmer", "grade", "lot", "kg", "price", "amount", "moisture", "buyer", "voidedAt", "voidReason", "created", "id", "clientRef"),
+        head("day", "farmerNo", "farmer", "grade", "lot", "kg", "price", "amount", "moisture", "point", "buyer", "voidedAt", "voidReason", "created", "id", "clientRef"),
         ...data.purchases.rows.map((r) => {
           const f = farmer(r.farmer_id);
           return [
             text(r.purchased_on), num(f?.farmer_no), text(f?.name), grade(r.grade_id), text(lots.get(String(r.lot_id))?.code), num(r.kg),
-            money(r.price_per_kg), money(r.amount), text(r.moisture_note), person(r.created_by), text(r.voided_at), text(r.void_reason),
+            money(r.price_per_kg), money(r.amount), text(r.moisture_note), text(r.point_id ? points.get(String(r.point_id))?.name : null), person(r.created_by), text(r.voided_at), text(r.void_reason),
             text(r.created_at), text(r.id), text(r.client_ref),
           ];
         }),
@@ -115,6 +117,11 @@ export function tenantExportSheets(data: TenantExportInput, t: ExportT, exported
           text(r.name), text(r.starts_on), text(r.ends_on), money(r.bonus_per_kg), money(r.ceiling_per_kg), text(r.opens_on), text(r.id),
         ]),
       ],
+    },
+    {
+      key: "points",
+      table: data.points,
+      rows: [head("name", "active", "created", "id"), ...data.points.rows.map((r) => [text(r.name), yesNo(r.active), text(r.created_at), text(r.id)])],
     },
   ];
 

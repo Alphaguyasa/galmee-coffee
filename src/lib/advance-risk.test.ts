@@ -7,6 +7,23 @@ const WINDOW = seasonWindow(TODAY);
 const farmer = (over: Partial<RiskFarmer> = {}): RiskFarmer => ({ id: "f1", no: 1, name: "Chaltu", kebele: "Gara", due: -2000, ...over });
 const buy = (day: string, kg: number, price = 100, farmerId = "f1"): RiskPurchase => ({ farmerId, day, kg, amount: kg * price });
 
+describe("seasonWindow with a business's own season", () => {
+  // Tikimt 15 to Tir 30.
+  const rules = { fromMonth: 2, fromDay: 15, toMonth: 5, toDay: 30, quietDays: 10 };
+  it("runs from its own first day", () => {
+    expect(seasonWindow("2026-12-22", null, rules)).toEqual({ from: "2026-10-25", to: "2026-12-22", inSeason: true });
+  });
+  it("is last year's closed season until buying begins, unless buying opened early", () => {
+    expect(seasonWindow("2026-10-01", null, rules)).toEqual({ from: "2025-10-25", to: "2026-02-07", inSeason: false });
+    expect(seasonWindow("2026-10-01", "2026-09-25", rules)).toEqual({ from: "2026-09-25", to: "2026-10-01", inSeason: true });
+  });
+  it("closes on its own last day and compares with the same days a year earlier", () => {
+    const closed = seasonWindow("2027-02-20", null, rules);
+    expect(closed).toEqual({ from: "2026-10-25", to: "2027-02-07", inSeason: false });
+    expect(lastSeasonWindow(closed, rules)).toEqual({ from: "2025-10-25", to: "2026-02-07", inSeason: false });
+  });
+});
+
 describe("seasonWindow", () => {
   it("runs from Meskerem 1 to today in season", () => {
     expect(WINDOW).toEqual({ from: "2026-09-11", to: TODAY, inSeason: true });

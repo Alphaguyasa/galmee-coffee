@@ -6,7 +6,7 @@ import { getSession } from "./session";
 const PAGE = 1000;
 export const EXPORT_ROW_CAP = 50_000;
 
-type Table = "profiles" | "cf_grades" | "cf_farmers" | "cf_lots" | "cf_purchases" | "cf_advances" | "cf_seasons";
+type Table = "profiles" | "cf_grades" | "cf_farmers" | "cf_lots" | "cf_purchases" | "cf_advances" | "cf_seasons" | "cf_points";
 
 type Query = {
   order(column: string): Query;
@@ -24,6 +24,7 @@ export type TenantExportDTO = {
   purchases: ExportTable;
   advances: ExportTable;
   seasons: ExportTable;
+  points: ExportTable;
 };
 
 export type ExportResult = { ok: true; data: TenantExportDTO } | { ok: false; code: "forbidden" | "generic" };
@@ -58,20 +59,21 @@ export async function exportTenantData(): Promise<ExportResult> {
   }
 
   try {
-    const [staff, grades, farmers, lots, purchases, advances, seasons] = await Promise.all([
+    const [staff, grades, farmers, lots, purchases, advances, seasons, points] = await Promise.all([
       readAll("profiles", "user_id, full_name", "user_id"),
       readAll("cf_grades", "id, code, name, default_price, active, created_at", "code"),
       readAll("cf_farmers", "id, farmer_no, name, kebele, phone, active, created_at", "farmer_no"),
       readAll("cf_lots", "id, grade_id, code, status, opened_on, closed_at, dispatched_at, dispatched_to, sold_kg, sold_amount, sold_recorded_at, sold_recorded_by, created_at", "created_at"),
       readAll(
         "cf_purchases",
-        "id, purchased_on, farmer_id, grade_id, lot_id, kg, price_per_kg, amount, moisture_note, created_by, created_at, voided_at, void_reason, client_ref",
+        "id, purchased_on, farmer_id, grade_id, lot_id, kg, price_per_kg, amount, moisture_note, point_id, created_by, created_at, voided_at, void_reason, client_ref",
         "created_at",
       ),
       readAll("cf_advances", "id, paid_on, farmer_id, kind, amount, method, note, created_by, created_at, voided_at, void_reason, client_ref", "created_at"),
       readAll("cf_seasons", "id, name, starts_on, ends_on, bonus_per_kg, ceiling_per_kg, opens_on", "starts_on"),
+      readAll("cf_points", "id, name, active, created_at", "name"),
     ]);
-    return { ok: true, data: { tenantName: session.tenant.name, staff, grades, farmers, lots, purchases, advances, seasons } };
+    return { ok: true, data: { tenantName: session.tenant.name, staff, grades, farmers, lots, purchases, advances, seasons, points } };
   } catch {
     return { ok: false, code: "generic" };
   }

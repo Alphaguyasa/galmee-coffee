@@ -17,7 +17,7 @@ import {
 /** Sends one queued weighing; a lost login waits like a lost network, so nothing is marked failed by mistake. */
 async function send(row: QueuedPurchase): Promise<SendResult> {
   const result = await syncPurchaseAction({
-    farmer: row.farmer, grade: row.grade, kg: row.kg, price: row.price, moisture: row.moisture, day: row.day, clientRef: row.clientRef,
+    farmer: row.farmer, grade: row.grade, kg: row.kg, price: row.price, moisture: row.moisture, day: row.day, clientRef: row.clientRef, point: row.point ?? "",
   });
   if (result.ok) return { ok: true };
   if (result.error === "not_logged_in") return { ok: false, network: true };

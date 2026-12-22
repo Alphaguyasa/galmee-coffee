@@ -23,6 +23,8 @@ export type QueuedPurchase = {
   kg: number;
   price: number;
   moisture: string;
+  /** The place it was weighed at; missing on rows queued before places existed or when none was chosen. */
+  point?: string;
   /** Addis Ababa calendar day the coffee was weighed (YYYY-MM-DD). */
   day: string;
   createdAt: number;

@@ -5,7 +5,7 @@ import { PurchaseForm } from "@/components/coffee/purchase-form";
 import { buttonVariants } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import { formatBirr, formatKg } from "@/lib/money";
-import { getReceipt, listActiveFarmers, listGrades } from "@/server/dal/coffee";
+import { getReceipt, listActiveFarmers, listGrades, listPoints } from "@/server/dal/coffee";
 import { getSession } from "@/server/dal/session";
 import { idSchema } from "@/server/validation";
 
@@ -13,10 +13,11 @@ export default async function BuyPage({ searchParams }: { searchParams: Promise<
   const { done: doneRaw } = await searchParams;
   const done = idSchema.safeParse(doneRaw).data;
   const locale = (await getLocale()) as Locale;
-  const [t, farmers, grades, receipt, { profile, userId, tenant }] = await Promise.all([
+  const [t, farmers, grades, points, receipt, { profile, userId, tenant }] = await Promise.all([
     getTranslations("buy"),
     listActiveFarmers(),
     listGrades(true),
+    listPoints(true),
     done ? getReceipt(done) : null,
     getSession(),
   ]);
@@ -46,7 +47,7 @@ export default async function BuyPage({ searchParams }: { searchParams: Promise<
           <Link href="/farmers" className={buttonVariants({ variant: "outline" })}>{t("goFarmers")}</Link>
         </div>
       ) : (
-        <PurchaseForm key={done ?? "new"} farmers={farmers} grades={grades} owner={{ userId, tenantId: tenant.id }} />
+        <PurchaseForm key={done ?? "new"} farmers={farmers} grades={grades} points={points} owner={{ userId, tenantId: tenant.id }} />
       )}
     </div>
   );

@@ -19,9 +19,13 @@ import {
   gradeUpdateSchema,
   lotSaleSchema,
   lotSchema,
+  pointSchema,
+  pointUpdateSchema,
   prepareCardsSchema,
   purchaseSchema,
   SEASON_KEYS,
+  SEASON_RULE_KEYS,
+  seasonRulesSchema,
   seasonSchema,
   seasonUpdateSchema,
   voidSchema,
@@ -65,7 +69,7 @@ export async function updateFarmerAction(_prev: ActionState, formData: FormData)
 
 export async function recordPurchaseAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   await requireLogin();
-  const parsed = purchaseSchema.safeParse(formToObject(formData, ["farmer", "grade", "kg", "price", "moisture", "day", "clientRef"]));
+  const parsed = purchaseSchema.safeParse(formToObject(formData, ["farmer", "grade", "kg", "price", "moisture", "day", "clientRef", "point"]));
   if (!parsed.success) {
     const field = parsed.error.issues[0]?.path[0];
     return { error: field === "farmer" ? "farmer_not_found" : field === "grade" ? "grade_not_found" : field === "kg" ? "bad_kg" : field === "price" ? "bad_amount" : "form" };
@@ -85,7 +89,10 @@ export async function syncPurchaseAction(input: Record<string, unknown>): Promis
   if (!(await getUserId())) return { ok: false, error: "not_logged_in" };
   const parsed = purchaseSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "form" };
-  const result = await dal.recordPurchase(parsed.data);
+  let result = await dal.recordPurchase(parsed.data);
+  // The weighing matters more than where it was made: when the place was closed while this phone was offline,
+  // it is recorded without one instead of being stuck.
+  if (!result.ok && result.error === "point_not_found") result = await dal.recordPurchase({ ...parsed.data, point: "" });
   if (!result.ok) return { ok: false, error: result.error };
   revalidatePath("/");
   revalidatePath("/stock");
@@ -251,4 +258,40 @@ export async function importFarmersAction(_prev: ImportState, formData: FormData
   if (added === 0) return { error: "errorSave" };
   revalidatePath("/farmers");
   return { added, skipped: plan.problems.length, failed };
+}
+
+export async function addPointAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const denied = await requireManager();
+  if (denied) return denied;
+  const parsed = pointSchema.safeParse(formToObject(formData, ["name"]));
+  if (!parsed.success) return { error: "name_required" };
+  const result = await dal.addPoint(parsed.data.name);
+  if (!result.ok) return { error: result.error };
+  revalidatePath("/setup");
+  revalidatePath("/buy");
+  return { done: true };
+}
+
+export async function updatePointAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const denied = await requireManager();
+  if (denied) return denied;
+  const parsed = pointUpdateSchema.safeParse(formToObject(formData, ["point", "name", "active"]));
+  if (!parsed.success) return { error: "name_required" };
+  const result = await dal.updatePoint({ ...parsed.data, active: parsed.data.active === "true" });
+  if (!result.ok) return { error: result.error };
+  revalidatePath("/setup");
+  revalidatePath("/buy");
+  return { done: true };
+}
+
+export async function saveSeasonRulesAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const denied = await requireManager();
+  if (denied) return denied;
+  const parsed = seasonRulesSchema.safeParse(formToObject(formData, [...SEASON_RULE_KEYS]));
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message === "bad_season_rules" ? "bad_season_rules" : "form" };
+  const { tenant } = await getSession();
+  const result = await dal.saveSeasonRules(tenant.id, parsed.data);
+  if (!result.ok) return { error: result.error };
+  revalidatePath("/", "layout");
+  return { done: true };
 }

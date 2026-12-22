@@ -8,7 +8,6 @@ import { StatusBadge } from "@/components/galmee/status-badge";
 import { Readout } from "@/components/coffee/readout";
 import { buttonVariants } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
-import { DEFAULT_STALL_DAYS } from "@/lib/advance-risk";
 import { addisToday } from "@/lib/day";
 import { formatEthiopianDate } from "@/lib/ethiopian-date";
 import { farmerCardNumber } from "@/lib/galmee/farmer-card";
@@ -45,7 +44,7 @@ export default async function RiskPage({ searchParams }: { searchParams: Promise
       </Readout>
       <section className="grid gap-1 rounded-md border border-urgent/40 bg-urgent/5 p-4" aria-labelledby="under">
         <h2 id="under" className="text-sm font-semibold">
-          {t("underwater", { days: DEFAULT_STALL_DAYS })}
+          {t("underwater", { days: board.quietDays })}
         </h2>
         <p className="num text-2xl font-bold text-urgent">{birr(board.underwaterAmount)}</p>
         <p className="num text-sm">{t("farmers", { count: board.underwaterFarmers })}</p>

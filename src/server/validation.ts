@@ -57,7 +57,19 @@ export const purchaseSchema = z.object({
   moisture: optional(120),
   day: z.union([z.literal(""), daySchema]).optional().default(""),
   clientRef,
+  point: z.union([z.literal(""), uuid]).optional().default(""),
 });
+const pointName = z.string().trim().min(2).max(60);
+/** A place the business weighs at. */
+export const pointSchema = z.object({ name: pointName });
+export const pointUpdateSchema = z.object({ point: uuid, name: pointName, active: z.enum(["true", "false"]) });
+const ethMonth = z.coerce.number().int().min(1).max(12);
+const ethDayOfMonth = z.coerce.number().int().min(1).max(30);
+/** The usual buying season inside one Ethiopian year, and the quiet days. The database checks the same limits. */
+export const seasonRulesSchema = z
+  .object({ fromMonth: ethMonth, fromDay: ethDayOfMonth, toMonth: ethMonth, toDay: ethDayOfMonth, quietDays: z.coerce.number().int().min(3).max(60) })
+  .refine((r) => r.toMonth * 30 + r.toDay > r.fromMonth * 30 + r.fromDay, { message: "bad_season_rules", path: ["toDay"] });
+export const SEASON_RULE_KEYS = ["fromMonth", "fromDay", "toMonth", "toDay", "quietDays"] as const;
 export const advanceSchema = z.object({
   farmer: uuid,
   kind: z.enum(ADVANCE_KINDS),
