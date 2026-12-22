@@ -94,7 +94,8 @@
     "rate_limited": "Daqiiqaa tokkotti kaardii baay'ee dubbisteetta. Xiqqoo eegii yaali.",
     "point_not_found": "Iddoon kun cufameera. Kan biraa filadhu.",
     "point_exists": "Iddoon maqaa kana qabu duraan jira.",
-    "bad_season_rules": "Waqtiin erga jalqabee booda, waggaa Itoophiyaa tokko keessatti xumuramuu qaba."
+    "bad_season_rules": "Waqtiin erga jalqabee booda, waggaa Itoophiyaa tokko keessatti xumuramuu qaba.",
+    "locked": "Yeroof ilaaluuf qofa: kaffaltiin Galmee waan hin kaffalamneef ykn herregni waan dhaabbateef wanti haaraan galmaa'uu hin danda'u. Abbaan qabeenyaa Galmee waliin furuu danda'a."
   },
   "methods": {
     "cash": "Maallaqa callaa",
@@ -115,7 +116,12 @@
     "weighings": "Madaallii",
     "reports": "Gabaasa",
     "risk": "Liqii hin deebine",
-    "showAll": "Madaallii {count} hunda agarsiisi"
+    "showAll": "Madaallii {count} hunda agarsiisi",
+    "pay": "Maallaqa kenni",
+    "given": "Maallaqa qonnaan bultootaaf kenname",
+    "givenCash": "Callaan",
+    "givenOther": "Karaa biraa",
+    "givenList": "Tokkoon tokkoon ilaali ({count})"
   },
   "buy": {
     "title": "Bittaa galmeessi",
@@ -143,7 +149,8 @@
     "queued": "Walqunnamtiin hin jiru. Kiiloon {kg} kan {name} bilbila kana irratti olkaa'ameera; yeroo walqunnamtiin deebi'u ni ergama.",
     "printReceipt": "Nagahee maxxansi",
     "point": "Iddoo madaallii",
-    "noPoint": "Iddoon hin filatamne"
+    "noPoint": "Iddoon hin filatamne",
+    "payNow": "Qonnaan bulaa kanaaf kaffali"
   },
   "farmers": {
     "title": "Qonnaan bultoota",
@@ -177,8 +184,6 @@
     "amount": "Hanga",
     "method": "Akkaataa kaffaltii",
     "note": "Yaadannoo (yoo jiraate)",
-    "recordMoney": "Galmeessi",
-    "moneyRecorded": "Galmaa'eera.",
     "lines": "Ibsa herregaa",
     "empty": "Bittaan ykn kaffaltiin hin jiru.",
     "voided": "Haqameera",
@@ -327,13 +332,13 @@
     "signFarmer": "Qonnaan bulaa"
   },
   "queue": {
-    "waiting": "{count, plural, one {Madaalli # erguuf eegaa jira} other {Madaallii # erguuf eegaa jiru}}",
-    "syncing": "Madaallii {count} ergaa jira…",
-    "failed": "{count, plural, one {Madaalli # hin fudhatamne} other {Madaallii # hin fudhatamne}}",
+    "waiting": "{count, plural, one {Galmeen # erguuf eegaa jira} other {Galmeewwan # erguuf eegaa jiru}}",
+    "syncing": "Galmee {count} ergaa jira…",
+    "failed": "{count, plural, one {Galmeen # hin fudhatamne} other {Galmeewwan # hin fudhatamne}}",
     "waitingHint": "Bilbila kana irratti olkaa'aman. Yeroo walqunnamtiin deebi'u ofumaan ergamu; hanga sanaatti seensa kana irraa hin ba'inaa.",
     "retry": "Irra deebi'i yaali",
     "discard": "Haqi",
-    "logoutUnsent": "{count, plural, one {Madaalli # ammaaf hin ergamne.} other {Madaallii # ammaaf hin ergamne.}} Ba'uun bilbila kana irraa isaan haqa. Garuu ni baatuu?"
+    "logoutUnsent": "{count, plural, one {Galmeen # ammaaf hin ergamne.} other {Galmeewwan # ammaaf hin ergamne.}} Ba'uun bilbila kana irraa isaan haqa. Garuu ni baatuu?"
   },
   "settlement": {
     "title": "Herrega dhumaa waqtii",
@@ -540,5 +545,21 @@
     "replace": "Kaardiin badee? Haaraa qopheessi",
     "replaceWarning": "Kaardiin duraanii yeroma sana hojjechuu dhaaba. Lakkoofsi qonnaan bulaa hin jijjiiramu.",
     "replaceAction": "Kaardii haaraa qopheessi"
+  },
+  "pay": {
+    "title": "Maallaqa kenni",
+    "intro": "Bunaaf kaffali ykn liqii kenni. Walqunnamtii malees ni hojjeta.",
+    "toFarmer": "Eenyuuf",
+    "all": "Hunda kaffali: {amount}",
+    "over": "Kun kan kaffalamuu qabu ({amount}) caala. Kan kaffalamuu qabu kaffaliitii isa hafe akka liqiitti kenni.",
+    "withWaiting": "Kan bilbila kana irratti eeggatu dabalatee: {amount}",
+    "stale": "Walqunnamtiin hin jiru: hangi kun kan yeroo dhumaa bilbilli kun walqunname sanaati.",
+    "recordPayment": "Kaffaltii galmeessi",
+    "recordAdvance": "Liqii galmeessi",
+    "donePayment": "Kaffaltiin {amount} kan {name} galmaa'eera.",
+    "doneAdvance": "Liqiin {amount} kan {name} galmaa'eera.",
+    "queued": "Walqunnamtiin hin jiru. {amount} kan {name} bilbila kana irratti olkaa'ameera; yeroo walqunnamtiin deebi'u ni ergama.",
+    "needFarmers": "Dura qonnaan bulaa galmeessi.",
+    "goFarmers": "Gara Qonnaan bultootaa"
   }
 }

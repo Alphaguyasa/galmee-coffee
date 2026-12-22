@@ -2,9 +2,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ChevronLeft, IdCard, Mail, Scale } from "lucide-react";
-import { issueCardAction, recordAdvanceAction, updateFarmerAction, voidEntryAction } from "@/actions/coffee";
+import { issueCardAction, updateFarmerAction, voidEntryAction } from "@/actions/coffee";
 import { ActionForm } from "@/components/coffee/action-form";
-import { SelectField, selectClass } from "@/components/coffee/fields";
+import { MoneyForm } from "@/components/coffee/money-form";
+import { SelectField } from "@/components/coffee/fields";
 import { Readout } from "@/components/coffee/readout";
 import { RiskStrip } from "@/components/coffee/risk-strip";
 import { buttonVariants } from "@/components/ui/button";
@@ -18,14 +19,14 @@ import { farmerCardNumber } from "@/lib/galmee/farmer-card";
 import { formatBirr, formatKg } from "@/lib/money";
 import { getFarmer, getFarmerCard, listSeasons, getSeasonRules } from "@/server/dal/coffee";
 import { getSession } from "@/server/dal/session";
-import { idSchema, METHODS } from "@/server/validation";
+import { idSchema } from "@/server/validation";
 
 export default async function FarmerPage({ params }: { params: Promise<{ id: string }> }) {
   const { id: idRaw } = await params;
   const id = idSchema.safeParse(idRaw).data;
   if (!id) notFound();
   const locale = (await getLocale()) as Locale;
-  const [t, tMethods, tCards, data, card, { profile }, seasons, rules] = await Promise.all([getTranslations("statement"), getTranslations("methods"), getTranslations("cards"), getFarmer(id), getFarmerCard(id), getSession(), listSeasons(), getSeasonRules()]);
+  const [t, tMethods, tCards, data, card, { profile, userId, tenant }, seasons, rules] = await Promise.all([getTranslations("statement"), getTranslations("methods"), getTranslations("cards"), getFarmer(id), getFarmerCard(id), getSession(), listSeasons(), getSeasonRules()]);
   if (!data) notFound();
   const { farmer, balance, lines } = data;
   const today = addisToday();
@@ -55,19 +56,11 @@ export default async function FarmerPage({ params }: { params: Promise<{ id: str
       <section className="grid gap-3 rounded-md border bg-card p-3 print:hidden">
         <h2 className="font-semibold">{t("giveMoney")}</h2>
         {risk ? <RiskStrip row={risk} locale={locale} quietDays={rules.quietDays} /> : null}
-        <ActionForm action={recordAdvanceAction} submitLabel={t("recordMoney")} doneLabel={t("moneyRecorded")} className="grid gap-3 md:grid-cols-2">
-          <input type="hidden" name="farmer" value={farmer.id} />
-          <div className="grid gap-2">
-            <Label htmlFor="kind">{t("kind")}</Label>
-            <select id="kind" name="kind" defaultValue={balance.due > 0 ? "payment" : "advance"} className={selectClass}>
-              <option value="payment">{t("kindPayment")}</option>
-              <option value="advance">{t("kindAdvance")}</option>
-            </select>
-          </div>
-          <div className="grid gap-2"><Label htmlFor="amount">{t("amount")}</Label><Input id="amount" name="amount" inputMode="decimal" className="num" required /></div>
-          <SelectField name="method" label={t("method")} options={METHODS.map((m) => ({ value: m, label: tMethods(m) }))} />
-          <div className="grid gap-2"><Label htmlFor="note">{t("note")}</Label><Input id="note" name="note" maxLength={300} /></div>
-        </ActionForm>
+        <MoneyForm
+          fixed={{ id: farmer.id, no: farmer.no, name: farmer.name, kebele: farmer.kebele, phone: farmer.phone }}
+          dues={{ [farmer.id]: balance.due }}
+          owner={{ userId, tenantId: tenant.id }}
+        />
       </section>
 
       <section className="grid gap-2">

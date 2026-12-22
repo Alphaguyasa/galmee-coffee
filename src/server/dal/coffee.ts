@@ -211,6 +211,27 @@ export async function dayPurchases(day: string): Promise<DayPurchaseDTO[]> {
   return rows.map(toPurchase);
 }
 
+/** What each farmer is owed (negative: the farmer owes), only where it is not zero. */
+export async function listDues(): Promise<Record<string, number>> {
+  const supabase = await db();
+  const rows = await readAll<{ farmer_id: string; due: number | string }>((a, b) =>
+    supabase.from("cf_farmer_balances").select("farmer_id, due").neq("due", 0).order("farmer_id").range(a, b),
+  );
+  return Object.fromEntries(rows.map((r) => [r.farmer_id, toNumber(r.due)]));
+}
+
+export type DayMoneyDTO = { id: string; farmerId: string; farmer: string; kind: "advance" | "payment"; amount: number; method: string };
+
+/** Money given to farmers on this day, newest first, without what was voided. */
+export async function dayMoney(day: string): Promise<DayMoneyDTO[]> {
+  const supabase = await db();
+  type Row = { id: string; farmer_id: string; kind: DayMoneyDTO["kind"]; amount: number | string; method: string; cf_farmers: { name: string } };
+  const rows = await readAll<Row>((a, b) =>
+    supabase.from("cf_advances").select("id, farmer_id, kind, amount, method, cf_farmers(name)").eq("paid_on", day).is("voided_at", null).order("created_at", { ascending: false }).order("id").range(a, b),
+  );
+  return rows.map((r) => ({ id: r.id, farmerId: r.farmer_id, farmer: r.cf_farmers.name, kind: r.kind, amount: toNumber(r.amount), method: r.method }));
+}
+
 export async function getReceipt(id: string): Promise<ReceiptDTO | null> {
   const supabase = await db();
   const { data, error } = await supabase.from("cf_purchases").select(PURCHASE_COLUMNS).eq("id", id).maybeSingle();
@@ -287,18 +308,21 @@ export async function periodBreakdown(from: string, to: string): Promise<{ clerk
 
 export type ExportRowDTO = { day: string; farmerNo: number; farmer: string; kebele: string; grade: string; lot: string; kg: number; price: number; amount: number; moisture: string };
 
-const EXPORT_LIMIT = 20_000;
+const EXPORT_LIMIT = 50_000;
 
 export async function exportPurchases(from: string, to: string): Promise<ExportRowDTO[]> {
   const supabase = await db();
-  const { data, error } = await supabase
-    .from("cf_purchases")
-    .select("purchased_on, kg, price_per_kg, amount, moisture_note, cf_farmers(farmer_no, name, kebele), cf_grades(name), cf_lots(code)")
-    .gte("purchased_on", from).lte("purchased_on", to).is("voided_at", null)
-    .order("purchased_on").order("created_at").limit(EXPORT_LIMIT);
-  if (error) throw new Error("export purchases");
   type Row = { purchased_on: string; kg: number; price_per_kg: number; amount: number; moisture_note: string | null; cf_farmers: { farmer_no: number; name: string; kebele: string }; cf_grades: { name: string }; cf_lots: { code: string } };
-  return (data as unknown as Row[]).map((r) => ({
+  const rows = await readAll<Row>(
+    (a, b) =>
+      supabase
+        .from("cf_purchases")
+        .select("purchased_on, kg, price_per_kg, amount, moisture_note, cf_farmers(farmer_no, name, kebele), cf_grades(name), cf_lots(code)")
+        .gte("purchased_on", from).lte("purchased_on", to).is("voided_at", null)
+        .order("purchased_on").order("created_at").order("id").range(a, b),
+    EXPORT_LIMIT,
+  );
+  return rows.map((r) => ({
     day: r.purchased_on, farmerNo: r.cf_farmers.farmer_no, farmer: r.cf_farmers.name, kebele: r.cf_farmers.kebele, grade: r.cf_grades.name, lot: r.cf_lots.code,
     kg: toNumber(r.kg), price: toNumber(r.price_per_kg), amount: toNumber(r.amount), moisture: r.moisture_note ?? "",
   }));
@@ -379,8 +403,8 @@ export async function saveSeasonRules(tenantId: string, r: SeasonRules): Promise
   return error ? failure(error.message) : { ok: true, data: undefined };
 }
 
-export const recordAdvance = (i: { farmer: string; kind: string; amount: number; method: string; note: string; clientRef: string }) =>
-  rpc<string>("cf_record_advance", { p_farmer: i.farmer, p_kind: i.kind, p_amount: i.amount, p_method: i.method, p_note: i.note || null, p_client_ref: i.clientRef || null });
+export const recordAdvance = (i: { farmer: string; kind: string; amount: number; method: string; note: string; day: string; clientRef: string }) =>
+  rpc<string>("cf_record_advance", { p_farmer: i.farmer, p_kind: i.kind, p_amount: i.amount, p_method: i.method, p_note: i.note || null, p_day: i.day || null, p_client_ref: i.clientRef || null });
 
 export const voidPurchase = (id: string, reason: string) => rpc<void>("cf_void_purchase", { p_purchase: id, p_reason: reason });
 export const voidAdvance = (id: string, reason: string) => rpc<void>("cf_void_advance", { p_advance: id, p_reason: reason });
@@ -449,9 +473,8 @@ export async function updateSeason(i: SeasonInput & { season: string }): Promise
 /** One letter per active farmer, or only `farmer`'s letter. */
 export async function getSeasonLetters(season: string, farmer?: string): Promise<SeasonLetterDTO[]> {
   const supabase = await db();
-  const { data, error } = await supabase.rpc("cf_season_letters", { p_season: season, p_farmer: farmer });
-  if (error) throw new Error("load season letters");
-  return (data as Record<string, unknown>[]).map((r) => ({
+  const rows = await readAll<Record<string, unknown>>((a, b) => supabase.rpc("cf_season_letters", { p_season: season, p_farmer: farmer }).order("farmer_no").range(a, b));
+  return rows.map((r) => ({
     farmerId: String(r.farmer_id), farmerNo: Number(r.farmer_no), name: String(r.name), kebele: String(r.kebele),
     kg: toNumber(r.kg), bought: toNumber(r.bought), bonus: toNumber(r.bonus), ceiling: toNumber(r.ceiling),
     owes: toNumber(r.owes), available: toNumber(r.available),

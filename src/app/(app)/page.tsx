@@ -10,7 +10,7 @@ import { buttonVariants } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import { addisToday } from "@/lib/day";
 import { formatBirr, formatKg } from "@/lib/money";
-import { dailyByGrade, dayPurchases } from "@/server/dal/coffee";
+import { dailyByGrade, dayMoney, dayPurchases } from "@/server/dal/coffee";
 import { getSession } from "@/server/dal/session";
 import { daySchema } from "@/server/validation";
 import { ThemeSetting } from "@/components/galmee/theme-setting";
@@ -22,17 +22,26 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   const { day: dayRaw, list } = await searchParams;
   const day = daySchema.safeParse(dayRaw).data ?? addisToday();
   const locale = (await getLocale()) as Locale;
-  const [t, grades, purchases, { profile, userId, tenant }] = await Promise.all([getTranslations("today"), dailyByGrade(day), dayPurchases(day), getSession()]);
+  const [t, tKind, tMethods, grades, purchases, money, { profile, userId, tenant }] = await Promise.all([getTranslations("today"), getTranslations("statement"), getTranslations("methods"), dailyByGrade(day), dayPurchases(day), dayMoney(day), getSession()]);
   const totalKg = grades.reduce((sum, g) => sum + g.kg, 0);
   const totalAmount = grades.reduce((sum, g) => sum + g.amount, 0);
   const shown = list === "all" ? purchases : purchases.slice(0, SHOWN);
+  const sum = (rows: typeof money) => rows.reduce((cents, m) => cents + Math.round(m.amount * 100), 0) / 100;
+  const cash = sum(money.filter((m) => m.method === "cash"));
+  const given = [
+    { key: "givenCash", amount: cash },
+    { key: "givenOther", amount: sum(money.filter((m) => m.method !== "cash")) },
+  ].filter((g) => g.amount > 0);
   const farmers = new Set(purchases.map((p) => p.farmerId)).size;
 
   return (
     <div className="grid gap-4">
       <div className="flex items-center justify-between gap-2">
         <h1 className="text-[1.5625rem] leading-tight font-bold">{t("title")}</h1>
-        <Link href="/buy" className={buttonVariants()}>{t("buy")}</Link>
+        <div className="flex flex-wrap justify-end gap-2">
+          <Link href="/pay" className={buttonVariants({ variant: "outline" })}>{t("pay")}</Link>
+          <Link href="/buy" className={buttonVariants()}>{t("buy")}</Link>
+        </div>
       </div>
       <PhoneQueue owner={{ userId, tenantId: tenant.id }} />
       <DayNav path="/" day={day} maxToday />
@@ -99,6 +108,33 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
           </section>
         </>
       )}
+      {money.length > 0 ? (
+        <section className="grid gap-2">
+          <h2 className="font-semibold">{t("given")}</h2>
+          <dl className="grid gap-1 rounded-md border bg-card p-3">
+            {given.map((g) => (
+              <div key={g.key} className="flex items-baseline justify-between gap-2">
+                <dt>{t(g.key)}</dt>
+                <dd className="num text-lg font-bold">{formatBirr(g.amount, locale)}</dd>
+              </div>
+            ))}
+          </dl>
+          <details>
+            <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-primary">{t("givenList", { count: money.length })}</summary>
+            <ListSheet>
+              {money.map((m) => (
+                <ListRow
+                  key={m.id}
+                  href={`/farmers/${m.farmerId}`}
+                  title={m.farmer}
+                  sub={`${tKind(m.kind === "payment" ? "kindPayment" : "kindAdvance")} · ${tMethods(m.method)}`}
+                  right={<span className="num font-semibold whitespace-nowrap">{formatBirr(m.amount, locale)}</span>}
+                />
+              ))}
+            </ListSheet>
+          </details>
+        </section>
+      ) : null}
       {/* On a phone the header has no room: the screen theme sits at the end of home (the side bar has it on wide screens). */}
       <ThemeSetting className="md:hidden" />
     </div>

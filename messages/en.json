@@ -94,7 +94,8 @@
     "rate_limited": "Too many scans in one minute. Wait a moment and try again.",
     "point_not_found": "That place was closed. Choose another one.",
     "point_exists": "There is already a place with this name.",
-    "bad_season_rules": "The season must end after it starts, inside one Ethiopian year."
+    "bad_season_rules": "The season must end after it starts, inside one Ethiopian year.",
+    "locked": "Read-only for now: the Galmee subscription is not paid or the account is on hold, so nothing new can be recorded. The owner can settle it with Galmee."
   },
   "methods": {
     "cash": "Cash",
@@ -115,7 +116,12 @@
     "weighings": "Weighings",
     "reports": "Reports",
     "risk": "Advances out",
-    "showAll": "Show all {count} weighings"
+    "showAll": "Show all {count} weighings",
+    "pay": "Give money",
+    "given": "Money given to farmers",
+    "givenCash": "In cash",
+    "givenOther": "Other ways",
+    "givenList": "See each handover ({count})"
   },
   "buy": {
     "title": "Record a purchase",
@@ -143,7 +149,8 @@
     "queued": "No connection. {kg} kg for {name} is saved on this phone and will be sent when the connection is back.",
     "printReceipt": "Print receipt",
     "point": "Weighing at",
-    "noPoint": "No place chosen"
+    "noPoint": "No place chosen",
+    "payNow": "Pay this farmer"
   },
   "farmers": {
     "title": "Farmers",
@@ -177,8 +184,6 @@
     "amount": "Amount",
     "method": "How paid",
     "note": "Note (optional)",
-    "recordMoney": "Record",
-    "moneyRecorded": "Recorded.",
     "lines": "Statement",
     "empty": "No purchases or payments yet.",
     "voided": "Voided",
@@ -327,13 +332,13 @@
     "signFarmer": "Farmer"
   },
   "queue": {
-    "waiting": "{count, plural, one {# weighing waiting to send} other {# weighings waiting to send}}",
-    "syncing": "Sending {count, plural, one {# weighing} other {# weighings}}…",
-    "failed": "{count, plural, one {# weighing refused} other {# weighings refused}}",
+    "waiting": "{count, plural, one {# entry waiting to send} other {# entries waiting to send}}",
+    "syncing": "Sending {count, plural, one {# entry} other {# entries}}…",
+    "failed": "{count, plural, one {# entry refused} other {# entries refused}}",
     "waitingHint": "Kept on this phone. They are sent by themselves when the connection is back; keep this login until then.",
     "retry": "Try again",
     "discard": "Discard",
-    "logoutUnsent": "{count, plural, one {# weighing has not been sent yet.} other {# weighings have not been sent yet.}} Logging out removes them from this phone. Log out anyway?"
+    "logoutUnsent": "{count, plural, one {# entry has not been sent yet.} other {# entries have not been sent yet.}} Logging out removes them from this phone. Log out anyway?"
   },
   "settlement": {
     "title": "Season settlement",
@@ -540,5 +545,21 @@
     "replace": "Lost card? Make a new one",
     "replaceWarning": "The old card stops working at once. The farmer number stays the same.",
     "replaceAction": "Make a new card"
+  },
+  "pay": {
+    "title": "Give money",
+    "intro": "Pay for coffee, or give an advance. Works without a connection too.",
+    "toFarmer": "To",
+    "all": "Pay all: {amount}",
+    "over": "That is more than is due ({amount}). Pay what is due and give the rest as an advance.",
+    "withWaiting": "With what waits on this phone: {amount}",
+    "stale": "No connection: amounts are from the last time this phone was connected.",
+    "recordPayment": "Record payment",
+    "recordAdvance": "Record advance",
+    "donePayment": "Payment of {amount} recorded for {name}.",
+    "doneAdvance": "Advance of {amount} recorded for {name}.",
+    "queued": "No connection. {amount} for {name} is saved on this phone and will be sent when the connection is back.",
+    "needFarmers": "Register a farmer first.",
+    "goFarmers": "Go to Farmers"
   }
 }

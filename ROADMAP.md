@@ -34,6 +34,16 @@
 
 Out of scope: moisture-meter integrations and quality scoring beyond the free-text moisture note; a second calendar screen (the Ethiopian date is already shown everywhere).
 
+## M-next: At the scale
+
+- [x] Give money: pay a farmer right after the weighing or give an advance, by card, name or number; "Pay all"; warns above what is due
+- [x] Money given without a connection waits on the phone behind the weighings and is sent once
+- [x] Today shows the money given to farmers, cash apart from other ways, with each handover
+- [x] Period CSV and season letters hold every row, also past 1,000 weighings or farmers
+- [x] Forms keep what was typed when something is refused; a missing record keeps the navigation
+- [ ] Payment slip for the farmer (80 mm), with what is still due
+- [ ] Cash given to a clerk in the morning and counted back in the evening
+
 ## M0: Foundation (shared pattern for all Galmee products)
 
 - [x] Next.js App Router + TS + Tailwind + shadcn/ui scaffold; `npm run build` passes
@@ -48,11 +58,11 @@ Out of scope: moisture-meter integrations and quality scoring beyond the free-te
 
 ## M1: Core screens
 
-- [ ] Customers: list, search by name/phone, detail with balance
-- [ ] Items and stock (if this product uses stock): list, add, receive stock
-- [ ] Payments and credit: record payment, credit statement
+- [x] Customers (the farmers): list, search by name/phone/number, detail with balance
+- [x] Items and stock: grades and prices in Setup, each weighing goes into the open lot, stock by grade
+- [x] Payments and credit: payments and advances to farmers, statement with running balance
 - [x] Reports: today / this week / this Ethiopian month; export CSV
-- [ ] Offline queue for the main money action with sync status indicator (see M-next)
+- [x] Offline queue for weighings and for money given to farmers, sent in order, with a waiting/refused indicator
 
 ## M2: Galmee Coffee features
 

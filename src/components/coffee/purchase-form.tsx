@@ -1,10 +1,10 @@
 "use client";
 
-import { useActionState, useMemo, useRef, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Check, CheckCircle2, CloudOff, Search } from "lucide-react";
+import { Check, CloudOff } from "lucide-react";
 import { recordPurchaseAction, type ActionState } from "@/actions/coffee";
-import { FarmerScan } from "@/components/coffee/farmer-scan";
+import { FarmerPicker, type PickedFarmer } from "@/components/coffee/farmer-picker";
 import { QueuePanel } from "@/components/coffee/queue-panel";
 import { usePurchaseQueue } from "@/components/coffee/use-purchase-queue";
 import { selectClass } from "@/components/coffee/fields";
@@ -13,8 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { Locale } from "@/i18n/config";
-import { matchFarmers, type ScanFarmer } from "@/lib/card-scan";
-import { farmerCardNumber } from "@/lib/galmee/farmer-card";
+import type { ScanFarmer } from "@/lib/card-scan";
 import { addisToday } from "@/lib/day";
 import { formatBirr, formatKg, previewAmount } from "@/lib/money";
 import type { QueueOwner } from "@/lib/offline/purchase-queue";
@@ -22,11 +21,8 @@ import { cn } from "@/lib/utils";
 
 export type GradeOption = { id: string; code: string; name: string; defaultPrice: number };
 
-const MAX_RESULTS = 6;
-
 export function PurchaseForm({ farmers, grades, points = [], owner }: { farmers: ScanFarmer[]; grades: GradeOption[]; points?: PointOption[]; owner: QueueOwner }) {
   const t = useTranslations("buy");
-  const tScan = useTranslations("scan");
   const tErrors = useTranslations("errors");
   const locale = useLocale() as Locale;
   const queue = usePurchaseQueue(owner);
@@ -35,22 +31,11 @@ export function PurchaseForm({ farmers, grades, points = [], owner }: { farmers:
   const [queued, setQueued] = useState<{ name: string; kg: number } | null>(null);
   // One reference per weighing: a double tap, a retry or a later sync cannot record it twice.
   const [clientRef, setClientRef] = useState(() => crypto.randomUUID());
-  const [query, setQuery] = useState("");
-  const [farmer, setFarmer] = useState<ScanFarmer | null>(null);
-  // Set when the farmer was loaded from a card: what is due, or null when that could not be asked.
-  const [scanned, setScanned] = useState<{ due: number | null } | null>(null);
-  const searchRef = useRef<HTMLInputElement>(null);
+  const [picked, setPicked] = useState<PickedFarmer | null>(null);
+  const farmer = picked?.farmer ?? null;
   const [grade, setGrade] = useState<GradeOption | null>(grades.length === 1 ? grades[0] : null);
   const [kg, setKg] = useState("");
   const [price, setPrice] = useState(grades.length === 1 ? String(grades[0].defaultPrice) : "");
-
-  const results = useMemo(() => matchFarmers(farmers, query, MAX_RESULTS), [farmers, query]);
-
-  function clearFarmer() {
-    setFarmer(null);
-    setScanned(null);
-    setQuery("");
-  }
 
   /** Offline (or the request never reached the server): keep the weighing on the phone and start a fresh form. */
   async function keepOnPhone(formData: FormData): Promise<ActionState> {
@@ -62,7 +47,7 @@ export function PurchaseForm({ farmers, grades, points = [], owner }: { farmers:
     });
     setQueued({ name: farmer.name, kg: weighed });
     setClientRef(crypto.randomUUID());
-    clearFarmer();
+    setPicked(null);
     setKg("");
     formRef.current?.reset();
     return undefined;
@@ -82,8 +67,6 @@ export function PurchaseForm({ farmers, grades, points = [], owner }: { farmers:
 
   const [state, formAction, pending] = useActionState(submit, undefined);
 
-  const dueText = (due: number | null) =>
-    due === null ? tScan("dueUnknown") : due < 0 ? t("stillOwes", { amount: formatBirr(-due, locale) }) : t("nowDue", { amount: formatBirr(due, locale) });
   const kgValue = Number(kg);
   const priceValue = Number(price);
   const ready = farmer && grade && kgValue > 0 && priceValue > 0;
@@ -118,46 +101,7 @@ export function PurchaseForm({ farmers, grades, points = [], owner }: { farmers:
         <div className="grid gap-5">
           <fieldset className="grid gap-2">
             <legend className="mb-2 font-semibold">{t("farmer")}</legend>
-            {farmer ? (
-              <div className={cn("flex items-center justify-between gap-2 rounded-md border bg-card p-3", scanned && "border-primary bg-accent")}>
-                <div className="min-w-0" role={scanned ? "status" : undefined}>
-                  {scanned ? <p className="flex items-center gap-1 text-sm font-semibold text-primary"><CheckCircle2 className="size-4 shrink-0" aria-hidden />{tScan("read")}</p> : null}
-                  <p className="truncate font-semibold">{farmer.name}</p>
-                  <p className="num truncate text-sm text-muted-foreground">{farmerCardNumber(farmer.no)} · {farmer.kebele}</p>
-                  {scanned ? <p className={cn("num text-sm font-semibold", scanned.due !== null && scanned.due < 0 && "text-owed")}>{dueText(scanned.due)}</p> : null}
-                </div>
-                <Button type="button" variant="outline" size="sm" onClick={clearFarmer}>{t("change")}</Button>
-              </div>
-            ) : (
-              <>
-                <FarmerScan farmers={farmers} onFound={(f, due) => { setFarmer(f); setScanned({ due }); }} onManual={() => searchRef.current?.focus()} />
-                <div className="relative">
-                  <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-                  <Input
-                    ref={searchRef}
-                    aria-label={t("searchFarmer")}
-                    placeholder={t("searchFarmer")}
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                    className="pl-9"
-                    autoComplete="off"
-                  />
-                </div>
-                {query.trim() && results.length === 0 ? <p className="text-sm text-muted-foreground">{t("noFarmer")}</p> : null}
-                {results.length ? (
-                  <ul className="grid gap-1">
-                    {results.map((f) => (
-                      <li key={f.id}>
-                        <button type="button" onClick={() => setFarmer(f)} className="flex min-h-12 w-full items-center justify-between gap-2 rounded-md border bg-card px-3 py-2 text-left hover:bg-accent">
-                          <span className="min-w-0 truncate font-medium">{f.name}</span>
-                          <span className="num shrink-0 text-sm text-muted-foreground">{f.kebele} · {farmerCardNumber(f.no)}</span>
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
-              </>
-            )}
+            <FarmerPicker farmers={farmers} picked={picked} onPick={setPicked} />
           </fieldset>
 
           <fieldset className="grid gap-2">

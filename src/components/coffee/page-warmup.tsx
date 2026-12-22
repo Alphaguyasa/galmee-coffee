@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { shouldWarm, warmPages } from "@/lib/offline/page-cache";
 
 /**
- * While online, keeps the Today and Buy pages cached on the phone (at most once a
+ * While online, keeps the Today, Buy and Give money pages cached on the phone (at most once a
  * minute, on page changes and when the network comes back), so Buy opens from a
  * cold start with no network and shows the latest farmers and grades.
  */

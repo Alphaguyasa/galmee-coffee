@@ -76,6 +76,8 @@ export const advanceSchema = z.object({
   amount: z.coerce.number().positive().max(100_000_000),
   method: z.enum(METHODS),
   note: optional(300),
+  /** Empty: today. Money kept on a phone carries the day it was given. */
+  day: z.union([z.literal(""), daySchema]).optional().default(""),
   clientRef,
 });
 export const voidSchema = z.object({

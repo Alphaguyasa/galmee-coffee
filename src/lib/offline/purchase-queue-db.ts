@@ -1,10 +1,10 @@
 "use client";
 
-import Dexie, { type EntityTable } from "dexie";
-import type { QueuedPurchase, QueueStore } from "./purchase-queue";
+import Dexie, { type Table } from "dexie";
+import type { QueuedRow, QueueStore } from "./purchase-queue";
 
 class QueueDb extends Dexie {
-  purchases!: EntityTable<QueuedPurchase, "clientRef">;
+  purchases!: Table<QueuedRow, string>;
   constructor() {
     super("galmee-coffee-queue");
     this.version(1).stores({ purchases: "clientRef, createdAt, [userId+tenantId]" });
@@ -17,7 +17,7 @@ function open() {
   return db;
 }
 
-/** The weighing queue in IndexedDB on this phone. */
+/** The queue of weighings and money in IndexedDB on this phone. */
 export const idbQueueStore: QueueStore = {
   put: async (row) => void (await open().purchases.put(row)),
   remove: async (ref) => void (await open().purchases.delete(ref)),

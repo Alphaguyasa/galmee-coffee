@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { syncPurchaseAction } from "@/actions/coffee";
+import { syncMoneyAction, syncPurchaseAction } from "@/actions/coffee";
 import { idbQueueStore } from "@/lib/offline/purchase-queue-db";
 import {
   discard as discardRow,
@@ -10,26 +10,27 @@ import {
   rowsFor,
   syncQueue,
   type QueueOwner,
-  type QueuedPurchase,
+  type NewRowOfLogin,
+  type QueuedRow,
   type SendResult,
 } from "@/lib/offline/purchase-queue";
 
-/** Sends one queued weighing; a lost login waits like a lost network, so nothing is marked failed by mistake. */
-async function send(row: QueuedPurchase): Promise<SendResult> {
-  const result = await syncPurchaseAction({
-    farmer: row.farmer, grade: row.grade, kg: row.kg, price: row.price, moisture: row.moisture, day: row.day, clientRef: row.clientRef, point: row.point ?? "",
-  });
+/** Sends one queued row; a lost login, or a business that may not record right now, waits like a lost network, so nothing is marked failed by mistake. */
+async function send(row: QueuedRow): Promise<SendResult> {
+  const result = row.type === "money"
+    ? await syncMoneyAction({ farmer: row.farmer, kind: row.kind, amount: row.amount, method: row.method, note: row.note, day: row.day, clientRef: row.clientRef })
+    : await syncPurchaseAction({ farmer: row.farmer, grade: row.grade, kg: row.kg, price: row.price, moisture: row.moisture, day: row.day, clientRef: row.clientRef, point: row.point ?? "" });
   if (result.ok) return { ok: true };
-  if (result.error === "not_logged_in") return { ok: false, network: true };
+  if (result.error === "not_logged_in" || result.error === "locked") return { ok: false, network: true };
   return { ok: false, network: false, error: result.error };
 }
 
 /**
- * The weighings this login has waiting on this phone. Syncs on mount, when the
+ * The weighings and money this login has waiting on this phone. Syncs on mount, when the
  * phone comes back online, and after every new row.
  */
 export function usePurchaseQueue(owner: QueueOwner) {
-  const [rows, setRows] = useState<QueuedPurchase[]>([]);
+  const [rows, setRows] = useState<QueuedRow[]>([]);
   const [syncing, setSyncing] = useState(false);
   const running = useRef(false);
   const { userId, tenantId } = owner;
@@ -65,7 +66,7 @@ export function usePurchaseQueue(owner: QueueOwner) {
   }, [sync]);
 
   const add = useCallback(
-    async (row: Omit<QueuedPurchase, "status" | "attempts" | "createdAt" | "userId" | "tenantId">) => {
+    async (row: NewRowOfLogin) => {
       await enqueue(idbQueueStore, { ...row, userId, tenantId });
       await refresh();
     },

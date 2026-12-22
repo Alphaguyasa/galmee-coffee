@@ -1,5 +1,5 @@
 /**
- * Keeps the Today and Buy pages on the phone (see public/sw.js) so a clerk can
+ * Keeps the Today, Buy and Give money pages on the phone (see public/sw.js) so a clerk can
  * weigh coffee after switching the phone on with no network.
  */
 

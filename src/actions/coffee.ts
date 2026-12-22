@@ -139,7 +139,22 @@ export async function recordAdvanceAction(_prev: ActionState, formData: FormData
   const result = await dal.recordAdvance(parsed.data);
   if (!result.ok) return { error: result.error };
   revalidatePath(`/farmers/${parsed.data.farmer}`);
+  revalidatePath("/pay");
+  revalidatePath("/");
   return { done: true };
+}
+
+/** Sends money given to a farmer from the offline queue. Safe to repeat, like `syncPurchaseAction`. */
+export async function syncMoneyAction(input: Record<string, unknown>): Promise<{ ok: true } | { ok: false; error: string }> {
+  if (!(await getUserId())) return { ok: false, error: "not_logged_in" };
+  const parsed = advanceSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "form" };
+  const result = await dal.recordAdvance(parsed.data);
+  if (!result.ok) return { ok: false, error: result.error };
+  revalidatePath(`/farmers/${parsed.data.farmer}`);
+  revalidatePath("/pay");
+  revalidatePath("/");
+  return { ok: true };
 }
 
 export async function voidEntryAction(_prev: ActionState, formData: FormData): Promise<ActionState> {

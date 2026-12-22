@@ -1,5 +1,5 @@
 /**
- * Offline queue for weighings: the sync rules, kept free of IndexedDB so they
+ * Offline queue for weighings and money given to farmers: the sync rules, kept free of IndexedDB so they
  * can be tested. The Dexie store implements `QueueStore`.
  *
  * Rules:
@@ -7,25 +7,22 @@
  *   only ever sends the rows of the login that is signed in now.
  * - Rows go oldest first. `client_ref` makes a resend safe: the server returns
  *   the weighing already recorded instead of a second one.
+ * - Weighings and money share one line, so a payment never reaches the server
+ *   before the weighing it pays for.
+ * - "Not allowed to record right now" (unpaid or held business) says nothing
+ *   about the row: like a network failure, it waits.
  * - A network failure stops the run and keeps the row for the next try.
  *   A refusal from the server (farmer removed, bad figure) marks the row failed
  *   with its reason so the clerk can see it; it is never retried silently.
  */
 
-export type QueuedPurchase = {
+type QueuedBase = {
   clientRef: string;
   userId: string;
   tenantId: string;
   farmer: string;
   farmerName: string;
-  grade: string;
-  gradeName: string;
-  kg: number;
-  price: number;
-  moisture: string;
-  /** The place it was weighed at; missing on rows queued before places existed or when none was chosen. */
-  point?: string;
-  /** Addis Ababa calendar day the coffee was weighed (YYYY-MM-DD). */
+  /** Addis Ababa calendar day it happened (YYYY-MM-DD). */
   day: string;
   createdAt: number;
   status: "pending" | "failed";
@@ -33,20 +30,48 @@ export type QueuedPurchase = {
   error?: string;
 };
 
+export type QueuedPurchase = QueuedBase & {
+  /** Missing on every weighing, also those queued before money could be. */
+  type?: undefined;
+  grade: string;
+  gradeName: string;
+  kg: number;
+  price: number;
+  moisture: string;
+  /** The place it was weighed at; missing on rows queued before places existed or when none was chosen. */
+  point?: string;
+};
+
+export type QueuedMoney = QueuedBase & {
+  type: "money";
+  kind: "payment" | "advance";
+  amount: number;
+  method: string;
+  note: string;
+};
+
+export type QueuedRow = QueuedPurchase | QueuedMoney;
+
+type Fresh<T> = T extends QueuedRow ? Omit<T, "status" | "attempts" | "createdAt"> : never;
+/** A row as the form hands it over, before the queue stamps it. */
+export type NewRow = Fresh<QueuedRow>;
+type Unowned<T> = T extends NewRow ? Omit<T, "userId" | "tenantId"> : never;
+export type NewRowOfLogin = Unowned<NewRow>;
+
 export type QueueOwner = { userId: string; tenantId: string };
 
 export interface QueueStore {
-  put(row: QueuedPurchase): Promise<void>;
+  put(row: QueuedRow): Promise<void>;
   remove(clientRef: string): Promise<void>;
   /** All rows, any owner. */
-  all(): Promise<QueuedPurchase[]>;
+  all(): Promise<QueuedRow[]>;
 }
 
 export type SendResult = { ok: true } | { ok: false; network: true } | { ok: false; network: false; error: string };
 
 export type SyncSummary = { sent: number; failed: number; waiting: number };
 
-export function belongsTo(row: QueuedPurchase, owner: QueueOwner) {
+export function belongsTo(row: QueuedRow, owner: QueueOwner) {
   return row.userId === owner.userId && row.tenantId === owner.tenantId;
 }
 
@@ -62,7 +87,7 @@ export async function countOtherLogins(store: QueueStore, owner: QueueOwner) {
   return rows.filter((r) => !belongsTo(r, owner)).length;
 }
 
-export async function enqueue(store: QueueStore, row: Omit<QueuedPurchase, "status" | "attempts" | "createdAt">, now = Date.now()) {
+export async function enqueue(store: QueueStore, row: NewRow, now = Date.now()) {
   await store.put({ ...row, status: "pending", attempts: 0, createdAt: now });
 }
 
@@ -71,7 +96,7 @@ async function stillQueued(store: QueueStore, clientRef: string) {
 }
 
 /** Sends this login's pending rows in order. Failed rows stay until a clerk retries or discards them. */
-export async function syncQueue(store: QueueStore, owner: QueueOwner, send: (row: QueuedPurchase) => Promise<SendResult>): Promise<SyncSummary> {
+export async function syncQueue(store: QueueStore, owner: QueueOwner, send: (row: QueuedRow) => Promise<SendResult>): Promise<SyncSummary> {
   const rows = await rowsFor(store, owner);
   let sent = 0;
   let failed = rows.filter((r) => r.status === "failed").length;
@@ -112,4 +137,12 @@ export async function retryFailed(store: QueueStore, owner: QueueOwner, clientRe
 export async function discard(store: QueueStore, owner: QueueOwner, clientRef: string) {
   const row = (await rowsFor(store, owner)).find((r) => r.clientRef === clientRef);
   if (row) await store.remove(clientRef);
+}
+
+/** What this phone's waiting rows change in a farmer's balance: coffee adds to what is due, money takes from it. */
+export function waitingDue(rows: readonly QueuedRow[], farmer: string): number {
+  const cents = rows
+    .filter((r) => r.farmer === farmer && r.status === "pending")
+    .reduce((sum, r) => sum + (r.type === "money" ? -Math.round(r.amount * 100) : Math.round((Math.round(r.kg * 100) * Math.round(r.price * 100)) / 100)), 0);
+  return cents / 100;
 }

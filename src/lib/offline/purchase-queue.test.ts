@@ -6,13 +6,14 @@ import {
   retryFailed,
   rowsFor,
   syncQueue,
-  type QueuedPurchase,
+  waitingDue,
+  type QueuedRow,
   type QueueStore,
   type SendResult,
 } from "./purchase-queue";
 
-function memoryStore(): QueueStore & { rows: Map<string, QueuedPurchase> } {
-  const rows = new Map<string, QueuedPurchase>();
+function memoryStore(): QueueStore & { rows: Map<string, QueuedRow> } {
+  const rows = new Map<string, QueuedRow>();
   return {
     rows,
     put: async (row) => void rows.set(row.clientRef, row),
@@ -109,5 +110,34 @@ describe("offline purchase queue", () => {
     expect(store.rows.get("b1")).toMatchObject({ status: "failed" });
     await discard(store, B, "b1");
     expect(store.rows.size).toBe(0);
+  });
+
+  it("sends a payment only after the weighing it pays for, and keeps both when the network drops", async () => {
+    const store = memoryStore();
+    await enqueue(store, row("w"), 1);
+    await enqueue(store, money("p", 1000), 2);
+    const seen: string[] = [];
+    const down = await syncQueue(store, A, async (r) => (seen.push(r.clientRef), { ok: false, network: true }));
+    expect(down).toEqual({ sent: 0, failed: 0, waiting: 2 });
+    await syncQueue(store, A, async (r) => (seen.push(r.clientRef), { ok: true }));
+    expect(seen).toEqual(["w", "w", "p"]);
+    expect(store.rows.size).toBe(0);
+  });
+});
+
+function money(ref: string, amount: number, farmer = "f") {
+  return { type: "money" as const, clientRef: ref, ...A, farmer, farmerName: "F", kind: "payment" as const, amount, method: "cash", note: "", day: "2026-11-12" };
+}
+
+describe("waitingDue", () => {
+  it("adds waiting coffee and takes off waiting money, for this farmer and only what was not refused", async () => {
+    const store = memoryStore();
+    await enqueue(store, { ...row("w"), kg: 10.55, price: 95.55 });
+    await enqueue(store, money("p", 500.1));
+    await enqueue(store, money("other", 70, "g"));
+    await enqueue(store, money("refused", 99));
+    await store.put({ ...store.rows.get("refused")!, status: "failed", error: "overpayment" });
+    expect(waitingDue(await rowsFor(store, A), "f")).toBe(507.95);
+    expect(waitingDue([], "f")).toBe(0);
   });
 });

@@ -2,7 +2,7 @@
  * - Static build assets: cache first (file names are content-hashed).
  * - Page navigations: network first, then the cached copy, then /offline.
  * - Supabase/API calls are never cached here; offline writes go through the Dexie queue.
- * - "warm" message: while online, the app asks for the Today and Buy pages (and the
+ * - "warm" message: while online, the app asks for the Today, Buy and Give money pages (and the
  *   scripts they load) to be cached, so a weighing can be entered after the phone is
  *   switched on with no network, even if Buy was never opened before.
  * - "forget-pages" message (logout): every cached page is removed, so the next login
@@ -26,7 +26,9 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-const WARM_PATHS = ["/", "/buy"];
+const WARM_PATHS = ["/", "/buy", "/pay"];
+/** Pages opened with a query (?done=…, ?farmer=…) fall back to their warmed copy without it. */
+const QUERY_PATHS = ["/buy", "/pay"];
 const ASSET_RE = /\/_next\/static\/[^"'\s)\\]+/g;
 
 /** Content-hashed script and style files referenced by a page, so it can start offline. */
@@ -97,11 +99,11 @@ self.addEventListener("fetch", (event) => {
           }
           return res;
         })
-        // /buy?done=… (after a saved weighing) falls back to the warmed Buy page.
+        // /buy?done=… (after a saved weighing) and /pay?farmer=… fall back to the warmed page.
         .catch(
           async () =>
             (await caches.match(request, { ignoreVary: true })) ||
-            (url.pathname === "/buy" ? await caches.match("/buy", { cacheName: PAGE_CACHE, ignoreVary: true }) : undefined) ||
+            (QUERY_PATHS.includes(url.pathname) ? await caches.match(url.pathname, { cacheName: PAGE_CACHE, ignoreVary: true }) : undefined) ||
             (await caches.match("/offline")) ||
             Response.error(),
         ),
