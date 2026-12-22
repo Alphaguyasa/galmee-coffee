@@ -76,7 +76,7 @@ export default async function FarmerPage({ params }: { params: Promise<{ id: str
             {newestFirst.map((l) => {
               const title = l.entry === "purchase" ? l.label : t(l.entry === "advance" ? "kindAdvance" : "kindPayment");
               return (
-                <li key={l.id} className={`grid gap-1 px-3 py-2 ${l.voided ? "opacity-70" : ""}`}>
+                <li key={l.id} className={`grid gap-1 px-3 py-2 ${l.voided ? "bg-muted/50" : ""}`}>
                   <div className="flex items-baseline justify-between gap-2">
                     <span className={`min-w-0 font-semibold ${l.voided ? "line-through" : ""}`}>{title}</span>
                     <span className={`num shrink-0 font-semibold ${l.voided ? "line-through" : ""}`}>
