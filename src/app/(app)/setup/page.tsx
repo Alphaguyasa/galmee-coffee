@@ -42,7 +42,7 @@ export default async function SetupPage() {
                     <input type="hidden" name="grade" value={g.id} />
                     <div className="grid gap-2"><Label htmlFor={`name-${g.id}`}>{t("name")}</Label><Input id={`name-${g.id}`} name="name" defaultValue={g.name} required maxLength={60} /></div>
                     <div className="grid gap-2"><Label htmlFor={`price-${g.id}`}>{t("price")}</Label><Input id={`price-${g.id}`} name="price" inputMode="decimal" defaultValue={g.defaultPrice} className="num" required /></div>
-                    <SelectField name="active" label={t("status")} defaultValue={String(g.active)} options={[{ value: "true", label: t("active") }, { value: "false", label: t("inactive") }]} />
+                    <SelectField id={`active-${g.id}`} name="active" label={t("status")} defaultValue={String(g.active)} options={[{ value: "true", label: t("active") }, { value: "false", label: t("inactive") }]} />
                   </ActionForm>
                 </details>
               </li>
@@ -52,7 +52,7 @@ export default async function SetupPage() {
       </section>
       <section className="grid gap-3 rounded-md border bg-card p-3">
         <h2 className="font-semibold">{t("addGrade")}</h2>
-        <ActionForm action={addGradeAction} submitLabel={t("addAction")} doneLabel={t("saved")} className="grid gap-3">
+        <ActionForm clearOnDone action={addGradeAction} submitLabel={t("addAction")} doneLabel={t("saved")} className="grid gap-3">
           <div className="grid gap-2"><Label htmlFor="code">{t("code")}</Label><Input id="code" name="code" required maxLength={6} placeholder="G1" /></div>
           <div className="grid gap-2"><Label htmlFor="name">{t("name")}</Label><Input id="name" name="name" required maxLength={60} /></div>
           <div className="grid gap-2"><Label htmlFor="price">{t("price")}</Label><Input id="price" name="price" inputMode="decimal" className="num" required /></div>
@@ -80,7 +80,7 @@ export default async function SetupPage() {
             ))}
           </ul>
         ) : null}
-        <ActionForm action={addPointAction} submitLabel={t("addPoint")} doneLabel={t("saved")} className="grid gap-3 rounded-md border bg-card p-3">
+        <ActionForm clearOnDone action={addPointAction} submitLabel={t("addPoint")} doneLabel={t("saved")} className="grid gap-3 rounded-md border bg-card p-3">
           <div className="grid gap-2"><Label htmlFor="new-point">{t("pointName")}</Label><Input id="new-point" name="name" required minLength={2} maxLength={60} autoComplete="off" placeholder={t("pointExample")} /></div>
         </ActionForm>
       </section>
@@ -123,7 +123,7 @@ export default async function SetupPage() {
       </section>
       <section className="grid gap-3 rounded-md border bg-card p-3">
         <h2 className="font-semibold">{t("addSeason")}</h2>
-        <ActionForm action={addSeasonAction} submitLabel={t("addSeasonAction")} doneLabel={t("saved")} className="grid gap-3">
+        <ActionForm clearOnDone action={addSeasonAction} submitLabel={t("addSeasonAction")} doneLabel={t("saved")} className="grid gap-3">
           <SeasonFields prefix="new-season" />
         </ActionForm>
       </section>

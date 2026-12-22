@@ -5,9 +5,11 @@ const KNOWN = [
   "farmer_inactive", "rate_limited", "point_not_found",
 ] as const;
 
-export type CoffeeErrorKey = (typeof KNOWN)[number] | "grade_exists" | "season_exists" | "bad_season_dates" | "bad_season_rules" | "point_exists" | "generic";
+export type CoffeeErrorKey = (typeof KNOWN)[number] | "grade_exists" | "season_exists" | "bad_season_dates" | "bad_season_rules" | "point_exists" | "locked" | "generic";
 
 /** Turns a database error message into a translation key; anything unknown stays generic. */
 export function coffeeErrorKey(message: string | undefined): CoffeeErrorKey {
+  // The business may not record right now: the subscription is not paid, or Galmee holds the account.
+  if (/^(locked|paused)$/.test(message?.trim() ?? "")) return "locked";
   return KNOWN.find((code) => message?.includes(code)) ?? "generic";
 }
