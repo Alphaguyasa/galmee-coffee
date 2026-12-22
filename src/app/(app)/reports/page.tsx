@@ -79,9 +79,9 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
               <li key={c.userId} className="grid content-start gap-1 rounded-md border bg-card p-3">
                 <div className="flex items-baseline justify-between gap-2">
                   <span className="min-w-0 break-words font-semibold">{c.fullName ?? t("formerClerk")}</span>
-                  <span className="num text-xl font-bold whitespace-nowrap">{formatKg(c.kg)} kg</span>
+                  {c.weighings > 0 ? <span className="num text-xl font-bold whitespace-nowrap">{formatKg(c.kg)} kg</span> : null}
                 </div>
-                <p className="num text-sm">{t("clerkLine", { count: c.weighings })} · {formatBirr(c.amount, locale)}</p>
+                {c.weighings > 0 ? <p className="num text-sm">{t("clerkLine", { count: c.weighings })} · {formatBirr(c.amount, locale)}</p> : null}
                 {c.advances > 0 ? <p className="num text-sm">{t("clerkAdvances", { count: c.advances, amount: formatBirr(c.advanced, locale) })}</p> : null}
                 {c.paid > 0 ? <p className="num text-sm">{t("clerkPaid", { amount: formatBirr(c.paid, locale) })}</p> : null}
                 {c.advancedNoCoffee > 0 ? (
@@ -101,7 +101,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
               <li key={k.kebele} className="grid content-start gap-1 rounded-md border bg-card p-3">
                 <div className="flex items-baseline justify-between gap-2">
                   <span className="min-w-0 break-words font-semibold">{k.kebele}</span>
-                  <span className="num text-xl font-bold whitespace-nowrap">{formatKg(k.kg)} kg</span>
+                  {k.weighings > 0 ? <span className="num text-xl font-bold whitespace-nowrap">{formatKg(k.kg)} kg</span> : null}
                 </div>
                 {k.weighings > 0 ? (
                   <>
