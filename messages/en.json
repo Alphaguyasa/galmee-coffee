@@ -705,5 +705,15 @@
     "setup": "Change the prices in Setup",
     "textTitle": "{business}: coffee prices, {date}",
     "textLine": "{grade}: {price} a kilo"
+  },
+  "lotPrice": {
+    "title": "Reckon a price for this lot",
+    "offer": "The buyer offers, for one kilo",
+    "costs": "Transport and other costs",
+    "loss": "Weight lost on the way (%)",
+    "usualLoss": "Your sold lots lost {percent}% on average.",
+    "lowest": "Lowest price without a loss, for one kilo",
+    "wouldEarn": "Left over for {kg} kg",
+    "wouldLose": "Loss for {kg} kg"
   }
 }

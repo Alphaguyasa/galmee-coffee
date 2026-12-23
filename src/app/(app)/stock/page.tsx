@@ -2,12 +2,14 @@ import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { closeLotAction, dispatchLotAction, recordLotSaleAction } from "@/actions/coffee";
 import { ActionForm } from "@/components/coffee/action-form";
+import { LotPrice } from "@/components/coffee/lot-price";
 import { Readout } from "@/components/coffee/readout";
 import { BirrInput } from "@/components/galmee/birr-input";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { Locale } from "@/i18n/config";
 import { formatEthiopianDate } from "@/lib/ethiopian-date";
+import { usualLoss } from "@/lib/lot-price";
 import { saleSummary, weightDifference } from "@/lib/lot-sale";
 import { formatBirr, formatKg } from "@/lib/money";
 import { listLots, stockByGrade } from "@/server/dal/coffee";
@@ -29,6 +31,7 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
   const totalCost = stock.reduce((sum, s) => sum + s.costOnHand, 0);
 
   const sales = saleSummary(lots);
+  const loss = usualLoss(lots);
   // What still needs somebody first: lots here, lots without a sale; then the finished ones, newest first.
   const waiting = lots.filter((l) => l.status !== "dispatched" || (canManage && !l.sale));
   const finished = lots.filter((l) => !waiting.includes(l));
@@ -93,6 +96,7 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
                     <WeightNote difference={weightDifference(lot.kg, lot.sale.kg)} t={t} />
                   </div>
                 ) : null}
+                {canManage && !lot.sale && lot.kg > 0 ? <LotPrice kg={lot.kg} paid={lot.amount} usualLoss={loss} /> : null}
                 {canManage && lot.status === "dispatched" ? (
                   <details>
                     <summary className="cursor-pointer py-1 text-sm font-semibold">{t(lot.sale ? "correctSale" : "recordSale")}</summary>

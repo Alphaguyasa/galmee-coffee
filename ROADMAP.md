@@ -132,3 +132,4 @@ Out of scope: moisture-meter integrations and quality scoring beyond the free-te
 - [x] The receipt of a cancelled weighing can no longer be printed as if it were good
 - [x] Today's prices per grade on one page, to print for the wall at the scale or to send to the farmers
 - [x] A percentage taken off for damp or dirty coffee: the kilos to pay follow, and the receipt says what was taken off and from what weight. Weights and prices typed with a comma are understood
+- [x] What a lot must bring: the lowest price for a kilo without a loss, with transport and the weight that is lost on the way (from the business's own sold lots), and what is left at the price a buyer offers

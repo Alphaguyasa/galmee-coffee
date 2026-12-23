@@ -705,5 +705,15 @@
     "setup": "Gatii qindaa'ina keessatti jijjiiri",
     "textTitle": "{business}: gatii bunaa, {date}",
     "textLine": "{grade}: kiiloo tokko {price}"
+  },
+  "lotPrice": {
+    "title": "Loota kanaaf gatii herregi",
+    "offer": "Bitataan kiiloo tokkoof kan kennu",
+    "costs": "Baasii geejjibaa fi kan biraa",
+    "loss": "Ulfaatina karaatti hir'atu (%)",
+    "usualLoss": "Lootiin keessan gurguraman giddugaleessaan {percent}% hir'ataniiru.",
+    "lowest": "Gatii gadi aanaa kasaaraa malee, kiiloo tokkoof",
+    "wouldEarn": "Kiiloo {kg} irraa kan hafu",
+    "wouldLose": "Kasaaraa kiiloo {kg}"
   }
 }

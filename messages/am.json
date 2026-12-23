@@ -705,5 +705,15 @@
     "setup": "ዋጋውን በማዋቀሪያ ይቀይሩ",
     "textTitle": "{business}፦ የቡና ዋጋ፣ {date}",
     "textLine": "{grade}፦ በኪሎ {price}"
+  },
+  "lotPrice": {
+    "title": "ለዚህ ሎት ዋጋ አስላ",
+    "offer": "ገዢው ለአንድ ኪሎ የሚሰጠው",
+    "costs": "የማጓጓዣና ሌሎች ወጪዎች",
+    "loss": "በመንገድ የሚቀንስ ክብደት (%)",
+    "usualLoss": "የተሸጡ ሎቶችዎ በአማካይ {percent}% ቀንሰዋል።",
+    "lowest": "ያለ ኪሳራ ዝቅተኛው የአንድ ኪሎ ዋጋ",
+    "wouldEarn": "ከ{kg} ኪሎ የሚተርፍ",
+    "wouldLose": "በ{kg} ኪሎ የሚደርስ ኪሳራ"
   }
 }
