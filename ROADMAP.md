@@ -127,7 +127,7 @@ Out of scope: moisture-meter integrations and quality scoring beyond the free-te
 
 ## M-payday: paying and telling farmers without extra tools
 
-- [x] Pay day: everyone who is still owed, by kebele, with the notes to bring so that nobody needs change, a sheet to sign or thumbprint, and all payments recorded in one go; a broken connection never pays anyone twice, and a payment the book refuses says so on its row
+- [x] Pay day: everyone who is still owed, by kebele, with the notes to bring so that nobody needs change, a sheet to sign or thumbprint, and all payments recorded in one go; without a connection the payments wait on the phone, nobody is paid twice, and a payment the book refuses says so on its row
 - [x] The receipt of a weighing and the slip of a payment as a text: an SMS from the clerk's own phone, or any app that shares; no paid message service needed
 - [x] The receipt of a cancelled weighing can no longer be printed as if it were good
 - [x] Today's prices per grade on one page, to print for the wall at the scale or to send to the farmers

@@ -1,34 +1,39 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { CheckCircle2 } from "lucide-react";
+import { CheckCircle2, CloudOff } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { payDayAction } from "@/actions/pay-day";
 import { selectClass } from "@/components/coffee/fields";
+import { QueuePanel } from "@/components/coffee/queue-panel";
+import { usePurchaseQueue } from "@/components/coffee/use-purchase-queue";
 import { PrintButton } from "@/components/coffee/print-button";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import type { Locale } from "@/i18n/config";
+import { addisToday } from "@/lib/day";
 import { formatEthiopianDate } from "@/lib/ethiopian-date";
 import { farmerCardNumber } from "@/lib/galmee/farmer-card";
-import { steadily } from "@/lib/galmee/steady";
+import { isConnectionLoss } from "@/lib/galmee/steady";
 import { formatBirr } from "@/lib/money";
+import { waitingDue, type QueueOwner } from "@/lib/offline/purchase-queue";
 import { batches, notesFor, sumBirr, type PayRow } from "@/lib/pay-day";
 
 const METHODS = ["cash", "telebirr", "cbe_birr", "bank"] as const;
-type Outcome = "paid" | { error: string };
+type Outcome = "paid" | "waiting" | { error: string };
 
 /**
  * The rows stay as they were when the page opened, with what became of each: recorded payments leave the server's list, but
- * the clerk must see who was paid. Every farmer has one payment reference for the life of the page, so going on after a
- * broken connection pays nobody twice.
+ * the clerk must see who was paid. Every farmer has one payment reference for the life of the page. Without a connection,
+ * or when it breaks on the way, the rest waits on the phone under the same references: nobody is paid twice.
  */
-export function PayDay({ farmers, business, today }: { farmers: PayRow[]; business: string; today: string }) {
+export function PayDay({ farmers, business, today, owner }: { farmers: PayRow[]; business: string; today: string; owner: QueueOwner }) {
   const t = useTranslations("payDay");
   const tErr = useTranslations("errors");
   const tMethods = useTranslations("methods");
   const locale = useLocale() as Locale;
-  const [rows] = useState(farmers);
+  const queue = usePurchaseQueue(owner);
+  const [opened] = useState(farmers);
   const [refs] = useState(() => new Map(farmers.map((f) => [f.id, crypto.randomUUID()])));
   const [off, setOff] = useState<ReadonlySet<string>>(new Set());
   const [kebele, setKebele] = useState("");
@@ -37,10 +42,16 @@ export function PayDay({ farmers, business, today }: { farmers: PayRow[]; busine
   const [sure, setSure] = useState(false);
   const [pending, start] = useTransition();
 
+  const isPaid = (id: string) => done.get(id) === "paid" || done.get(id) === "waiting";
+  // Coffee and money still waiting on this phone count too, until the row itself is settled.
+  const rows = opened.flatMap((r) => {
+    if (isPaid(r.id)) return [r];
+    const due = Math.round((r.due + waitingDue(queue.rows, r.id)) * 100) / 100;
+    return due > 0 ? [{ ...r, due }] : [];
+  });
   const birr = (n: number) => formatBirr(n, locale);
   const kebeles = [...new Set(rows.map((r) => r.kebele))].sort((a, b) => a.localeCompare(b));
   const listed = kebele ? rows.filter((r) => r.kebele === kebele) : rows;
-  const isPaid = (id: string) => done.get(id) === "paid";
   const chosen = listed.filter((r) => !off.has(r.id) && !isPaid(r.id));
   const total = sumBirr(chosen.map((r) => r.due));
   const cash = notesFor(chosen.map((r) => r.due));
@@ -61,21 +72,38 @@ export function PayDay({ farmers, business, today }: { farmers: PayRow[]; busine
   function record() {
     setSure(false);
     start(
-      steadily(async () => {
+      async () => {
+        const settle = (outcomes: [string, Outcome][]) => setDone((before) => new Map([...before, ...outcomes]));
+        let lost = !navigator.onLine;
+        // Weighings that wait go first: a payment must not overtake the coffee it pays for.
+        if (!lost && queue.rows.some((r) => r.status === "pending")) await queue.sync();
         for (const group of batches(chosen)) {
-          const answer = await payDayAction({ method, rows: group.map((r) => ({ farmer: r.id, amount: r.due, clientRef: refs.get(r.id)! })) });
-          setDone((before) => {
-            const next = new Map(before);
-            for (const a of answer) next.set(a.farmer, a.error ? { error: a.error } : "paid");
-            return next;
-          });
+          if (!lost) {
+            try {
+              const answer = await payDayAction({ method, rows: group.map((r) => ({ farmer: r.id, amount: r.due, clientRef: refs.get(r.id)! })) });
+              settle(answer.map((a) => [a.farmer, a.error ? { error: a.error } : "paid"]));
+              continue;
+            } catch (e) {
+              if (!isConnectionLoss(e)) throw e;
+              lost = true;
+            }
+          }
+          for (const r of group) {
+            await queue.add({ type: "money", clientRef: refs.get(r.id)!, farmer: r.id, farmerName: r.name, kind: "payment", amount: r.due, method, note: "", day: addisToday() });
+            settle([[r.id, "waiting"]]);
+          }
         }
-      }),
+        // It may have been one dropped request only: try what waits at once.
+        if (lost) void queue.sync();
+      },
     );
   }
 
   return (
     <div className="grid gap-4">
+      <div className="empty:hidden print:hidden">
+        <QueuePanel rows={queue.rows} syncing={queue.syncing} onRetry={(ref) => void queue.retry(ref)} onDiscard={(ref) => void queue.discard(ref)} />
+      </div>
       <div className="grid gap-4 print:hidden">
         {kebeles.length > 1 ? (
           <div className="grid gap-2">
@@ -125,6 +153,8 @@ export function PayDay({ farmers, business, today }: { farmers: PayRow[]; busine
                 <label className="grid min-h-14 cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-3 py-2">
                   {outcome === "paid" ? (
                     <CheckCircle2 className="size-5 text-money-in" aria-hidden />
+                  ) : outcome === "waiting" ? (
+                    <CloudOff className="size-5 text-primary" aria-hidden />
                   ) : (
                     <input type="checkbox" checked={!off.has(r.id)} disabled={pending} onChange={(e) => tick([r.id], e.target.checked)} className="size-5 accent-primary" />
                   )}
@@ -133,7 +163,7 @@ export function PayDay({ farmers, business, today }: { farmers: PayRow[]; busine
                     <span className="num text-sm text-muted-foreground">
                       {farmerCardNumber(r.no)} · {r.kebele}
                     </span>
-                    {outcome === "paid" ? <span className="text-sm font-semibold text-money-in">{t("paid")}</span> : outcome ? <span className="text-sm text-destructive">{tErr(outcome.error)}</span> : null}
+                    {outcome === "paid" ? <span className="text-sm font-semibold text-money-in">{t("paid")}</span> : outcome === "waiting" ? <span className="text-sm font-semibold">{t("waiting")}</span> : outcome ? <span className="text-sm text-destructive">{tErr(outcome.error)}</span> : null}
                   </span>
                   <span className="num font-semibold whitespace-nowrap">{birr(r.due)}</span>
                 </label>

@@ -2,7 +2,6 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { ChevronLeft, HandCoins } from "lucide-react";
 import { PayDay } from "@/components/coffee/pay-day";
-import { PhoneQueue } from "@/components/coffee/phone-queue";
 import { EmptyState } from "@/components/galmee/empty-state";
 import { addisToday } from "@/lib/day";
 import { listFarmersToPay } from "@/server/dal/coffee";
@@ -23,10 +22,7 @@ export default async function PayDayPage() {
         <h1 className="text-[1.5625rem] leading-tight font-bold">{t("title")}</h1>
         <p className="text-sm text-muted-foreground">{t("intro")}</p>
       </div>
-      <div className="empty:hidden print:hidden">
-        <PhoneQueue owner={{ userId, tenantId: tenant.id }} />
-      </div>
-      {rows.length === 0 ? <EmptyState icon={HandCoins} message={t("nobody")} /> : <PayDay farmers={rows} business={tenant.name} today={addisToday()} />}
+      {rows.length === 0 ? <EmptyState icon={HandCoins} message={t("nobody")} /> : <PayDay farmers={rows} business={tenant.name} today={addisToday()} owner={{ userId, tenantId: tenant.id }} />}
       {stopped > 0 ? <p className="text-sm text-muted-foreground print:hidden">{t("stopped", { count: stopped })}</p> : null}
     </div>
   );

@@ -700,7 +700,8 @@
     "amount": "Amount",
     "sign": "Signature or thumbprint",
     "paidBy": "Paid out by",
-    "number": "No."
+    "number": "No.",
+    "waiting": "Kept on this phone, sent when the connection is back"
   },
   "prices": {
     "back": "Today",
