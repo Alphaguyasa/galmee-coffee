@@ -8,6 +8,7 @@ import { parseFarmerCardNumber } from "@/lib/galmee/farmer-card";
 import { dayStartUtc } from "@/lib/galmee/eth-calendar";
 import { addDays } from "@/lib/day";
 import type { ImportRow, KnownFarmer } from "@/lib/farmer-import";
+import { lotOrigin, type LotOrigin } from "@/lib/lot-origin";
 import type { LotSale } from "@/lib/lot-sale";
 import { byClerk, byKebele, type ClerkLine, type KebeleLine, type MoneyRow, type PurchaseRow as PeriodPurchase } from "@/lib/period-breakdown";
 
@@ -312,6 +313,25 @@ export async function listLots(): Promise<LotDTO[]> {
     id: l.lot_id, code: l.code, grade: l.grade_name, status: l.status, openedOn: l.opened_on, dispatchedTo: l.dispatched_to, kg: toNumber(l.kg), amount: toNumber(l.amount), purchases: toNumber(l.purchases),
     sale: l.sold_kg == null ? null : { kg: toNumber(l.sold_kg), amount: toNumber(l.sold_amount), pricePerKg: toNumber(l.sold_price_per_kg), margin: toNumber(l.margin) },
   }));
+}
+
+export type LotPageDTO = { id: string; code: string; grade: string; status: LotDTO["status"]; dispatchedTo: string | null; origin: LotOrigin };
+
+/** One lot with the farmers behind it; cancelled weighings are left out. */
+export async function getLot(id: string): Promise<LotPageDTO | null> {
+  const supabase = await db();
+  const { data: lot, error } = await supabase.from("cf_lot_totals").select("lot_id, code, grade_name, status, dispatched_to").eq("lot_id", id).maybeSingle();
+  if (error) throw new Error("load lot");
+  if (!lot) return null;
+  type Row = { farmer_id: string; kg: number | string; purchased_on: string; cf_farmers: { name: string; farmer_no: number; kebele: string } };
+  const rows = await readAll<Row>(
+    (a, b) => supabase.from("cf_purchases").select("farmer_id, kg, purchased_on, cf_farmers(name, farmer_no, kebele)").eq("lot_id", id).is("voided_at", null).order("purchased_on").order("id").range(a, b),
+    EXPORT_LIMIT,
+  );
+  return {
+    id, code: lot.code ?? "", grade: lot.grade_name ?? "", status: lot.status as LotDTO["status"], dispatchedTo: lot.dispatched_to,
+    origin: lotOrigin(rows.map((r) => ({ farmerId: r.farmer_id, farmerNo: r.cf_farmers.farmer_no, farmer: r.cf_farmers.name, kebele: r.cf_farmers.kebele, kg: toNumber(r.kg), day: r.purchased_on }))),
+  };
 }
 
 export type PeriodReportDTO = { grades: DailyGradeDTO[]; advanced: number; paid: number };

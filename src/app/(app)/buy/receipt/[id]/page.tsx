@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { PaperSwitch, paperFromParam } from "@/components/coffee/paper-switch";
 import { PrintButton } from "@/components/coffee/print-button";
-import { TextToFarmer } from "@/components/coffee/text-to-farmer";
+import { SendText } from "@/components/galmee/send-text";
 import { ReceiptPreview } from "@/components/galmee/receipt-preview";
 import { buttonVariants } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
@@ -71,7 +71,7 @@ export default async function PurchaseReceiptPage({
         <PrintButton label={t("print")} />
         {next}
       </div>
-      <TextToFarmer phone={receipt.phone} text={text} lang={locale} smsLabel={t("sms")} shareLabel={t("share")} />
+      <SendText phone={receipt.phone} text={text} lang={locale} />
     </div>
   );
 }

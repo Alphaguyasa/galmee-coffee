@@ -135,3 +135,9 @@ Out of scope: moisture-meter integrations and quality scoring beyond the free-te
 - [x] What a lot must bring: the lowest price for a kilo without a loss, with transport and the weight that is lost on the way (from the business's own sold lots), and what is left at the price a buyer offers
 - [x] A farmer's account as a text, in season and off season: the coffee of the season, loans and payments, and a friendly line about what is still open or still to be paid
 - [x] A warning when the same farmer, grade and weight is written down a second time on one day, also when the first one still waits on the phone
+
+## M-buyer: what the exporter and the driver ask for
+
+- [x] A page for each lot: the kebeles and farmers the coffee comes from, with kilos and shares, on paper or as an Excel file without prices or phone numbers
+- [x] A delivery note for the driver of a lot: buyer, driver, plate, bags and weight, with room for the weight at arrival and three signatures
+- [x] Messages to farmers from the clerk's own phone, by kebele: money that is waiting, today's prices, loans still open; one tap each, and the list remembers who was written to

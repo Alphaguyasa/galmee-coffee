@@ -277,3 +277,11 @@
     page: galmee-a6;
   }
 }
+
+/* A lot's page holds two papers: the list of farmers, and the delivery note while its own button prints. */
+@media print {
+  html:not([data-print="note"]) .delivery-note,
+  html[data-print="note"] .lot-origin {
+    display: none !important;
+  }
+}

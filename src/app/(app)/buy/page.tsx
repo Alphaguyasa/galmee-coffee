@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { CheckCircle2 } from "lucide-react";
 import { PurchaseForm } from "@/components/coffee/purchase-form";
-import { TextToFarmer } from "@/components/coffee/text-to-farmer";
+import { SendText } from "@/components/galmee/send-text";
 import { buttonVariants } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import { addisToday } from "@/lib/day";
@@ -37,7 +37,7 @@ export default async function BuyPage({ searchParams }: { searchParams: Promise<
           <p className="num text-sm">{formatKg(receipt.kg)} kg · {receipt.grade} · {t("lot", { code: receipt.lot })} · {formatBirr(receipt.amount, locale)}</p>
           <p className="num text-sm font-semibold">{receipt.due < 0 ? t("stillOwes", { amount: formatBirr(-receipt.due, locale) }) : t("nowDue", { amount: formatBirr(receipt.due, locale) })}</p>
           {receipt.due > 0 ? <Link href={`/pay?farmer=${receipt.farmerId}`} className={buttonVariants({ className: "mt-1 justify-self-start" })}>{t("payNow")}</Link> : null}
-          <TextToFarmer phone={receipt.phone} text={receiptText(tenant.name, receipt, tReceipt, locale)} lang={locale} smsLabel={tReceipt("sms")} shareLabel={tReceipt("share")} />
+          <SendText phone={receipt.phone} text={receiptText(tenant.name, receipt, tReceipt, locale)} lang={locale} />
           <div className="flex flex-wrap gap-x-4 gap-y-1">
             <Link href={`/buy/receipt/${done}`} className="text-sm font-semibold text-primary underline underline-offset-4">{t("printReceipt")}</Link>
             <Link href={`/farmers/${receipt.farmerId}`} className="text-sm font-semibold text-primary underline underline-offset-4">{t("seeStatement")}</Link>

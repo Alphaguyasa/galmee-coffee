@@ -1,0 +1,116 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getLocale, getTranslations } from "next-intl/server";
+import { ChevronLeft, Download, MapPin } from "lucide-react";
+import { z } from "zod";
+import { DeliveryNote } from "@/components/coffee/delivery-note";
+import { PrintButton } from "@/components/coffee/print-button";
+import { EmptyState } from "@/components/galmee/empty-state";
+import { buttonVariants } from "@/components/ui/button";
+import type { Locale } from "@/i18n/config";
+import { addisToday } from "@/lib/day";
+import { formatEthiopianDate } from "@/lib/ethiopian-date";
+import { formatKg } from "@/lib/money";
+import { cn } from "@/lib/utils";
+import { getLot } from "@/server/dal/coffee";
+import { getSession } from "@/server/dal/session";
+
+/** One lot: the kebeles and farmers it comes from, for the buyer, and the paper for the driver. No prices here. */
+export default async function LotPage({ params }: { params: Promise<{ id: string }> }) {
+  const id = z.uuid().safeParse((await params).id);
+  if (!id.success) notFound();
+  const [{ tenant }, lot, t, locale] = await Promise.all([getSession(), getLot(id.data), getTranslations("lotPage"), getLocale() as Promise<Locale>]);
+  if (!lot) notFound();
+  const { origin } = lot;
+  const day = (d: string) => formatEthiopianDate(d, locale);
+  const th = "py-2 pl-3 text-right font-medium first:pl-0 first:text-left";
+  const td = "num py-2 pl-3 text-right first:pl-0 first:text-left";
+
+  return (
+    <div className="grid max-w-2xl grid-cols-1 gap-6 print:max-w-none">
+      <Link href="/stock" className="inline-flex min-h-11 items-center gap-1 justify-self-start text-sm text-muted-foreground print:hidden">
+        <ChevronLeft className="size-4" aria-hidden />
+        {t("back")}
+      </Link>
+      <div className="lot-origin grid grid-cols-1 gap-5">
+        <div className="grid gap-1">
+          <p className="hidden font-bold print:block">{tenant.name}</p>
+          <h1 className="text-[1.5625rem] leading-tight font-bold">{t("title", { code: lot.code })}</h1>
+          <p className="num">{t("line", { grade: lot.grade, kg: formatKg(origin.kg), farmers: origin.farmers.length })}</p>
+          {origin.firstDay && origin.lastDay ? <p className="num text-sm text-muted-foreground">{origin.firstDay === origin.lastDay ? t("oneDay", { day: day(origin.firstDay) }) : t("days", { from: day(origin.firstDay), to: day(origin.lastDay) })}</p> : null}
+        </div>
+        {origin.farmers.length === 0 ? (
+          <EmptyState icon={MapPin} message={t("empty")} />
+        ) : (
+          <>
+            <section aria-labelledby="by-kebele" className="grid gap-2">
+              <h2 id="by-kebele" className="text-lg font-semibold">{t("byKebele")}</h2>
+              <div role="region" aria-label={t("byKebele")} tabIndex={0} className="relative overflow-x-auto rounded-md border bg-card px-3 print:overflow-visible print:border-0 print:px-0">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b text-muted-foreground">
+                      <th scope="col" className={th}>{t("kebele")}</th>
+                      <th scope="col" className={th}>{t("farmers")}</th>
+                      <th scope="col" className={th}>{t("kg")}</th>
+                      <th scope="col" className={th}>{t("share")}</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y">
+                    {origin.kebeles.map((k) => (
+                      <tr key={k.kebele} className="break-inside-avoid">
+                        <th scope="row" className="py-2 text-left font-medium [overflow-wrap:anywhere]">{k.kebele}</th>
+                        <td className={td}>{k.farmers}</td>
+                        <td className={cn(td, "font-semibold")}>{formatKg(k.kg)}</td>
+                        <td className={td}>{k.share}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+            <section aria-labelledby="by-farmer" className="grid gap-2">
+              <h2 id="by-farmer" className="text-lg font-semibold">{t("byFarmer")}</h2>
+              <div role="region" aria-label={t("byFarmer")} tabIndex={0} className="relative overflow-x-auto rounded-md border bg-card px-3 print:overflow-visible print:border-0 print:px-0">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b text-muted-foreground">
+                      <th scope="col" className={th}>{t("number")}</th>
+                      <th scope="col" className="py-2 pl-3 text-left font-medium">{t("name")}</th>
+                      <th scope="col" className="py-2 pl-3 text-left font-medium">{t("kebele")}</th>
+                      <th scope="col" className={th}>{t("weighings")}</th>
+                      <th scope="col" className={th}>{t("kg")}</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y">
+                    {origin.farmers.map((f) => (
+                      <tr key={f.farmerId} className="break-inside-avoid">
+                        <td className={td}>{f.no}</td>
+                        <th scope="row" className="py-2 pl-3 text-left font-medium [overflow-wrap:anywhere]">{f.name}</th>
+                        <td className="py-2 pl-3 [overflow-wrap:anywhere]">{f.kebele}</td>
+                        <td className={td}>{f.weighings}</td>
+                        <td className={cn(td, "font-semibold")}>{formatKg(f.kg)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+            <div className="grid gap-1 print:hidden">
+              <div className="flex flex-wrap gap-2">
+                <PrintButton label={t("printOrigin")} />
+                <a href={`/stock/lot/${lot.id}/file`} download className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-auto min-h-12 whitespace-normal")}>
+                  <Download aria-hidden />
+                  {t("file")}
+                </a>
+              </div>
+              <p className="text-sm text-muted-foreground">{t("fileHint")}</p>
+            </div>
+          </>
+        )}
+      </div>
+      {origin.farmers.length > 0 ? (
+        <DeliveryNote business={tenant.name} lot={{ code: lot.code, grade: lot.grade, kg: formatKg(origin.kg) }} date={day(addisToday())} dispatchedTo={lot.dispatchedTo} kebeles={origin.kebeles.slice(0, 4).map((k) => k.kebele).join(", ") + (origin.kebeles.length > 4 ? " …" : "")} />
+      ) : null}
+    </div>
+  );
+}

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
+import { MapPin } from "lucide-react";
 import { closeLotAction, dispatchLotAction, recordLotSaleAction } from "@/actions/coffee";
 import { ActionForm } from "@/components/coffee/action-form";
 import { LotPrice } from "@/components/coffee/lot-price";
@@ -89,6 +90,13 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
                   {t("lotLine", { date: formatEthiopianDate(lot.openedOn, locale), count: lot.purchases })}
                   {lot.dispatchedTo ? ` · ${t("sentTo", { to: lot.dispatchedTo })}` : ""}
                 </p>
+                {lot.purchases > 0 ? (
+                  <Link href={`/stock/lot/${lot.id}`} prefetch={false} className="inline-flex min-h-11 w-fit items-center gap-1.5 text-sm font-semibold text-primary underline underline-offset-4">
+                    <MapPin className="size-4 shrink-0" aria-hidden />
+                    {t("origin")}
+                    <span className="sr-only"> ({lot.code})</span>
+                  </Link>
+                ) : null}
                 {canManage && lot.sale ? (
                   <div className="num grid gap-1 border-t pt-2 text-sm">
                     <p>{t("soldLine", { kg: formatKg(lot.sale.kg), amount: formatBirr(lot.sale.amount, locale), price: formatBirr(lot.sale.pricePerKg, locale) })}</p>
