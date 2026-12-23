@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
-import { Download } from "lucide-react";
+import { ChevronRight, Download } from "lucide-react";
 import { Readout } from "@/components/coffee/readout";
 import { buttonVariants } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
@@ -50,6 +50,10 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
           </Link>
         ))}
       </nav>
+      <Link href="/reports/season" className="flex min-h-12 items-center justify-between gap-3 rounded-md border bg-card px-3 font-semibold text-primary">
+        <span className="min-w-0 py-2">{t("seasonLink")}</span>
+        <ChevronRight aria-hidden className="size-5 shrink-0" />
+      </Link>
       <p className="num text-sm text-muted-foreground">{t("range", { from: formatEthiopianDate(from, locale), to: formatEthiopianDate(to, locale) })}</p>
       <Readout label={t("bought")} value={formatKg(totalKg)} unit="kg">{formatBirr(totalAmount, locale)}</Readout>
 

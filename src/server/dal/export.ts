@@ -25,7 +25,7 @@ export type TenantExportDTO = {
   advances: ExportTable;
   seasons: ExportTable;
   points: ExportTable;
-  cash: ExportTable | null;
+  cash: ExportTable;
 };
 
 export type ExportResult = { ok: true; data: TenantExportDTO } | { ok: false; code: "forbidden" | "generic" };
@@ -73,11 +73,7 @@ export async function exportTenantData(): Promise<ExportResult> {
       readAll("cf_advances", "id, paid_on, farmer_id, kind, amount, method, note, created_by, created_at, voided_at, void_reason, client_ref", "created_at"),
       readAll("cf_seasons", "id, name, starts_on, ends_on, bonus_per_kg, ceiling_per_kg, opens_on", "starts_on"),
       readAll("cf_points", "id, name, active, created_at", "name"),
-      // Newer than the rest: without the table the file is made without this sheet. Any other failure stops the export.
-      readAll("cf_cash_moves", "id, user_id, kind, amount, note, created_by, created_at, voided_at, void_reason, client_ref", "created_at").catch((error: unknown) => {
-        if (error instanceof Error && (error.cause === "PGRST205" || error.cause === "42P01")) return null;
-        throw error;
-      }),
+      readAll("cf_cash_moves", "id, user_id, kind, amount, note, created_by, created_at, voided_at, void_reason, client_ref", "created_at"),
     ]);
     return { ok: true, data: { tenantName: session.tenant.name, staff, grades, farmers, lots, purchases, advances, seasons, points, cash } };
   } catch {

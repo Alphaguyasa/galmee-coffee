@@ -33,7 +33,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     { key: "givenCash", amount: cash },
     { key: "givenOther", amount: sum(money.filter((m) => m.method !== "cash")) },
   ].filter((g) => g.amount > 0);
-  // Null until handovers can be written down. Everyone who carries cash sees what should be left of it.
+  // Everyone who carries cash sees what should be left of it.
   const mine = held?.find((h) => h.userId === userId);
   const farmers = new Set(purchases.map((p) => p.farmerId)).size;
 
@@ -61,7 +61,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
         <div className="flex flex-wrap gap-x-4 gap-y-1">
           <Link href="/reports" className="text-sm font-semibold text-primary underline underline-offset-4">{t("reports")}</Link>
           <Link href="/risk" className="text-sm font-semibold text-primary underline underline-offset-4">{t("risk")}</Link>
-          {held ? <Link href="/cash" className="text-sm font-semibold text-primary underline underline-offset-4">{tCash("link")}</Link> : null}
+          <Link href="/cash" className="text-sm font-semibold text-primary underline underline-offset-4">{tCash("link")}</Link>
         </div>
       ) : null}
 

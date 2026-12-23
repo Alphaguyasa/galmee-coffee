@@ -164,14 +164,18 @@
     "inactive": "የቆመ",
     "owes": "ያለበት",
     "due": "የሚከፈል",
-    "more": "የመጀመሪያዎቹ 50 ብቻ ይታያሉ። ለማጥበብ ይፈልጉ።",
+    "more": "የመጀመሪያዎቹ 50 ብቻ ይታያሉ።",
     "add": "ገበሬ ጨምር",
     "addAction": "ገበሬ ጨምር",
     "name": "ሙሉ ስም",
     "kebele": "ቀበሌ",
     "phone": "ስልክ (ካለ)",
     "importLink": "ገበሬዎችዎ በኤክሴል አሉ? ዝርዝሩን ያስገቡ",
-    "cardsLink": "የገበሬ ካርዶችን አትም"
+    "cardsLink": "የገበሬ ካርዶችን አትም",
+    "toPay": "{count, plural, =0 {የሚከፈለው ገበሬ የለም} one {# ገበሬ ገና አልተከፈለም} other {# ገበሬዎች ገና አልተከፈሉም}}",
+    "showToPay": "የሚከፈላቸውን አሳይ",
+    "showEveryone": "ሁሉንም አሳይ",
+    "nobodyToPay": "ሁሉም ገበሬዎች ተከፍሏቸዋል።"
   },
   "statement": {
     "back": "ሁሉም ገበሬዎች",
@@ -234,10 +238,11 @@
     "loss": "ኪሳራ {amount}",
     "weightLost": "ከተገዛው በ{kg} ኪሎ ያነሰ",
     "weightGained": "ከተገዛው በ{kg} ኪሎ የበለጠ",
-    "marginTotal": "ከታች ከተሸጡት ሎቶች የተገኘ ትርፍ",
-    "lossTotal": "ከታች በተሸጡት ሎቶች ላይ የደረሰ ኪሳራ",
+    "marginTotal": "ከተሸጡት ሎቶች ሁሉ የተገኘ ትርፍ",
+    "lossTotal": "በተሸጡት ሎቶች ሁሉ የደረሰ ኪሳራ",
     "salesLine": "{count} ሎት በ{amount} ተሽጧል፤ ለገበሬዎች የተከፈለው ተቀንሶ",
-    "salesWaiting": "{count} ሎት ወጥቷል፤ ሽያጩ ገና አልተመዘገበም"
+    "salesWaiting": "{count} ሎት ወጥቷል፤ ሽያጩ ገና አልተመዘገበም",
+    "showAllLots": "ሁሉንም {count} ሎቶች አሳይ"
   },
   "setup": {
     "title": "ማዋቀሪያ",
@@ -307,7 +312,8 @@
     "clerkNoCoffee": "ቡና አምጥተው ለማያውቁ {count} ገበሬዎች {amount} ብድር",
     "kebeleAdvanced": "ብድር {amount}",
     "byPoint": "በቦታ",
-    "noPoint": "ቦታ አልተመረጠም"
+    "noPoint": "ቦታ አልተመረጠም",
+    "seasonLink": "ሙሉው ወቅት፣ በየሳምንቱ"
   },
   "letters": {
     "title": "የወቅት መክፈቻ ደብዳቤዎች",
@@ -607,6 +613,34 @@
     "voidAction": "ሰርዝ",
     "youHold": "በእጅዎ መኖር ያለበት ገንዘብ፦ {amount}",
     "youOver": "ለእርስዎ ከተመዘገበው ገንዘብ በላይ {amount} ከፍለዋል።",
-    "link": "በሠራተኞች እጅ ያለ ገንዘብ"
+    "link": "በሠራተኞች እጅ ያለ ገንዘብ",
+    "showAll": "ሁሉንም ርክክቦች አሳይ"
+  },
+  "season": {
+    "title": "የግዢ ወቅቱ",
+    "thisSeason": "ይህ ወቅት",
+    "latestSeason": "ያለፈው ወቅት",
+    "seasonBefore": "ከዚያ በፊት የነበረው",
+    "perKg": "{price} በኪሎ",
+    "beforeTitle": "ያለፈው ወቅት እስከ {date}",
+    "kilos": "የተገዛ ቡና",
+    "spent": "ለቡና የተከፈለ",
+    "price": "አማካይ ዋጋ በኪሎ",
+    "less": "በ{percent}% ያነሰ",
+    "more": "በ{percent}% የበለጠ",
+    "same": "እኩል",
+    "nowKilos": "ኪሎው አሁን፦ {change}።",
+    "nowPrice": "የኪሎ ዋጋው አሁን፦ {change}።",
+    "empty": "በዚህ ወቅት ቡና አልተገዛም።",
+    "weeks": "በየሳምንቱ",
+    "allGrades": "ሁሉም ደረጃዎች",
+    "lots": "የዚህ ወቅት ሎቶች",
+    "sold": "{count} ሎት ተሽጧል",
+    "received": "የተቀበሉት",
+    "left": "ለገበሬዎች ከተከፈለ በኋላ የቀረ",
+    "loss": "ለገበሬዎች ከተከፈለ በኋላ ኪሳራ",
+    "unsold": "{count} ሎት ገና አልተሸጠም",
+    "unsoldCost": "ለዚህ ለገበሬዎች የተከፈለ",
+    "lotsNote": "የተቀነሰው ለገበሬዎች የተከፈለው ዋጋ ብቻ ነው። ትራንስፖርት፣ ጉልበትና ማድረቂያ አልተካተቱም።"
   }
 }

@@ -42,7 +42,10 @@ Out of scope: moisture-meter integrations and quality scoring beyond the free-te
 - [x] Period CSV and season letters hold every row, also past 1,000 weighings or farmers
 - [x] Forms keep what was typed when something is refused; a missing record keeps the navigation
 - [x] Slip for each payment or advance (58 or 80 mm), with what is still due and a line for the farmer's signature or thumbprint
-- [ ] Cash given to a clerk in the morning and counted back in the evening
+- [x] Cash given to a clerk in the morning and counted back in the evening
+- [x] Whom still to pay: the number of farmers and the total on the farmer list, one tap to see them, the biggest amount first
+- [x] The season on one screen: kilos and average price week by week and per grade, against the season before until the same day, and what the season's lots brought in after the farmers' price
+- [x] The margin on the Warehouse screen counts every sold lot; lots, farmers and cash handovers can all be shown in full
 
 ## M0: Foundation (shared pattern for all Galmee products)
 

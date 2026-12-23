@@ -71,29 +71,58 @@ function searchTerm(raw: string): string {
 
 const LIST_LIMIT = 50;
 
-export async function searchFarmers(q: string): Promise<{ rows: FarmerRowDTO[]; more: boolean }> {
+/** Farmers by name, the first fifty unless `all`. */
+export async function searchFarmers(q: string, all = false): Promise<{ rows: FarmerRowDTO[]; more: boolean }> {
   const supabase = await db();
-  let query = supabase.from("cf_farmers").select(FARMER_COLUMNS).order("name").limit(LIST_LIMIT + 1);
   const term = searchTerm(q);
+  let filter = "";
   if (term) {
     // "42" may be a number or part of a phone; "F-0042" is the number printed on the farmer's card.
     const no = parseFarmerCardNumber(term);
     const number = no === null ? "" : `,farmer_no.eq.${no}`;
-    query = query.or(`name.ilike.*${term}*,phone.ilike.*${term}*,kebele.ilike.*${term}*${number}`);
+    filter = `name.ilike.*${term}*,phone.ilike.*${term}*,kebele.ilike.*${term}*${number}`;
   }
-  const { data, error } = await query;
-  if (error) throw new Error("load farmers");
-  const rows = (data as FarmerRow[]).slice(0, LIST_LIMIT);
+  const found = await readAll<FarmerRow>((a, b) => {
+    const query = supabase.from("cf_farmers").select(FARMER_COLUMNS);
+    return (filter ? query.or(filter) : query).order("name").order("id").range(a, all ? b : LIST_LIMIT);
+  });
+  const rows = all ? found : found.slice(0, LIST_LIMIT);
   const balances = new Map<string, { due: number; kg: number }>();
   if (rows.length) {
-    const { data: bal, error: balError } = await supabase.from("cf_farmer_balances").select("farmer_id, due, kg").in("farmer_id", rows.map((r) => r.id));
-    if (balError) throw new Error("load balances");
-    for (const b of bal as { farmer_id: string; due: number; kg: number }[]) balances.set(b.farmer_id, { due: toNumber(b.due), kg: toNumber(b.kg) });
+    type Balance = { farmer_id: string; due: number; kg: number };
+    const bal = await readAll<Balance>((a, b) => {
+      const query = supabase.from("cf_farmer_balances").select("farmer_id, due, kg");
+      // Many ids would not fit in the address.
+      return (all ? query : query.in("farmer_id", rows.map((r) => r.id))).order("farmer_id").range(a, b);
+    });
+    for (const b of bal) balances.set(b.farmer_id, { due: toNumber(b.due), kg: toNumber(b.kg) });
   }
   return {
     rows: rows.map((r) => ({ ...toFarmer(r), due: balances.get(r.id)?.due ?? 0, kg: balances.get(r.id)?.kg ?? 0 })),
-    more: (data as FarmerRow[]).length > LIST_LIMIT,
+    more: found.length > rows.length,
   };
+}
+
+/** The farmers this business still has to pay for their coffee, the biggest amount first. */
+export async function listFarmersToPay(): Promise<FarmerRowDTO[]> {
+  const supabase = await db();
+  const [balances, farmers] = await Promise.all([
+    readAll<{ farmer_id: string; due: number; kg: number }>((a, b) =>
+      supabase.from("cf_farmer_balances").select("farmer_id, due, kg").gt("due", 0).order("due", { ascending: false }).order("farmer_id").range(a, b),
+    ),
+    readAll<FarmerRow>((a, b) => supabase.from("cf_farmers").select(FARMER_COLUMNS).order("id").range(a, b)),
+  ]);
+  const byId = new Map(farmers.map((f) => [f.id, f]));
+  return balances.flatMap((b) => {
+    const f = byId.get(b.farmer_id);
+    return f ? [{ ...toFarmer(f), due: toNumber(b.due), kg: toNumber(b.kg) }] : [];
+  });
+}
+
+/** How many farmers still have to be paid, and how much together. */
+export async function getToPay(): Promise<{ farmers: number; amount: number }> {
+  const owed = Object.values(await listDues()).filter((d) => d > 0);
+  return { farmers: owed.length, amount: Math.round(owed.reduce((n, d) => n + d * 100, 0)) / 100 };
 }
 
 /** Compact list of active farmers for the buying form, which filters and reads cards on the phone (also offline). */
@@ -268,11 +297,14 @@ export async function stockByGrade(): Promise<StockDTO[]> {
     .map((r) => ({ gradeId: r.grade_id, code: r.code, name: r.name, kgOnHand: toNumber(r.kg_on_hand), costOnHand: toNumber(r.cost_on_hand), kgDispatched: toNumber(r.kg_dispatched) }));
 }
 
+/** Every lot, newest first: the margin of all sold lots is added up from this. */
 export async function listLots(): Promise<LotDTO[]> {
   const supabase = await db();
-  const { data, error } = await supabase.from("cf_lot_totals").select("lot_id, code, grade_name, status, opened_on, dispatched_to, kg, amount, purchases, sold_kg, sold_amount, sold_price_per_kg, margin").order("opened_on", { ascending: false }).limit(100);
-  if (error) throw new Error("load lots");
-  return (data as { lot_id: string; code: string; grade_name: string; status: LotDTO["status"]; opened_on: string; dispatched_to: string | null; kg: number; amount: number; purchases: number; sold_kg: number | null; sold_amount: number | null; sold_price_per_kg: number | null; margin: number | null }[]).map((l) => ({
+  type Row = { lot_id: string; code: string; grade_name: string; status: LotDTO["status"]; opened_on: string; dispatched_to: string | null; kg: number; amount: number; purchases: number; sold_kg: number | null; sold_amount: number | null; sold_price_per_kg: number | null; margin: number | null };
+  const rows = await readAll<Row>((a, b) =>
+    supabase.from("cf_lot_totals").select("lot_id, code, grade_name, status, opened_on, dispatched_to, kg, amount, purchases, sold_kg, sold_amount, sold_price_per_kg, margin").order("opened_on", { ascending: false }).order("lot_id").range(a, b),
+  );
+  return rows.map((l) => ({
     id: l.lot_id, code: l.code, grade: l.grade_name, status: l.status, openedOn: l.opened_on, dispatchedTo: l.dispatched_to, kg: toNumber(l.kg), amount: toNumber(l.amount), purchases: toNumber(l.purchases),
     sale: l.sold_kg == null ? null : { kg: toNumber(l.sold_kg), amount: toNumber(l.sold_amount), pricePerKg: toNumber(l.sold_price_per_kg), margin: toNumber(l.margin) },
   }));
@@ -499,7 +531,7 @@ export async function getSeasonLetters(season: string, farmer?: string): Promise
 }
 
 /** Rows of one query, read in pages: the API returns at most 1000 rows at a time. */
-async function readAll<T>(page: (from: number, to: number) => PromiseLike<{ data: unknown; error: unknown }>, cap = 20_000): Promise<T[]> {
+export async function readAll<T>(page: (from: number, to: number) => PromiseLike<{ data: unknown; error: unknown }>, cap = 20_000): Promise<T[]> {
   const rows: T[] = [];
   for (let from = 0; from < cap; from += 1000) {
     const { data, error } = await page(from, from + 999);

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { closeLotAction, dispatchLotAction, recordLotSaleAction } from "@/actions/coffee";
 import { ActionForm } from "@/components/coffee/action-form";
@@ -17,7 +18,10 @@ function WeightNote({ difference, t }: { difference: number; t: Awaited<ReturnTy
   return <p className="text-muted-foreground">{t(difference > 0 ? "weightLost" : "weightGained", { kg: formatKg(Math.abs(difference)) })}</p>;
 }
 
-export default async function StockPage() {
+const SENT_SHOWN = 30;
+
+export default async function StockPage({ searchParams }: { searchParams: Promise<{ all?: string }> }) {
+  const { all } = await searchParams;
   const locale = (await getLocale()) as Locale;
   const [t, stock, lots, { profile }] = await Promise.all([getTranslations("stock"), stockByGrade(), listLots(), getSession()]);
   const canManage = profile.role !== "staff";
@@ -25,6 +29,10 @@ export default async function StockPage() {
   const totalCost = stock.reduce((sum, s) => sum + s.costOnHand, 0);
 
   const sales = saleSummary(lots);
+  // What still needs somebody first: lots here, lots without a sale; then the finished ones, newest first.
+  const waiting = lots.filter((l) => l.status !== "dispatched" || (canManage && !l.sale));
+  const finished = lots.filter((l) => !waiting.includes(l));
+  const shown = [...waiting, ...(all === "1" ? finished : finished.slice(0, SENT_SHOWN))];
 
   return (
     <div className="grid gap-4">
@@ -67,7 +75,7 @@ export default async function StockPage() {
           <p className="text-muted-foreground">{t("noLots")}</p>
         ) : (
           <ul className="grid gap-2 md:grid-cols-2">
-            {lots.map((lot) => (
+            {shown.map((lot) => (
               <li key={lot.id} className="grid content-start gap-2 rounded-md border bg-card p-3">
                 <div className="flex items-baseline justify-between gap-2">
                   <span className="num font-bold">{lot.code}</span>
@@ -120,6 +128,9 @@ export default async function StockPage() {
             ))}
           </ul>
         )}
+        {shown.length < lots.length ? (
+          <Link href="/stock?all=1" prefetch={false} scroll={false} className="inline-flex min-h-11 w-fit items-center text-sm font-semibold text-primary underline underline-offset-4">{t("showAllLots", { count: lots.length })}</Link>
+        ) : null}
       </section>
     </div>
   );

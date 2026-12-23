@@ -164,14 +164,18 @@
     "inactive": "Kan dhaabbate",
     "owes": "Irraa qaba",
     "due": "Kaffalamu",
-    "more": "50 jalqabaa qofatu mul'ata. Barbaacha dhiphisi.",
+    "more": "50 jalqabaa qofatu mul'ata.",
     "add": "Qonnaan bulaa dabali",
     "addAction": "Qonnaan bulaa dabali",
     "name": "Maqaa guutuu",
     "kebele": "Ganda",
     "phone": "Bilbila (yoo jiraate)",
     "importLink": "Qonnaan bultoonni keessan Excel keessa jiru? Tarree galchaa",
-    "cardsLink": "Kaardiiwwan qonnaan bultootaa maxxansi"
+    "cardsLink": "Kaardiiwwan qonnaan bultootaa maxxansi",
+    "toPay": "{count, plural, =0 {Qonnaan bulaan kaffalamuuf hin jiru} one {Qonnaan bulaa # ammallee hin kaffalamneef} other {Qonnaan bultoota # ammallee hin kaffalamneef}}",
+    "showToPay": "Warra kaffalamuufii qabu ilaali",
+    "showEveryone": "Hunda agarsiisi",
+    "nobodyToPay": "Qonnaan bultoonni hundi kaffalamaniiru."
   },
   "statement": {
     "back": "Qonnaan bultoota hunda",
@@ -234,10 +238,11 @@
     "loss": "Kasaaraa {amount}",
     "weightLost": "Kan bitame irra kiiloo {kg} xiqqaa",
     "weightGained": "Kan bitame irra kiiloo {kg} caalaa",
-    "marginTotal": "Bu'aa lootota gurguramanii armaan gadii",
-    "lossTotal": "Kasaaraa lootota gurguramanii armaan gadii",
+    "marginTotal": "Bu'aa lootii gurguraman hundaa",
+    "lossTotal": "Kasaaraa lootii gurguraman hundaa",
     "salesLine": "Loota {count} {amount}n gurgurame, kan qonnaan bultootaaf kaffalame hir'isee",
-    "salesWaiting": "Loota {count} ba'eera, gurgurtaan isaa hin galmoofne"
+    "salesWaiting": "Loota {count} ba'eera, gurgurtaan isaa hin galmoofne",
+    "showAllLots": "Lootii {count} hunda agarsiisi"
   },
   "setup": {
     "title": "Qindaa'ina",
@@ -307,7 +312,8 @@
     "clerkNoCoffee": "Qonnaan bultoota {count} buna fidanii hin beekneef liqii {amount}",
     "kebeleAdvanced": "Liqii {amount}",
     "byPoint": "Iddoodhaan",
-    "noPoint": "Iddoon hin filatamne"
+    "noPoint": "Iddoon hin filatamne",
+    "seasonLink": "Waqtii guutuu, torban torbaniin"
   },
   "letters": {
     "title": "Xalayaawwan banaa yeroo",
@@ -607,6 +613,34 @@
     "voidAction": "Haqi",
     "youHold": "Maallaqa harka keessan jiraachuu qabu: {amount}",
     "youOver": "Maallaqa isiniif galmaa'e caalaa {amount} kaffaltaniittu.",
-    "link": "Maallaqa harka hojjettootaa"
+    "link": "Maallaqa harka hojjettootaa",
+    "showAll": "Walharkaa fuudhinsa hunda agarsiisi"
+  },
+  "season": {
+    "title": "Waqtii bittaa",
+    "thisSeason": "Waqtii kana",
+    "latestSeason": "Waqtii darbe",
+    "seasonBefore": "Waqtii isa dura",
+    "perKg": "{price} kg tokkotti",
+    "beforeTitle": "Waqtii isa dura, hanga {date}",
+    "kilos": "Buna bitame",
+    "spent": "Bunaaf kan kaffalame",
+    "price": "Gatii giddugaleessa kg tokkoo",
+    "less": "%{percent} hir'ate",
+    "more": "%{percent} dabale",
+    "same": "wal qixa",
+    "nowKilos": "Kiiloon amma: {change}.",
+    "nowPrice": "Gatiin kg amma: {change}.",
+    "empty": "Waqtii kana bunni hin bitamne.",
+    "weeks": "Torban torbaniin",
+    "allGrades": "Sadarkaa hunda",
+    "lots": "Lootii waqtii kanaa",
+    "sold": "Lootii {count} gurgurame",
+    "received": "Kan fudhatame",
+    "left": "Qonnaan bultootaaf kaffalamee booda kan hafe",
+    "loss": "Qonnaan bultootaaf kaffalamee booda kasaaraa",
+    "unsold": "Lootii {count} ammallee hin gurguramne",
+    "unsoldCost": "Kanaaf qonnaan bultootaaf kan kaffalame",
+    "lotsNote": "Kan hir'ifame gatii qonnaan bultootaaf kaffalame qofa. Geejjibni, humni namaa fi gogsuun keessa hin jiru."
   }
 }

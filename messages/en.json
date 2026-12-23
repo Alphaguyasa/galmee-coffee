@@ -164,14 +164,18 @@
     "inactive": "Inactive",
     "owes": "Owes you",
     "due": "Due",
-    "more": "Showing the first 50. Search to narrow the list.",
+    "more": "Showing the first 50.",
     "add": "Add a farmer",
     "addAction": "Add farmer",
     "name": "Full name",
     "kebele": "Kebele",
     "phone": "Phone (optional)",
     "importLink": "Have your farmers in Excel? Import the list",
-    "cardsLink": "Print farmer cards"
+    "cardsLink": "Print farmer cards",
+    "toPay": "{count, plural, =0 {No farmers to pay} one {# farmer still to be paid} other {# farmers still to be paid}}",
+    "showToPay": "See whom to pay",
+    "showEveryone": "Show everyone",
+    "nobodyToPay": "Every farmer has been paid."
   },
   "statement": {
     "back": "All farmers",
@@ -234,10 +238,11 @@
     "loss": "Loss {amount}",
     "weightLost": "{kg} kg less than was bought",
     "weightGained": "{kg} kg more than was bought",
-    "marginTotal": "Margin on the sold lots below",
-    "lossTotal": "Loss on the sold lots below",
+    "marginTotal": "Margin on all sold lots",
+    "lossTotal": "Loss on all sold lots",
     "salesLine": "{count, plural, one {# lot} other {# lots}} sold for {amount}, after what the farmers were paid",
-    "salesWaiting": "{count, plural, one {# lot} other {# lots}} sent out with no sale recorded"
+    "salesWaiting": "{count, plural, one {# lot} other {# lots}} sent out with no sale recorded",
+    "showAllLots": "Show all {count} lots"
   },
   "setup": {
     "title": "Setup",
@@ -307,7 +312,8 @@
     "clerkNoCoffee": "{amount} in advances to {count, plural, one {# farmer who has} other {# farmers who have}} never brought coffee",
     "kebeleAdvanced": "Advances {amount}",
     "byPoint": "By place",
-    "noPoint": "No place chosen"
+    "noPoint": "No place chosen",
+    "seasonLink": "The whole season, week by week"
   },
   "letters": {
     "title": "Season opening letters",
@@ -607,6 +613,34 @@
     "voidAction": "Void entry",
     "youHold": "Cash you should hold: {amount}",
     "youOver": "You paid out {amount} more than the cash written down for you.",
-    "link": "Cash with the clerks"
+    "link": "Cash with the clerks",
+    "showAll": "Show all handovers"
+  },
+  "season": {
+    "title": "The season",
+    "thisSeason": "This season",
+    "latestSeason": "The last season",
+    "seasonBefore": "The season before",
+    "perKg": "{price} per kg",
+    "beforeTitle": "The season before, until {date}",
+    "kilos": "Coffee bought",
+    "spent": "Paid for coffee",
+    "price": "Average price per kg",
+    "less": "{percent}% less",
+    "more": "{percent}% more",
+    "same": "the same",
+    "nowKilos": "Kilos now: {change}.",
+    "nowPrice": "Price per kg now: {change}.",
+    "empty": "No coffee was bought in this season.",
+    "weeks": "Week by week",
+    "allGrades": "All grades",
+    "lots": "Lots of this season",
+    "sold": "{count, plural, one {# lot sold} other {# lots sold}}",
+    "received": "Received",
+    "left": "Left after paying the farmers",
+    "loss": "Loss after paying the farmers",
+    "unsold": "{count, plural, one {# lot not sold yet} other {# lots not sold yet}}",
+    "unsoldCost": "Paid to farmers for it",
+    "lotsNote": "Only the price paid to farmers is taken off. Transport, labour and drying are not in it."
   }
 }

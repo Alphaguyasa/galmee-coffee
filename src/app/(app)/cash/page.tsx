@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { recordCashAction, voidCashAction } from "@/actions/coffee";
 import { ActionForm } from "@/components/coffee/action-form";
@@ -16,12 +16,12 @@ import { getStaffOverview } from "@/server/dal/staff";
 import { CASH_KINDS } from "@/server/validation";
 
 /** Cash in the hands of the people at the scales: given, paid to farmers, brought back, and what should be left. */
-export default async function CashPage() {
+export default async function CashPage({ searchParams }: { searchParams: Promise<{ all?: string }> }) {
+  const { all } = await searchParams;
   const [{ profile }, held] = await Promise.all([getSession(), listCashHeld()]);
-  if (!held) notFound();
   const canManage = profile.role !== "staff";
-  const [t, locale, moves, staff] = await Promise.all([
-    getTranslations("cash"), getLocale() as Promise<Locale>, listCashMoves(), canManage ? getStaffOverview() : null,
+  const [t, locale, { moves, more }, staff] = await Promise.all([
+    getTranslations("cash"), getLocale() as Promise<Locale>, listCashMoves(all === "1"), canManage ? getStaffOverview() : null,
   ]);
   const people = staff?.members ?? [];
   const names = new Map([...people.map((p) => [p.user_id, p.full_name] as const), ...held.map((h) => [h.userId, h.name] as const)]);
@@ -87,6 +87,7 @@ export default async function CashPage() {
               </li>
             ))}
           </ul>
+          {more ? <Link href="/cash?all=1" scroll={false} className="inline-flex min-h-11 w-fit items-center text-sm font-semibold text-primary underline underline-offset-4">{t("showAll")}</Link> : null}
         </section>
       ) : null}
     </div>

@@ -12,14 +12,21 @@ import { Label } from "@/components/ui/label";
 import type { Locale } from "@/i18n/config";
 import { farmerCardNumber } from "@/lib/galmee/farmer-card";
 import { formatBirr, formatKg } from "@/lib/money";
-import { searchFarmers } from "@/server/dal/coffee";
+import { getToPay, listFarmersToPay, searchFarmers } from "@/server/dal/coffee";
 import { getSession } from "@/server/dal/session";
 
-export default async function FarmersPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
-  const { q: qRaw } = await searchParams;
+export default async function FarmersPage({ searchParams }: { searchParams: Promise<{ q?: string; show?: string; all?: string }> }) {
+  const { q: qRaw, show, all } = await searchParams;
   const q = typeof qRaw === "string" ? qRaw.slice(0, 60) : "";
   const locale = (await getLocale()) as Locale;
-  const [t, { rows, more }, { profile }] = await Promise.all([getTranslations("farmers"), searchFarmers(q), getSession()]);
+  // A search always looks at every farmer.
+  const toPay = show === "to-pay" && !q;
+  const [t, { rows, more }, owed, { profile }] = await Promise.all([
+    getTranslations("farmers"),
+    toPay ? listFarmersToPay().then((r) => ({ rows: r, more: false })) : searchFarmers(q, all === "1"),
+    getToPay(),
+    getSession(),
+  ]);
 
   return (
     <div className="grid gap-4">
@@ -33,8 +40,18 @@ export default async function FarmersPage({ searchParams }: { searchParams: Prom
       </form>
       <FarmerScanLink searchId="farmer-search" />
 
+      {owed.farmers > 0 || toPay ? (
+        <Link href={toPay ? "/farmers" : "/farmers?show=to-pay"} prefetch={false} className="grid min-h-14 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-md border bg-card px-3 py-2">
+          <span className="grid">
+            <span className="font-semibold">{t("toPay", { count: owed.farmers })}</span>
+            <span className="text-sm text-primary underline underline-offset-4">{t(toPay ? "showEveryone" : "showToPay")}</span>
+          </span>
+          <span className="num font-bold whitespace-nowrap">{formatBirr(owed.amount, locale)}</span>
+        </Link>
+      ) : null}
+
       {rows.length === 0 ? (
-        <EmptyState icon={Users} message={q ? t("noMatch") : t("empty")} />
+        <EmptyState icon={Users} message={q ? t("noMatch") : toPay ? t("nobodyToPay") : t("empty")} />
       ) : (
         <ListSheet>
           {rows.map((f) => (
@@ -53,7 +70,12 @@ export default async function FarmersPage({ searchParams }: { searchParams: Prom
           ))}
         </ListSheet>
       )}
-      {more ? <p className="text-sm text-muted-foreground">{t("more")}</p> : null}
+      {more ? (
+        <p className="text-sm text-muted-foreground">
+          {t("more")}{" "}
+          <Link href={`/farmers?${new URLSearchParams({ ...(q ? { q } : {}), all: "1" })}`} prefetch={false} scroll={false} className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4">{t("showEveryone")}</Link>
+        </p>
+      ) : null}
 
       {profile.role !== "staff" ? (
         <div className="flex flex-wrap gap-x-6 gap-y-1">
@@ -62,7 +84,7 @@ export default async function FarmersPage({ searchParams }: { searchParams: Prom
         </div>
       ) : null}
 
-      <details className="rounded-md border bg-card p-3" open={rows.length === 0 && !q}>
+      <details className="rounded-md border bg-card p-3" open={rows.length === 0 && !q && !toPay}>
         <summary className="cursor-pointer font-semibold">{t("add")}</summary>
         <ActionForm action={addFarmerAction} submitLabel={t("addAction")} className="mt-3 grid gap-3">
           <div className="grid gap-2"><Label htmlFor="name">{t("name")}</Label><Input id="name" name="name" required maxLength={120} /></div>
