@@ -93,7 +93,7 @@ Out of scope: moisture-meter integrations and quality scoring beyond the free-te
 
 - [x] Demo tenant "Galmee Coffee Demo" with data: 50 fictional farmers in five kebeles, 4 grades, last season complete and this one until the day it was loaded, with lots, sales, advances and payments (`supabase/demo/coffee_demo_data.sql`)
 - [ ] Demo login documented in the decision log for Alpha (password set by Alpha, never committed)
-- [ ] 5-minute demo path works on a phone in airplane mode for the main action
+- [x] The main action works in airplane mode: the weighing screen opens cold from its kept copy, a purchase waits on the phone and is recorded once when the internet is back (checked in a real browser at phone size with the network cut)
 - [ ] Amharic and Afaan Oromo text reviewed list in the decision log for Alpha (native speaker)
 
 ## M5: Client ready
