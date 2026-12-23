@@ -650,7 +650,7 @@
     "lotsNote": "Only the price paid to farmers is taken off. Transport, labour and drying are not in it."
   },
   "sacks": {
-    "title": "Several sacks",
+    "title": "Sacks, and what is taken off",
     "weight": "Sack {no}, weight with the sack (kg)",
     "add": "Add",
     "empty": "An empty sack weighs (kg)",
@@ -658,7 +658,11 @@
     "sum": "{count, plural, one {# sack} other {# sacks}}: {gross} kg, less {empty} kg for the sacks = {net} kg",
     "lighter": "This is not more than an empty sack. Check the weight.",
     "wrong": "Type the weight in kilos, like 61.5.",
-    "pending": "Add this sack first, or clear the field."
+    "pending": "Add this sack first, or clear the field.",
+    "off": "Take off for damp or dirt (%)",
+    "offWrong": "Type a percentage from 0 to 50.",
+    "offNeedsSacks": "Add the sacks above; the percentage is taken off their weight.",
+    "less": "Less {percent}% = {kg} kg to pay."
   },
   "payDay": {
     "back": "Farmers to pay",

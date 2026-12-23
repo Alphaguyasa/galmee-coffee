@@ -650,7 +650,7 @@
     "lotsNote": "Kan hir'ifame gatii qonnaan bultootaaf kaffalame qofa. Geejjibni, humni namaa fi gogsuun keessa hin jiru."
   },
   "sacks": {
-    "title": "Keeshaa hedduu",
+    "title": "Keeshaa fi kan hir'ifamu",
     "weight": "Keeshaa {no}, ulfaatina keeshaa wajjin (kg)",
     "add": "Dabali",
     "empty": "Keeshaan duwwaan (kg)",
@@ -658,7 +658,11 @@
     "sum": "Keeshaa {count}: kg {gross}, keeshaaf kg {empty} hir'ifamee = kg {net}",
     "lighter": "Kun keeshaa duwwaa hin caalu. Ulfaatina isaa mirkaneessi.",
     "wrong": "Ulfaatina kiiloodhaan barreessi, fakkeenyaaf 61.5.",
-    "pending": "Dura keeshaa kana dabali, ykn iddoo kana duwwaa godhi."
+    "pending": "Dura keeshaa kana dabali, ykn iddoo kana duwwaa godhi.",
+    "off": "Jiidhinaaf ykn xuriif hir'isi (%)",
+    "offWrong": "Dhibbeentaa 0 hanga 50 barreessi.",
+    "offNeedsSacks": "Keeshaa armaan olitti dabali; dhibbeentaan ulfaatina isaanii irraa hir'ifama.",
+    "less": "{percent}% hir'ifamee = kg {kg} kaffalama."
   },
   "payDay": {
     "back": "Warra kaffalamuufii qabu",

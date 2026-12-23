@@ -172,7 +172,7 @@ export function MoneyForm({
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="amount">{tForm("amount")}</Label>
-                <Input id="amount" inputMode="decimal" autoComplete="off" value={amount} onChange={(e) => setAmount(e.target.value)} className="num text-lg" required />
+                <Input id="amount" inputMode="decimal" autoComplete="off" value={amount} onChange={(e) => setAmount(e.target.value.replace(",", "."))} className="num text-lg" required />
                 {kind === "payment" && due > 0 && value !== due ? (
                   <Button type="button" variant="outline" onClick={() => setAmount(String(due))}>{t("all", { amount: formatBirr(due, locale) })}</Button>
                 ) : null}

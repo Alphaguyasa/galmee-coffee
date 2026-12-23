@@ -18,6 +18,7 @@ import type { ScanFarmer } from "@/lib/card-scan";
 import { addisToday } from "@/lib/day";
 import { formatBirr, formatKg, previewAmount } from "@/lib/money";
 import type { QueueOwner } from "@/lib/offline/purchase-queue";
+import { NOTE_MAX, noteWithPercent, paidKg, percentOf } from "@/lib/sacks";
 import { cn } from "@/lib/utils";
 
 export type GradeOption = { id: string; code: string; name: string; defaultPrice: number };
@@ -37,6 +38,9 @@ export function PurchaseForm({ farmers, grades, points = [], owner }: { farmers:
   const [grade, setGrade] = useState<GradeOption | null>(grades.length === 1 ? grades[0] : null);
   const [kg, setKg] = useState("");
   const [sacks, setSacks] = useState<number[]>([]);
+  const [net, setNet] = useState(0);
+  const [percent, setPercent] = useState("");
+  const [note, setNote] = useState("");
   const [price, setPrice] = useState(grades.length === 1 ? String(grades[0].defaultPrice) : "");
 
   /** Offline (or the request never reached the server): keep the weighing on the phone and start a fresh form. */
@@ -52,7 +56,8 @@ export function PurchaseForm({ farmers, grades, points = [], owner }: { farmers:
     setPicked(null);
     setKg("");
     setSacks([]);
-    formRef.current?.reset();
+    setPercent("");
+    setNote("");
     return undefined;
   }
 
@@ -130,24 +135,31 @@ export function PurchaseForm({ farmers, grades, points = [], owner }: { farmers:
           <div className="grid grid-cols-2 gap-3">
             <div className="grid gap-2">
               <Label htmlFor="kg">{t("kg")}</Label>
-              <Input id="kg" name="kg" inputMode="decimal" value={kg} onChange={(e) => setKg(e.target.value)} readOnly={sacks.length > 0} className="num text-lg read-only:bg-muted" required />
+              <Input id="kg" name="kg" inputMode="decimal" value={kg} onChange={(e) => setKg(e.target.value.replace(",", "."))} readOnly={sacks.length > 0} className="num text-lg read-only:bg-muted" required />
             </div>
             <div className="grid gap-2">
               <Label htmlFor="price">{t("price")}</Label>
-              <Input id="price" name="price" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} className="num text-lg" required />
+              <Input id="price" name="price" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value.replace(",", "."))} className="num text-lg" required />
             </div>
           </div>
           <SackScale
             tenantId={owner.tenantId}
             sacks={sacks}
-            onChange={(next, net) => {
+            percent={percent}
+            onPercent={(typed, weighed) => {
+              setPercent(typed);
+              if (sacks.length) setKg(String(paidKg(weighed, percentOf(typed) ?? 0)));
+            }}
+            onChange={(next, weighed) => {
               setSacks(next);
-              setKg(next.length ? String(net) : "");
+              setNet(weighed);
+              setKg(next.length ? String(paidKg(weighed, percentOf(percent) ?? 0)) : "");
             }}
           />
           <div className="grid gap-2">
             <Label htmlFor="moisture">{t("moisture")}</Label>
-            <Input id="moisture" name="moisture" maxLength={120} placeholder={t("moistureHint")} />
+            <Input id="moisture" value={note} onChange={(e) => setNote(e.target.value)} maxLength={NOTE_MAX} placeholder={t("moistureHint")} />
+            <input type="hidden" name="moisture" value={sacks.length ? noteWithPercent(note, net, percentOf(percent) ?? 0) : note} />
           </div>
           <div className="rounded-md bg-readout p-4 text-readout-foreground" aria-live="polite">
             <p className="text-sm">{t("amount")}</p>
