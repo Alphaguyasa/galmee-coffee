@@ -91,7 +91,7 @@ Out of scope: moisture-meter integrations and quality scoring beyond the free-te
 
 ## M4: Demo ready
 
-- [ ] Demo tenant "Galmee Coffee Demo" with data: 50 fictional farmers across kebeles, 4 grades, a harvest month of purchases
+- [x] Demo tenant "Galmee Coffee Demo" with data: 50 fictional farmers in five kebeles, 4 grades, last season complete and this one until the day it was loaded, with lots, sales, advances and payments (`supabase/demo/coffee_demo_data.sql`)
 - [ ] Demo login documented in the decision log for Alpha (password set by Alpha, never committed)
 - [ ] 5-minute demo path works on a phone in airplane mode for the main action
 - [ ] Amharic and Afaan Oromo text reviewed list in the decision log for Alpha (native speaker)
