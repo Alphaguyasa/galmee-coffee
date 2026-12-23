@@ -134,3 +134,4 @@ Out of scope: moisture-meter integrations and quality scoring beyond the free-te
 - [x] A percentage taken off for damp or dirty coffee: the kilos to pay follow, and the receipt says what was taken off and from what weight. Weights and prices typed with a comma are understood
 - [x] What a lot must bring: the lowest price for a kilo without a loss, with transport and the weight that is lost on the way (from the business's own sold lots), and what is left at the price a buyer offers
 - [x] A farmer's account as a text, in season and off season: the coffee of the season, loans and payments, and a friendly line about what is still open or still to be paid
+- [x] A warning when the same farmer, grade and weight is written down a second time on one day, also when the first one still waits on the phone

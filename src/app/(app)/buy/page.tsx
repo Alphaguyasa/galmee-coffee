@@ -2,23 +2,29 @@ import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { CheckCircle2 } from "lucide-react";
 import { PurchaseForm } from "@/components/coffee/purchase-form";
+import { TextToFarmer } from "@/components/coffee/text-to-farmer";
 import { buttonVariants } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
+import { addisToday } from "@/lib/day";
 import { formatBirr, formatKg } from "@/lib/money";
-import { getReceipt, listActiveFarmers, listGrades, listPoints } from "@/server/dal/coffee";
+import { receiptText } from "@/lib/receipt-text";
+import { dayPurchases, getReceipt, listActiveFarmers, listGrades, listPoints } from "@/server/dal/coffee";
 import { getSession } from "@/server/dal/session";
 import { idSchema } from "@/server/validation";
 
 export default async function BuyPage({ searchParams }: { searchParams: Promise<{ done?: string }> }) {
   const { done: doneRaw } = await searchParams;
   const done = idSchema.safeParse(doneRaw).data;
+  const today = addisToday();
   const locale = (await getLocale()) as Locale;
-  const [t, farmers, grades, points, receipt, { profile, userId, tenant }] = await Promise.all([
+  const [t, tReceipt, farmers, grades, points, receipt, todays, { profile, userId, tenant }] = await Promise.all([
     getTranslations("buy"),
+    getTranslations("receipt"),
     listActiveFarmers(),
     listGrades(true),
     listPoints(true),
     done ? getReceipt(done) : null,
+    dayPurchases(today),
     getSession(),
   ]);
 
@@ -31,6 +37,7 @@ export default async function BuyPage({ searchParams }: { searchParams: Promise<
           <p className="num text-sm">{formatKg(receipt.kg)} kg · {receipt.grade} · {t("lot", { code: receipt.lot })} · {formatBirr(receipt.amount, locale)}</p>
           <p className="num text-sm font-semibold">{receipt.due < 0 ? t("stillOwes", { amount: formatBirr(-receipt.due, locale) }) : t("nowDue", { amount: formatBirr(receipt.due, locale) })}</p>
           {receipt.due > 0 ? <Link href={`/pay?farmer=${receipt.farmerId}`} className={buttonVariants({ className: "mt-1 justify-self-start" })}>{t("payNow")}</Link> : null}
+          <TextToFarmer phone={receipt.phone} text={receiptText(tenant.name, receipt, tReceipt, locale)} lang={locale} smsLabel={tReceipt("sms")} shareLabel={tReceipt("share")} />
           <div className="flex flex-wrap gap-x-4 gap-y-1">
             <Link href={`/buy/receipt/${done}`} className="text-sm font-semibold text-primary underline underline-offset-4">{t("printReceipt")}</Link>
             <Link href={`/farmers/${receipt.farmerId}`} className="text-sm font-semibold text-primary underline underline-offset-4">{t("seeStatement")}</Link>
@@ -48,7 +55,7 @@ export default async function BuyPage({ searchParams }: { searchParams: Promise<
           <Link href="/farmers" className={buttonVariants({ variant: "outline" })}>{t("goFarmers")}</Link>
         </div>
       ) : (
-        <PurchaseForm key={done ?? "new"} farmers={farmers} grades={grades} points={points} owner={{ userId, tenantId: tenant.id }} />
+        <PurchaseForm key={done ?? "new"} farmers={farmers} grades={grades} points={points} todays={{ day: today, rows: todays.map(({ farmerId, grade, kg }) => ({ farmerId, grade, kg })) }} owner={{ userId, tenantId: tenant.id }} />
       )}
     </div>
   );

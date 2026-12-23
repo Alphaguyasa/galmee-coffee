@@ -9,6 +9,7 @@ import { buttonVariants } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import { formatEthiopianDate } from "@/lib/ethiopian-date";
 import { formatBirr, formatKg } from "@/lib/money";
+import { receiptText } from "@/lib/receipt-text";
 import { cn } from "@/lib/utils";
 import { getReceipt } from "@/server/dal/coffee";
 import { getSession } from "@/server/dal/session";
@@ -40,13 +41,7 @@ export default async function PurchaseReceiptPage({
     );
   }
   const balance = receipt.due < 0 ? { label: t("stillOwes"), amount: birr(-receipt.due) } : { label: t("nowDue"), amount: birr(receipt.due) };
-  const text = [
-    `${tenant.name}, ${formatEthiopianDate(receipt.day, locale)}`,
-    t("farmer", { name: receipt.farmer }),
-    `${receipt.grade}: ${formatKg(receipt.kg)} kg × ${birr(receipt.price)} = ${birr(receipt.amount)}`,
-    `${balance.label}: ${balance.amount}`,
-    t("number", { no: id.slice(0, 8).toUpperCase() }),
-  ].join("\n");
+  const text = receiptText(tenant.name, receipt, t, locale);
 
   return (
     <div className={cn("grid gap-4", paper === 80 ? "max-w-md" : "max-w-sm")}>

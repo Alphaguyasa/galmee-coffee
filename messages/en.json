@@ -154,7 +154,8 @@
     "printReceipt": "Print receipt",
     "point": "Weighing at",
     "noPoint": "No place chosen",
-    "payNow": "Pay this farmer"
+    "payNow": "Pay this farmer",
+    "again": "{name} already has {kg} kg of this grade today. Record it only if these are other sacks."
   },
   "farmers": {
     "title": "Farmers",

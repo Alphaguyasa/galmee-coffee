@@ -27,7 +27,7 @@ export function LotPrice({ kg, paid, usualLoss }: { kg: number; paid: number; us
 
   return (
     <details>
-      <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold">{t("title")}</summary>
+      <summary className="cursor-pointer py-1 text-sm font-semibold">{t("title")}</summary>
       <div className="mt-1 grid gap-3">
         <div className="grid gap-2">
           <Label htmlFor={`${id}-offer`}>{t("offer")}</Label>

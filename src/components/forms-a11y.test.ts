@@ -33,7 +33,7 @@ const cases: [string, () => ReactElement][] = [
       createElement(PurchaseForm, {
         farmers: [{ id: "f1", no: 12, name: "Abdi Hussen", kebele: "Gidame", phone: null }],
         grades: [{ id: "g1", code: "R", name: "Red cherry", defaultPrice: 9000 }],
-        owner: { userId: "u1", tenantId: "t1" },
+        todays: { day: "2026-12-23", rows: [] }, owner: { userId: "u1", tenantId: "t1" },
       }),
   ],
 ];

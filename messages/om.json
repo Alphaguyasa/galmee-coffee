@@ -154,7 +154,8 @@
     "printReceipt": "Nagahee maxxansi",
     "point": "Iddoo madaallii",
     "noPoint": "Iddoon hin filatamne",
-    "payNow": "Qonnaan bulaa kanaaf kaffali"
+    "payNow": "Qonnaan bulaa kanaaf kaffali",
+    "again": "{name} har'a buna sadarkaa kanaa kiiloo {kg} duraanuu galmaa'eeraaf. Keeshaa biraa yoo ta'e qofa galmeessi."
   },
   "farmers": {
     "title": "Qonnaan bultoota",

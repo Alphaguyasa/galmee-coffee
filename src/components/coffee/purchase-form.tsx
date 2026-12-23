@@ -19,11 +19,12 @@ import { addisToday } from "@/lib/day";
 import { formatBirr, formatKg, previewAmount } from "@/lib/money";
 import type { QueueOwner } from "@/lib/offline/purchase-queue";
 import { NOTE_MAX, noteWithPercent, paidKg, percentOf } from "@/lib/sacks";
+import { alreadyWeighed, type TodaysWeighing } from "@/lib/same-weighing";
 import { cn } from "@/lib/utils";
 
 export type GradeOption = { id: string; code: string; name: string; defaultPrice: number };
 
-export function PurchaseForm({ farmers, grades, points = [], owner }: { farmers: ScanFarmer[]; grades: GradeOption[]; points?: PointOption[]; owner: QueueOwner }) {
+export function PurchaseForm({ farmers, grades, points = [], todays, owner }: { farmers: ScanFarmer[]; grades: GradeOption[]; points?: PointOption[]; todays: { day: string; rows: TodaysWeighing[] }; owner: QueueOwner }) {
   const t = useTranslations("buy");
   const tErrors = useTranslations("errors");
   const locale = useLocale() as Locale;
@@ -78,6 +79,7 @@ export function PurchaseForm({ farmers, grades, points = [], owner }: { farmers:
   const kgValue = Number(kg);
   const priceValue = Number(price);
   const ready = farmer && grade && kgValue > 0 && priceValue > 0;
+  const again = farmer && grade && kgValue > 0 && alreadyWeighed({ farmerId: farmer.id, grade: grade.name, kg: kgValue, day: addisToday() }, todays, queue.rows);
 
   return (
     <div className="grid gap-4">
@@ -165,6 +167,7 @@ export function PurchaseForm({ farmers, grades, points = [], owner }: { farmers:
             <p className="text-sm">{t("amount")}</p>
             <p className="num text-3xl font-bold">{ready ? formatBirr(previewAmount(kgValue, priceValue), locale) : "—"}</p>
           </div>
+          {again ? <p role="status" className="rounded-md border border-owed/40 bg-card p-3 text-sm font-semibold text-owed">{t("again", { name: farmer.name, kg: formatKg(kgValue) })}</p> : null}
           {state?.error ? <p role="alert" className="text-sm text-destructive">{tErrors(state.error)}</p> : null}
           <Button type="submit" size="lg" disabled={!ready || pending} aria-busy={pending}>{t("record")}</Button>
         </div>
