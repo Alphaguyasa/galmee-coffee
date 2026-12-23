@@ -8,11 +8,12 @@ import { importFarmersAction } from "@/actions/coffee";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { MAX_IMPORT_CHARS, MAX_IMPORT_ROWS, planImport, type KnownFarmer } from "@/lib/farmer-import";
+import { steady } from "@/lib/galmee/steady";
 
 /** Pick a CSV file, see which rows will be added and which are skipped (and why), then add them. */
 export function FarmerImportForm({ known }: { known: KnownFarmer[] }) {
   const t = useTranslations("farmerImport");
-  const [state, formAction, pending] = useActionState(importFarmersAction, undefined);
+  const [state, formAction, pending] = useActionState(steady(importFarmersAction), undefined);
   const [csv, setCsv] = useState("");
   const [fileError, setFileError] = useState<string | null>(null);
   const plan = useMemo(() => (csv ? planImport(csv, known) : null), [csv, known]);
