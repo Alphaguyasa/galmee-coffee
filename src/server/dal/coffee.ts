@@ -45,7 +45,7 @@ export type StatementLineDTO = {
 };
 export type DailyGradeDTO = { gradeId: string; code: string; name: string; purchases: number; farmers: number; kg: number; amount: number; avgPrice: number };
 export type DayPurchaseDTO = { id: string; farmerId: string; farmer: string; grade: string; kg: number; price: number; amount: number; lot: string };
-export type ReceiptDTO = DayPurchaseDTO & { day: string; moisture: string | null; due: number };
+export type ReceiptDTO = DayPurchaseDTO & { day: string; moisture: string | null; due: number; phone: string | null; voided: boolean };
 export type StockDTO = { gradeId: string; code: string; name: string; kgOnHand: number; costOnHand: number; kgDispatched: number };
 export type LotDTO = { id: string; code: string; grade: string; status: "open" | "closed" | "dispatched"; openedOn: string; dispatchedTo: string | null; kg: number; amount: number; purchases: number; sale: LotSale | null };
 
@@ -267,24 +267,28 @@ export async function getReceipt(id: string): Promise<ReceiptDTO | null> {
   if (error) throw new Error("load receipt");
   if (!data) return null;
   const row = data as unknown as PurchaseRow;
-  const { data: bal } = await supabase.from("cf_farmer_balances").select("due").eq("farmer_id", row.farmer_id).maybeSingle();
-  return { ...toPurchase(row), day: row.purchased_on, moisture: row.moisture_note, due: toNumber((bal as { due: number } | null)?.due) };
+  const [{ data: bal, error: balError }, { data: more, error: moreError }] = await Promise.all([
+    supabase.from("cf_farmer_balances").select("due").eq("farmer_id", row.farmer_id).maybeSingle(),
+    supabase.from("cf_purchases").select("voided_at, cf_farmers(phone)").eq("id", id).maybeSingle(),
+  ]);
+  if (balError || moreError) throw new Error("load receipt balance");
+  return { ...toPurchase(row), day: row.purchased_on, moisture: row.moisture_note, due: toNumber(bal?.due), phone: more?.cf_farmers?.phone ?? null, voided: (more?.voided_at ?? null) !== null };
 }
 
-export type SlipDTO = { id: string; farmerId: string; farmer: string; farmerNo: number; day: string; kind: "advance" | "payment"; amount: number; method: string; note: string | null; voided: boolean; due: number };
+export type SlipDTO = { id: string; farmerId: string; farmer: string; farmerNo: number; day: string; kind: "advance" | "payment"; amount: number; method: string; note: string | null; voided: boolean; due: number; phone: string | null };
 
 /** Money given once, for the farmer's slip, with what is due now. */
 export async function getSlip(id: string): Promise<SlipDTO | null> {
   const supabase = await db();
-  const { data, error } = await supabase.from("cf_advances").select("id, farmer_id, kind, amount, method, note, paid_on, voided_at, cf_farmers(name, farmer_no)").eq("id", id).maybeSingle();
+  const { data, error } = await supabase.from("cf_advances").select("id, farmer_id, kind, amount, method, note, paid_on, voided_at, cf_farmers(name, farmer_no, phone)").eq("id", id).maybeSingle();
   if (error) throw new Error("load slip");
   if (!data) return null;
-  const row = data as unknown as { id: string; farmer_id: string; kind: SlipDTO["kind"]; amount: number; method: string; note: string | null; paid_on: string; voided_at: string | null; cf_farmers: { name: string; farmer_no: number } };
+  const row = data as unknown as { id: string; farmer_id: string; kind: SlipDTO["kind"]; amount: number; method: string; note: string | null; paid_on: string; voided_at: string | null; cf_farmers: { name: string; farmer_no: number; phone: string | null } };
   const { data: bal, error: balError } = await supabase.from("cf_farmer_balances").select("due").eq("farmer_id", row.farmer_id).maybeSingle();
   if (balError) throw new Error("load slip balance");
   return {
     id: row.id, farmerId: row.farmer_id, farmer: row.cf_farmers.name, farmerNo: row.cf_farmers.farmer_no, day: row.paid_on, kind: row.kind,
-    amount: toNumber(row.amount), method: row.method, note: row.note, voided: row.voided_at !== null, due: toNumber(bal?.due),
+    amount: toNumber(row.amount), method: row.method, note: row.note, voided: row.voided_at !== null, due: toNumber(bal?.due), phone: row.cf_farmers.phone ?? null,
   };
 }
 

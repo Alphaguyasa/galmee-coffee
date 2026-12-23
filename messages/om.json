@@ -124,7 +124,8 @@
     "given": "Maallaqa qonnaan bultootaaf kenname",
     "givenCash": "Callaan",
     "givenOther": "Karaa biraa",
-    "givenList": "Tokkoon tokkoon ilaali ({count})"
+    "givenList": "Tokkoon tokkoon ilaali ({count})",
+    "prices": "Gatii har'aa: maxxansi ykn ergi"
   },
   "buy": {
     "title": "Bittaa galmeessi",
@@ -519,7 +520,10 @@
     "footer": "Nagahee kana kuusaa. Galatoomaa!",
     "paperWidth": "Bal'ina waraqaa",
     "print": "Nagahee maxxansi",
-    "next": "Bittaa itti aanu"
+    "next": "Bittaa itti aanu",
+    "sms": "Qonnaan bulaaf SMS'n ergi",
+    "share": "Qoodi",
+    "voided": "Madaalliin kun haqameera. Nagahee isaa hin kenninaa."
   },
   "scan": {
     "scan": "Kaardii qonnaan bulaa dubbisi",
@@ -686,5 +690,16 @@
     "sign": "Mallattoo ykn ashaaraa qubaa",
     "paidBy": "Mallattoo nama kaffalee",
     "number": "Lakk."
+  },
+  "prices": {
+    "back": "Har'a",
+    "title": "Gatii bunaa har'aa",
+    "perKilo": "Gatii kiiloo tokkoo",
+    "print": "Keenyanaaf maxxansi",
+    "share": "Gatii ergi",
+    "none": "Sadarkaan gatii qabu hin jiru.",
+    "setup": "Gatii qindaa'ina keessatti jijjiiri",
+    "textTitle": "{business}: gatii bunaa, {date}",
+    "textLine": "{grade}: kiiloo tokko {price}"
   }
 }

@@ -124,7 +124,8 @@
     "given": "Money given to farmers",
     "givenCash": "In cash",
     "givenOther": "Other ways",
-    "givenList": "See each handover ({count})"
+    "givenList": "See each handover ({count})",
+    "prices": "Today's prices: print or send"
   },
   "buy": {
     "title": "Record a purchase",
@@ -519,7 +520,10 @@
     "footer": "Keep this receipt. Thank you!",
     "paperWidth": "Paper width",
     "print": "Print receipt",
-    "next": "Next purchase"
+    "next": "Next purchase",
+    "sms": "Send to the farmer by SMS",
+    "share": "Share",
+    "voided": "This weighing was cancelled. Do not hand out its receipt."
   },
   "scan": {
     "scan": "Scan farmer card",
@@ -686,5 +690,16 @@
     "sign": "Signature or thumbprint",
     "paidBy": "Paid out by",
     "number": "No."
+  },
+  "prices": {
+    "back": "Today",
+    "title": "Coffee prices today",
+    "perKilo": "Price for one kilo",
+    "print": "Print for the wall",
+    "share": "Send the prices",
+    "none": "No grade has a price yet.",
+    "setup": "Change the prices in Setup",
+    "textTitle": "{business}: coffee prices, {date}",
+    "textLine": "{grade}: {price} a kilo"
   }
 }

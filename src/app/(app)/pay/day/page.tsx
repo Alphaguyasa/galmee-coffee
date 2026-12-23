@@ -14,7 +14,7 @@ export default async function PayDayPage() {
   const rows = farmers.filter((f) => f.active).map(({ id, no, name, kebele, due }) => ({ id, no, name, kebele, due }));
   const stopped = farmers.length - rows.length;
   return (
-    <div className="grid max-w-2xl gap-4">
+    <div className="grid max-w-2xl gap-4 print:max-w-none">
       <Link href="/farmers?show=to-pay" className="inline-flex min-h-11 items-center gap-1 justify-self-start text-sm text-muted-foreground print:hidden">
         <ChevronLeft className="size-4" aria-hidden />
         {t("back")}

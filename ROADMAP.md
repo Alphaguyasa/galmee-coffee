@@ -124,3 +124,10 @@ Out of scope: moisture-meter integrations and quality scoring beyond the free-te
 - [x] Every screen a person opened by tapping also opens without a network, with its scripts, and so do the weighing and payment screens, even if nobody opened them; until now only a screen loaded whole was kept, so a tapped one could answer "no internet" during a power cut
 - [x] Log out removes the kept screens from the phone, also those of anyone who was logged in there before, and waits until everything recorded without a network is sent, so it never goes out under the next person's name
 - [x] A broken connection never throws away what was typed in a form: the text stays, and the screen says whether it was sent or may already be saved
+
+## M-payday: paying and telling farmers without extra tools
+
+- [x] Pay day: everyone who is still owed, by kebele, with the notes to bring so that nobody needs change, a sheet to sign or thumbprint, and all payments recorded in one go; a broken connection never pays anyone twice, and a payment the book refuses says so on its row
+- [x] The receipt of a weighing and the slip of a payment as a text: an SMS from the clerk's own phone, or any app that shares; no paid message service needed
+- [x] The receipt of a cancelled weighing can no longer be printed as if it were good
+- [x] Today's prices per grade on one page, to print for the wall at the scale or to send to the farmers

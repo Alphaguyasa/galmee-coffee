@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { PaperSwitch, paperFromParam } from "@/components/coffee/paper-switch";
 import { PrintButton } from "@/components/coffee/print-button";
+import { TextToFarmer } from "@/components/coffee/text-to-farmer";
 import { ReceiptPreview } from "@/components/galmee/receipt-preview";
 import { buttonVariants } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
@@ -35,6 +36,15 @@ export default async function SlipPage({ params, searchParams }: { params: Promi
     );
   }
 
+  const balance = slip.due < 0 ? { label: t("owesNow"), amount: formatBirr(-slip.due, locale) } : { label: t("dueNow"), amount: formatBirr(slip.due, locale) };
+  const text = [
+    `${tenant.name}, ${formatEthiopianDate(slip.day, locale)}`,
+    tReceipt("farmer", { name: slip.farmer }),
+    `${t(slip.kind === "payment" ? "titlePayment" : "titleAdvance")}: ${formatBirr(slip.amount, locale)} (${tMethods(slip.method)})`,
+    `${balance.label}: ${balance.amount}`,
+    tReceipt("number", { no: id.slice(0, 8).toUpperCase() }),
+  ].join("\n");
+
   return (
     <div className={cn("grid gap-4", paper === 80 ? "max-w-md" : "max-w-sm")}>
       <PaperSwitch href={`/pay/slip/${id}`} paper={paper} label={tReceipt("paperWidth")} />
@@ -51,7 +61,7 @@ export default async function SlipPage({ params, searchParams }: { params: Promi
         ]}
         lines={[{ name: t("paidWith", { method: tMethods(slip.method) }), qty: "", amount: "" }]}
         totals={[
-          slip.due < 0 ? { label: t("owesNow"), amount: formatBirr(-slip.due, locale) } : { label: t("dueNow"), amount: formatBirr(slip.due, locale) },
+          balance,
           { label: tReceipt("amount"), amount: formatBirr(slip.amount, locale) },
         ]}
         extra={<p className="mt-10 border-t border-black pt-1 text-center">{t("sign")}</p>}
@@ -61,6 +71,7 @@ export default async function SlipPage({ params, searchParams }: { params: Promi
         <PrintButton label={t("print")} />
         {again}
       </div>
+      <TextToFarmer phone={slip.phone} text={text} lang={locale} smsLabel={tReceipt("sms")} shareLabel={tReceipt("share")} />
     </div>
   );
 }
