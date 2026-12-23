@@ -20,6 +20,7 @@ export default async function PayPage({ searchParams }: { searchParams: Promise<
       <div>
         <h1 className="text-[1.5625rem] leading-tight font-bold">{t("title")}</h1>
         <p className="text-sm text-muted-foreground">{t("intro")}</p>
+        <Link href="/pay/day" className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline underline-offset-4">{t("payDay")}</Link>
       </div>
       {farmers.length === 0 ? (
         <div className="grid justify-items-start gap-3">

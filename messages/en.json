@@ -175,7 +175,8 @@
     "toPay": "{count, plural, =0 {No farmers to pay} one {# farmer still to be paid} other {# farmers still to be paid}}",
     "showToPay": "See whom to pay",
     "showEveryone": "Show everyone",
-    "nobodyToPay": "Every farmer has been paid."
+    "nobodyToPay": "Every farmer has been paid.",
+    "payDay": "Pay many farmers at once"
   },
   "statement": {
     "back": "All farmers",
@@ -574,7 +575,8 @@
     "queued": "No connection. {amount} for {name} is saved on this phone and will be sent when the connection is back.",
     "needFarmers": "Register a farmer first.",
     "goFarmers": "Go to Farmers",
-    "printSlip": "Print a slip"
+    "printSlip": "Print a slip",
+    "payDay": "Pay many farmers at once"
   },
   "slip": {
     "titlePayment": "Payment to farmer",
@@ -653,5 +655,36 @@
     "lighter": "This is not more than an empty sack. Check the weight.",
     "wrong": "Type the weight in kilos, like 61.5.",
     "pending": "Add this sack first, or clear the field."
+  },
+  "payDay": {
+    "back": "Farmers to pay",
+    "title": "Pay day",
+    "intro": "Everyone who is still owed money for coffee. Untick who is not coming.",
+    "nobody": "All farmers are paid.",
+    "stopped": "{count, plural, one {# farmer who is no longer active is} other {# farmers who are no longer active are}} not on this list. Pay them after making them active again.",
+    "kebele": "Kebele",
+    "everyKebele": "All kebeles",
+    "chosen": "{count, plural, one {# farmer} other {# farmers}}",
+    "bring": "Notes to bring, so that nobody needs change:",
+    "coins": "{amount} in coins",
+    "list": "Who is paid",
+    "all": "Tick everyone",
+    "none": "Untick everyone",
+    "paid": "Paid",
+    "method": "Paid with",
+    "print": "Print the sheet to sign",
+    "order": "First print the sheet and hand out the money. Then untick who did not come, and record the rest.",
+    "record": "{count, plural, one {Record # payment} other {Record # payments}}",
+    "busy": "Recording …",
+    "sure": "Record {count, plural, one {# payment} other {# payments}}, {amount} together? The money has been handed out.",
+    "yes": "Yes, record",
+    "no": "Not yet",
+    "done": "{count, plural, one {# farmer is paid} other {# farmers are paid}}: {amount}",
+    "sheet": "Payment for coffee",
+    "farmer": "Farmer",
+    "amount": "Amount",
+    "sign": "Signature or thumbprint",
+    "paidBy": "Paid out by",
+    "number": "No."
   }
 }

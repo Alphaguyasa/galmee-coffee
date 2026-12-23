@@ -175,7 +175,8 @@
     "toPay": "{count, plural, =0 {Qonnaan bulaan kaffalamuuf hin jiru} one {Qonnaan bulaa # ammallee hin kaffalamneef} other {Qonnaan bultoota # ammallee hin kaffalamneef}}",
     "showToPay": "Warra kaffalamuufii qabu ilaali",
     "showEveryone": "Hunda agarsiisi",
-    "nobodyToPay": "Qonnaan bultoonni hundi kaffalamaniiru."
+    "nobodyToPay": "Qonnaan bultoonni hundi kaffalamaniiru.",
+    "payDay": "Qonnaan bultoota hedduu al tokkotti kaffali"
   },
   "statement": {
     "back": "Qonnaan bultoota hunda",
@@ -574,7 +575,8 @@
     "queued": "Walqunnamtiin hin jiru. {amount} kan {name} bilbila kana irratti olkaa'ameera; yeroo walqunnamtiin deebi'u ni ergama.",
     "needFarmers": "Dura qonnaan bulaa galmeessi.",
     "goFarmers": "Gara Qonnaan bultootaa",
-    "printSlip": "Nagahee maxxansi"
+    "printSlip": "Nagahee maxxansi",
+    "payDay": "Qonnaan bultoota hedduu al tokkotti kaffali"
   },
   "slip": {
     "titlePayment": "Kaffaltii qonnaan bulaa",
@@ -653,5 +655,36 @@
     "lighter": "Kun keeshaa duwwaa hin caalu. Ulfaatina isaa mirkaneessi.",
     "wrong": "Ulfaatina kiiloodhaan barreessi, fakkeenyaaf 61.5.",
     "pending": "Dura keeshaa kana dabali, ykn iddoo kana duwwaa godhi."
+  },
+  "payDay": {
+    "back": "Warra kaffalamuufii qabu",
+    "title": "Guyyaa kaffaltii",
+    "intro": "Warra buna isaaniif maallaqni hin kaffalamne hunda. Kan hin dhufne mallattoo irraa kaasi.",
+    "nobody": "Qonnaan bultoonni hundi kaffalamaniiru.",
+    "stopped": "Qonnaan bulaan dhaabbate {count} tarree kana irra hin jiru. Erga deebi'ee hojjechuu jalqabee booda kaffali.",
+    "kebele": "Ganda",
+    "everyKebele": "Gandoota hunda",
+    "chosen": "Qonnaan bulaa {count}",
+    "bring": "Waraqaa maallaqaa fidamu, akka deebiin hin barbaachifne:",
+    "coins": "{amount} saantimaan",
+    "list": "Kan kaffalamuuf",
+    "all": "Hunda fili",
+    "none": "Hunda irraa kaasi",
+    "paid": "Kaffalameera",
+    "method": "Karaa kaffaltii",
+    "print": "Waraqaa mallattoo maxxansi",
+    "order": "Dura waraqaa maxxansiitii maallaqa kenni. Sana booda kan hin dhufne irraa kaasiitii isa hafe galmeessi.",
+    "record": "Kaffaltii {count} galmeessi",
+    "busy": "Galmeessaa jira …",
+    "sure": "Kaffaltii {count}, waliigala {amount} galmeessuu? Maallaqni kennameera.",
+    "yes": "Eeyyee, galmeessi",
+    "no": "Ammaaf miti",
+    "done": "Qonnaan bulaan {count} kaffalameera: {amount}",
+    "sheet": "Kaffaltii bunaa",
+    "farmer": "Qonnaan bulaa",
+    "amount": "Hamma",
+    "sign": "Mallattoo ykn ashaaraa qubaa",
+    "paidBy": "Mallattoo nama kaffalee",
+    "number": "Lakk."
   }
 }

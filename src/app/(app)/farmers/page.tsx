@@ -6,7 +6,7 @@ import { EmptyState } from "@/components/galmee/empty-state";
 import { ListRow, ListSheet } from "@/components/galmee/list-row";
 import { FarmerScanLink } from "@/components/coffee/farmer-scan";
 import { ActionForm } from "@/components/coffee/action-form";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { Locale } from "@/i18n/config";
@@ -50,6 +50,9 @@ export default async function FarmersPage({ searchParams }: { searchParams: Prom
         </Link>
       ) : null}
 
+      {toPay && rows.length > 0 ? (
+        <Link href="/pay/day" className={buttonVariants({ size: "lg" })}>{t("payDay")}</Link>
+      ) : null}
       {rows.length === 0 ? (
         <EmptyState icon={Users} message={q ? t("noMatch") : toPay ? t("nobodyToPay") : t("empty")} />
       ) : (
