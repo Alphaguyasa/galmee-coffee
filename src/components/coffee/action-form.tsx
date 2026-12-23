@@ -4,6 +4,7 @@ import { Fragment, startTransition, useActionState, useRef } from "react";
 import { useTranslations } from "next-intl";
 import type { ActionState } from "@/actions/coffee";
 import { Button } from "@/components/ui/button";
+import { isConnectionLoss } from "@/lib/galmee/steady";
 
 /**
  * Form bound to a server action: shows the translated error and a success note.
@@ -33,12 +34,13 @@ export function ActionForm({
   const [state, formAction, pending] = useActionState(
     async (prev: { result: ActionState; saved: number }, formData: FormData) => {
       let result: ActionState;
+      const online = navigator.onLine;
       try {
         result = await action(prev.result, formData);
       } catch (error) {
-        // A failed fetch is a TypeError; anything else (a redirect after saving) is passed on.
-        if (!(error instanceof TypeError)) throw error;
-        result = { error: "offline" };
+        // Anything but a lost connection (a redirect after saving) is passed on.
+        if (!isConnectionLoss(error)) throw error;
+        result = { error: online ? "unsure" : "offline" };
       }
       if (result?.done) clientRef.current = null;
       return { result, saved: prev.saved + (result?.done ? 1 : 0) };

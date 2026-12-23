@@ -96,9 +96,10 @@
     "point_exists": "There is already a place with this name.",
     "bad_season_rules": "The season must end after it starts, inside one Ethiopian year.",
     "locked": "Read-only for now: the Galmee subscription is not paid or the account is on hold, so nothing new can be recorded. The owner can settle it with Galmee.",
-    "offline": "No connection, so nothing was saved. Try again when it is back.",
+    "offline": "No internet. Nothing was sent, and what you typed is still here. Try again when the connection is back.",
     "person_not_found": "Choose someone who works here.",
-    "cash_not_found": "That entry was not found."
+    "cash_not_found": "That entry was not found.",
+    "unsure": "The connection broke before an answer came. What you typed is still here, but it may already be saved: look at the list before you send it again."
   },
   "methods": {
     "cash": "Cash",

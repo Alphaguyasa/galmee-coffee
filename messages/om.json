@@ -96,9 +96,10 @@
     "point_exists": "Iddoon maqaa kana qabu duraan jira.",
     "bad_season_rules": "Waqtiin erga jalqabee booda, waggaa Itoophiyaa tokko keessatti xumuramuu qaba.",
     "locked": "Yeroof ilaaluuf qofa: kaffaltiin Galmee waan hin kaffalamneef ykn herregni waan dhaabbateef wanti haaraan galmaa'uu hin danda'u. Abbaan qabeenyaa Galmee waliin furuu danda'a.",
-    "offline": "Walqunnamtiin waan hin jirreef wanti olkaa'ame hin jiru. Yeroo deebi'u irra deebi'aa yaalaa.",
+    "offline": "Interneetiin hin jiru. Wanti ergame hin jiru; kan barreessitan asuma jira. Yeroo walitti hidhamni deebi'u irra deebi'aa yaalaa.",
     "person_not_found": "Nama asitti hojjetu filadhu.",
-    "cash_not_found": "Galmeen sun hin argamne."
+    "cash_not_found": "Galmeen sun hin argamne.",
+    "unsure": "Deebiin osoo hin dhufin walitti hidhamni cite. Kan barreessitan asuma jira, garuu olkaa'amee ta'uu danda'a: osoo irra deebitanii hin ergin tarree ilaalaa."
   },
   "methods": {
     "cash": "Maallaqa callaa",
