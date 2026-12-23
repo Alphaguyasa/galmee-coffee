@@ -26,7 +26,7 @@ export const TRUST_CHECKLIST: TrustChecklist = {
   sign_out_everywhere: { live: false, evidence: "" },
   offline_queue: {
     live: true,
-    evidence: "src/lib/offline/purchase-queue.test.ts src/lib/offline/page-cache.test.ts",
+    evidence: "src/lib/offline/purchase-queue.test.ts src/lib/galmee/page-cache.test.ts",
     text: {
       en: "You keep weighing and paying farmers. Each weighing is saved on the phone and sent when the network is back, only once.",
       am: "መመዘንና ለአርሶ አደሮች መክፈል ይቀጥላሉ። እያንዳንዱ ሚዛን በስልኩ ላይ ተቀምጦ ኔትወርክ ሲመለስ አንድ ጊዜ ብቻ ይላካል።",

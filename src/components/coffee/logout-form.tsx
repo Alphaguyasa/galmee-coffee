@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import { useTranslations } from "next-intl";
 import { logout } from "@/actions/auth";
-import { forgetPages } from "@/lib/offline/page-cache";
+import { forgetPages } from "@/lib/galmee/page-cache";
 import { idbQueueStore } from "@/lib/offline/purchase-queue-db";
 import { discard, rowsFor, type QueueOwner } from "@/lib/offline/purchase-queue";
 

@@ -2,12 +2,15 @@ import { getTranslations } from "next-intl/server";
 import { LogOut } from "lucide-react";
 import { AppNav } from "@/components/app-nav";
 import { LogoutForm } from "@/components/coffee/logout-form";
-import { PageWarmup } from "@/components/coffee/page-warmup";
+import { PageKeeper } from "@/components/galmee/page-keeper";
 import { OfflineBanner } from "@/components/galmee/offline-banner";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { ThemeSetting } from "@/components/galmee/theme-setting";
+
+/** A clerk weighs and pays without a network: these stay at most a minute old, for the latest farmers and grades. */
+const KEEP = ["/", "/buy", "/pay"];
 
 type ShellProps = {
   tenantName: string;
@@ -86,7 +89,7 @@ export async function AppShell({ tenantName, logoUrl, userName, roleLabel, canMa
         </header>
         <div className="print:hidden">
           <OfflineBanner label={tCommon("offline")} />
-          <PageWarmup />
+          <PageKeeper userId={owner.userId} always={KEEP} againMs={60_000} />
         </div>
         <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-4 pt-4 pb-24 md:p-8 print:m-0 print:p-0">{children}</main>
       </div>

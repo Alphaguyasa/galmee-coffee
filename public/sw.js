@@ -1,20 +1,107 @@
-/* Galmee Coffee service worker: offline shell.
+/* Galmee Coffee service worker: opens the app without a network.
  * - Static build assets: cache first (file names are content-hashed).
- * - Page navigations: network first, then the cached copy, then /offline.
- * - Supabase/API calls are never cached here; offline writes go through the Dexie queue.
- * - "warm" message: while online, the app asks for the Today, Buy and Give money pages (and the
- *   scripts they load) to be cached, so a weighing can be entered after the phone is
- *   switched on with no network, even if Buy was never opened before.
- * - "forget-pages" message (logout): every cached page is removed, so the next login
- *   on a shared phone never sees the previous business's farmers.
+ * - Pages: network first, then the kept copy, then /offline.
+ * - "keep-pages" message: the app names the screens a person opens (src/lib/galmee/page-cache.ts); each is fetched and
+ *   kept with its scripts, because moving around by tapping links never loads a whole page.
+ * - "forget-pages" message (log out, another person's login): every kept page is removed.
+ * - Supabase/API calls are never cached here; offline writes go through the offline queue.
+ * Only the header, PRECACHE_PAGES and FOLLOW differ between the Galmee apps.
  */
-const VERSION = "v1";
+/** Pages that must open without a network from the first visit on; the first one is the "no internet" page. */
+const PRECACHE_PAGES = ["/offline"];
+/** Kept screens whose listed records are kept too: { "/": { under: "/jobs/", limit: 12 } }; `also` adds pages under each. */
+const FOLLOW = {};
+
+const VERSION = "v2";
 const SHELL_CACHE = `galmee-shell-${VERSION}`;
 const PAGE_CACHE = `galmee-pages-${VERSION}`;
-const PRECACHE = ["/offline", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png"];
+const PRECACHE = [...PRECACHE_PAGES, "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png"];
+/** Oldest kept screens make room for new ones. */
+const MAX_PAGES = 80;
+/** A record page that was only listed, not opened, is fetched again after an hour at the earliest. */
+const FOLLOW_AGAIN_MS = 60 * 60 * 1000;
+const ASSET_RE = /\/_next\/static\/[^"'()\s?#\\]+/g;
+
+/** Raised on every "forget": a page fetched before it must not be stored after it. */
+let epoch = 0;
+let forgetting = Promise.resolve();
+
+/** The build files a page points at, so its kept copy also works and does not only show. */
+async function cacheAssets(html) {
+  const shell = await caches.open(SHELL_CACHE);
+  await Promise.all(
+    [...new Set(html.match(ASSET_RE) || [])].map(async (path) => {
+      if (await shell.match(path)) return;
+      const res = await fetch(path);
+      if (res.ok) await shell.put(path, res);
+    }),
+  );
+}
+
+async function precacheShell() {
+  const cache = await caches.open(SHELL_CACHE);
+  await cache.addAll(PRECACHE);
+  for (const page of PRECACHE_PAGES) {
+    const res = await cache.match(page);
+    // Best effort: a missing build file must not stop the worker from installing.
+    if (res) await cacheAssets(await res.clone().text()).catch(() => undefined);
+  }
+}
+
+async function storePage(key, res, startedAt) {
+  if (startedAt !== epoch) return;
+  await forgetting;
+  const cache = await caches.open(PAGE_CACHE);
+  await cache.put(key, res);
+  const kept = await cache.keys();
+  await Promise.all(kept.slice(0, Math.max(0, kept.length - MAX_PAGES)).map((k) => cache.delete(k)));
+  // Forgotten while it was being written: take it out again.
+  if (startedAt !== epoch) await caches.delete(PAGE_CACHE);
+}
+
+const isPage = (res) => res.ok && !res.redirected && (res.headers.get("content-type") || "").includes("text/html");
+
+/** The records listed on a kept screen (today's buses, the cars in the yard), so each opens without having been tapped. */
+async function followLinks(path, html) {
+  const rule = FOLLOW[path];
+  // A phone that saves data gets only the screens themselves.
+  if (!rule || (self.navigator && self.navigator.connection && self.navigator.connection.saveData)) return;
+  const id = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
+  const found = [...new Set(html.match(new RegExp(`${rule.under}${id}(?![0-9a-f/-])`, "g")) || [])].slice(0, rule.limit);
+  for (const link of found.flatMap((record) => [record, ...(rule.also || []).map((part) => record + part)])) {
+    const had = await (await caches.open(PAGE_CACHE)).match(link, { ignoreVary: true });
+    const at = had ? Date.parse(had.headers.get("date") || "") : NaN;
+    if (Date.now() - at < FOLLOW_AGAIN_MS) continue;
+    await keepPage(link).catch(() => undefined);
+  }
+}
+
+async function keepPage(path) {
+  const startedAt = epoch;
+  const res = await fetch(path, { credentials: "same-origin" });
+  // Logged out (sent on to /login) or an error page: the copy that is there stays.
+  if (!isPage(res)) return;
+  const html = await res.clone().text();
+  await storePage(path, res, startedAt);
+  await cacheAssets(html);
+  if (startedAt === epoch) await followLinks(path, html);
+}
+
+self.addEventListener("message", (event) => {
+  if (event.origin && event.origin !== self.location.origin) return;
+  const data = event.data || {};
+  if (data.type === "keep-pages" && Array.isArray(data.paths)) {
+    const paths = data.paths.filter((p) => typeof p === "string" && /^\/(?!\/)/.test(p)).slice(0, 10);
+    event.waitUntil(Promise.all(paths.map((p) => keepPage(p).catch(() => undefined))));
+  } else if (data.type === "forget-pages") {
+    epoch += 1;
+    forgetting = caches.delete(PAGE_CACHE).then(() => undefined);
+    event.waitUntil(forgetting);
+  }
+});
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(SHELL_CACHE).then((cache) => cache.addAll(PRECACHE)).then(() => self.skipWaiting()));
+  event.waitUntil(precacheShell().then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (event) => {
@@ -26,45 +113,15 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-const WARM_PATHS = ["/", "/buy", "/pay"];
-/** Pages opened with a query (?done=…, ?farmer=…) fall back to their warmed copy without it. */
-const QUERY_PATHS = ["/buy", "/pay"];
-const ASSET_RE = /\/_next\/static\/[^"'\s)\\]+/g;
-
-/** Content-hashed script and style files referenced by a page, so it can start offline. */
-function staticAssets(html) {
-  return [...new Set(html.match(ASSET_RE) || [])];
-}
-
-async function cacheAssets(html) {
-  const shell = await caches.open(SHELL_CACHE);
-  await Promise.all(
-    staticAssets(html).map(async (path) => {
-      if (await shell.match(path)) return;
-      const res = await fetch(path);
-      if (res.ok) await shell.put(path, res);
-    }),
+/** The kept copy of this address, else of the same screen without its ?query, else the "no internet" page. */
+async function offlinePage(request, url) {
+  return (
+    (await caches.match(request, { ignoreVary: true })) ||
+    (url.search ? await caches.match(url.pathname, { cacheName: PAGE_CACHE, ignoreVary: true }) : undefined) ||
+    (await caches.match(PRECACHE_PAGES[0])) ||
+    Response.error()
   );
 }
-
-async function warm(path) {
-  const res = await fetch(path, { credentials: "same-origin", redirect: "follow" });
-  // Logged out (redirected to /login) or an error page: keep whatever copy is there.
-  if (!res.ok || res.redirected || !(res.headers.get("content-type") || "").includes("text/html")) return;
-  const html = await res.clone().text();
-  await (await caches.open(PAGE_CACHE)).put(path, res);
-  await cacheAssets(html);
-}
-
-self.addEventListener("message", (event) => {
-  if (event.origin && event.origin !== self.location.origin) return;
-  const type = event.data && event.data.type;
-  if (type === "warm") {
-    event.waitUntil(Promise.all(WARM_PATHS.map((p) => warm(p).catch(() => undefined))));
-  } else if (type === "forget-pages") {
-    event.waitUntil(caches.delete(PAGE_CACHE));
-  }
-});
 
 self.addEventListener("fetch", (event) => {
   const { request } = event;
@@ -90,23 +147,14 @@ self.addEventListener("fetch", (event) => {
   }
 
   if (request.mode === "navigate") {
+    const startedAt = epoch;
     event.respondWith(
       fetch(request)
         .then((res) => {
-          if (res.ok && !res.redirected) {
-            const copy = res.clone();
-            caches.open(PAGE_CACHE).then((c) => c.put(request, copy));
-          }
+          if (isPage(res)) event.waitUntil(storePage(request, res.clone(), startedAt).catch(() => undefined));
           return res;
         })
-        // /buy?done=… (after a saved weighing) and /pay?farmer=… fall back to the warmed page.
-        .catch(
-          async () =>
-            (await caches.match(request, { ignoreVary: true })) ||
-            (QUERY_PATHS.includes(url.pathname) ? await caches.match(url.pathname, { cacheName: PAGE_CACHE, ignoreVary: true }) : undefined) ||
-            (await caches.match("/offline")) ||
-            Response.error(),
-        ),
+        .catch(() => offlinePage(request, url)),
     );
   }
 });
