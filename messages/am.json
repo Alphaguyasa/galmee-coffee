@@ -209,7 +209,13 @@
     "phone": "ስልክ (ካለ)",
     "status": "ሁኔታ",
     "seasonLetter": "የወቅት መክፈቻ ደብዳቤ",
-    "settlement": "የወቅት ሂሳብ ማጠቃለያ"
+    "settlement": "የወቅት ሂሳብ ማጠቃለያ",
+    "textTitle": "ሂሳቡን ለገበሬው ላክ",
+    "textFarmer": "ገበሬ፦ {name}፣ {number}",
+    "textCoffee": "ከ{from} ጀምሮ ያስረከቡት ቡና፦ {kg} ኪሎ፣ {amount}",
+    "textSettled": "ሁሉም ሂሳብ ተዘግቷል። እናመሰግናለን!",
+    "textOwes": "ከብድሩ ገና ያልተመለሰ፦ {amount}። ቡናዎን እንጠብቃለን።",
+    "textDue": "ገና የምንከፍልዎ {amount} አለ።"
   },
   "stock": {
     "title": "መጋዘን",

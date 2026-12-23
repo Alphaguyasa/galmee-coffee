@@ -209,7 +209,13 @@
     "phone": "Phone (optional)",
     "status": "Status",
     "seasonLetter": "Season opening letter",
-    "settlement": "Season settlement"
+    "settlement": "Season settlement",
+    "textTitle": "Send the account to the farmer",
+    "textFarmer": "Farmer: {name}, {number}",
+    "textCoffee": "Coffee since {from}: {kg} kg, {amount}",
+    "textSettled": "Everything is settled. Thank you!",
+    "textOwes": "Still open from the loan: {amount}. We look forward to your coffee.",
+    "textDue": "We still have {amount} to pay you."
   },
   "stock": {
     "title": "Warehouse",

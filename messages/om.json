@@ -209,7 +209,13 @@
     "phone": "Bilbila (yoo jiraate)",
     "status": "Haala",
     "seasonLetter": "Xalayaa banaa yeroo",
-    "settlement": "Herrega dhumaa waqtii"
+    "settlement": "Herrega dhumaa waqtii",
+    "textTitle": "Herrega qonnaan bulaaf ergi",
+    "textFarmer": "Qonnaan bulaa: {name}, {number}",
+    "textCoffee": "Buna {from} irraa eegalee: kiiloo {kg}, {amount}",
+    "textSettled": "Herregni hundi xumurameera. Galatoomaa!",
+    "textOwes": "Liqii irraa kan hafe: {amount}. Buna keessan ni eegna.",
+    "textDue": "Kan isiniif kaffallu {amount} hafeera."
   },
   "stock": {
     "title": "Kuusaa",

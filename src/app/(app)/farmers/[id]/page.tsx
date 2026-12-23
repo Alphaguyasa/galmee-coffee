@@ -7,11 +7,13 @@ import { ActionForm } from "@/components/coffee/action-form";
 import { MoneyForm } from "@/components/coffee/money-form";
 import { SelectField } from "@/components/coffee/fields";
 import { Readout } from "@/components/coffee/readout";
+import { TextToFarmer } from "@/components/coffee/text-to-farmer";
 import { RiskStrip } from "@/components/coffee/risk-strip";
 import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { Locale } from "@/i18n/config";
+import { accountSince } from "@/lib/account-text";
 import { farmerRisk, seasonWindow } from "@/lib/advance-risk";
 import { addisToday } from "@/lib/day";
 import { formatEthiopianDate } from "@/lib/ethiopian-date";
@@ -26,20 +28,33 @@ export default async function FarmerPage({ params }: { params: Promise<{ id: str
   const id = idSchema.safeParse(idRaw).data;
   if (!id) notFound();
   const locale = (await getLocale()) as Locale;
-  const [t, tPay, tMethods, tCards, data, card, { profile, userId, tenant }, seasons, rules] = await Promise.all([getTranslations("statement"), getTranslations("pay"), getTranslations("methods"), getTranslations("cards"), getFarmer(id), getFarmerCard(id), getSession(), listSeasons(), getSeasonRules()]);
+  const [t, tReceipt, tPay, tMethods, tCards, data, card, { profile, userId, tenant }, seasons, rules] = await Promise.all([getTranslations("statement"), getTranslations("receipt"), getTranslations("pay"), getTranslations("methods"), getTranslations("cards"), getFarmer(id), getFarmerCard(id), getSession(), listSeasons(), getSeasonRules()]);
   if (!data) notFound();
   const { farmer, balance, lines } = data;
   const today = addisToday();
   const opened = seasons.map((s) => s.opensOn).filter((d) => d <= today).sort().at(-1) ?? null;
+  const season = seasonWindow(today, opened, rules);
   const risk = farmerRisk({
     farmer: { id: farmer.id, no: farmer.no, name: farmer.name, kebele: farmer.kebele, due: balance.due },
     lines,
     today,
-    window: seasonWindow(today, opened, rules),
+    window: season,
     stallDays: rules.quietDays,
   });
   const canManage = profile.role !== "staff";
   const newestFirst = [...lines].reverse();
+  // The account as a text. Off season it is what reminds a farmer of an open loan, or that money waits for him.
+  const sums = accountSince(lines, season.from);
+  const account = [
+    `${tenant.name}, ${formatEthiopianDate(today, locale)}`,
+    t("textFarmer", { name: farmer.name, number: farmerCardNumber(farmer.no) ?? "" }),
+    sums.weighings > 0 ? t("textCoffee", { from: formatEthiopianDate(season.from, locale), kg: formatKg(sums.kg), amount: formatBirr(sums.bought, locale) }) : null,
+    sums.advanced > 0 ? `${t("kindAdvance")}: ${formatBirr(sums.advanced, locale)}` : null,
+    sums.paid > 0 ? `${t("kindPayment")}: ${formatBirr(sums.paid, locale)}` : null,
+    balance.due === 0 ? t("textSettled") : t(balance.due < 0 ? "textOwes" : "textDue", { amount: formatBirr(Math.abs(balance.due), locale) }),
+  ]
+    .filter((l) => l !== null)
+    .join("\n");
 
   return (
     <div className="grid gap-4 print:gap-2">
@@ -52,6 +67,14 @@ export default async function FarmerPage({ params }: { params: Promise<{ id: str
       <Readout label={balance.due < 0 ? t("farmerOwes") : t("paymentDue")} value={formatBirr(Math.abs(balance.due), locale)}>
         {t("formula", { kg: formatKg(balance.kg), bought: formatBirr(balance.bought, locale), advanced: formatBirr(balance.advanced, locale), paid: formatBirr(balance.paid, locale) })}
       </Readout>
+
+      {lines.length > 0 ? (
+        <details className="rounded-md border bg-card px-3 print:hidden">
+          <summary className="flex min-h-12 cursor-pointer items-center font-semibold">{t("textTitle")}</summary>
+          <p className="border-t pt-3 text-sm break-words whitespace-pre-line text-muted-foreground">{account}</p>
+          <TextToFarmer phone={farmer.phone} text={account} lang={locale} smsLabel={tReceipt("sms")} shareLabel={tReceipt("share")} />
+        </details>
+      ) : null}
 
       <section className="grid gap-3 rounded-md border bg-card p-3 print:hidden">
         <h2 className="font-semibold">{t("giveMoney")}</h2>
