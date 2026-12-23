@@ -1,5 +1,6 @@
 "use client";
 
+import { typedNumber } from "@/lib/galmee/typed-number";
 import { useId, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Input } from "@/components/ui/input";
@@ -9,10 +10,7 @@ import { reckonPrice } from "@/lib/lot-price";
 import { formatBirr, formatKg } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
-const read = (typed: string): number | null => {
-  const s = typed.trim().replace(",", ".");
-  return /^\d{1,9}(\.\d{1,2})?$/.test(s) ? Number(s) : null;
-};
+const read = (typed: string): number | null => typedNumber(typed);
 
 /** While a buyer is on the phone: the lowest price for this lot, and what is left at his. Nothing of it is saved. */
 export function LotPrice({ kg, paid, usualLoss }: { kg: number; paid: number; usualLoss: number | null }) {

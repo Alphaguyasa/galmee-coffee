@@ -1,5 +1,6 @@
 "use client";
 
+import { typedNumber } from "@/lib/galmee/typed-number";
 import { useActionState, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Check, CloudOff } from "lucide-react";
@@ -47,10 +48,10 @@ export function PurchaseForm({ farmers, grades, points = [], todays, owner }: { 
   /** Offline (or the request never reached the server): keep the weighing on the phone and start a fresh form. */
   async function keepOnPhone(formData: FormData): Promise<ActionState> {
     if (!farmer || !grade) return { error: "form" };
-    const weighed = Number(formData.get("kg"));
+    const weighed = typedNumber(String(formData.get("kg")), 3) ?? 0;
     await queue.add({
       clientRef, farmer: farmer.id, farmerName: farmer.name, grade: grade.id, gradeName: grade.name,
-      kg: weighed, price: Number(formData.get("price")), moisture: String(formData.get("moisture") ?? ""), day: addisToday(), point: point || undefined,
+      kg: weighed, price: typedNumber(String(formData.get("price"))) ?? 0, moisture: String(formData.get("moisture") ?? ""), day: addisToday(), point: point || undefined,
     });
     setQueued({ name: farmer.name, kg: weighed });
     setClientRef(crypto.randomUUID());
@@ -76,8 +77,8 @@ export function PurchaseForm({ farmers, grades, points = [], todays, owner }: { 
 
   const [state, formAction, pending] = useActionState(submit, undefined);
 
-  const kgValue = Number(kg);
-  const priceValue = Number(price);
+  const kgValue = typedNumber(kg, 3) ?? 0;
+  const priceValue = typedNumber(price) ?? 0;
   const ready = farmer && grade && kgValue > 0 && priceValue > 0;
   const again = farmer && grade && kgValue > 0 && alreadyWeighed({ farmerId: farmer.id, grade: grade.name, kg: kgValue, day: addisToday() }, todays, queue.rows);
 
@@ -137,11 +138,11 @@ export function PurchaseForm({ farmers, grades, points = [], todays, owner }: { 
           <div className="grid grid-cols-2 gap-3">
             <div className="grid gap-2">
               <Label htmlFor="kg">{t("kg")}</Label>
-              <Input id="kg" name="kg" inputMode="decimal" value={kg} onChange={(e) => setKg(e.target.value.replace(",", "."))} readOnly={sacks.length > 0} className="num text-lg read-only:bg-muted" required />
+              <Input id="kg" name="kg" inputMode="decimal" value={kg} onChange={(e) => setKg(e.target.value)} readOnly={sacks.length > 0} className="num text-lg read-only:bg-muted" required />
             </div>
             <div className="grid gap-2">
               <Label htmlFor="price">{t("price")}</Label>
-              <Input id="price" name="price" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value.replace(",", "."))} className="num text-lg" required />
+              <Input id="price" name="price" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} className="num text-lg" required />
             </div>
           </div>
           <SackScale

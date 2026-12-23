@@ -1,5 +1,6 @@
 "use client";
 
+import { typedNumber } from "@/lib/galmee/typed-number";
 import { useState, useSyncExternalStore, useTransition } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
@@ -76,7 +77,7 @@ export function MoneyForm({
   const waiting = farmer ? waitingDue(queue.rows, farmer.id) : 0;
   const due = Math.round((known + waiting) * 100) / 100;
   const kind: Kind = chosenKind ?? (due > 0 ? "payment" : "advance");
-  const value = Number(amount);
+  const value = typedNumber(amount) ?? 0;
   const ready = farmer !== null && value > 0;
 
   function pick(next: PickedFarmer | null) {
@@ -172,7 +173,7 @@ export function MoneyForm({
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="amount">{tForm("amount")}</Label>
-                <Input id="amount" inputMode="decimal" autoComplete="off" value={amount} onChange={(e) => setAmount(e.target.value.replace(",", "."))} className="num text-lg" required />
+                <Input id="amount" inputMode="decimal" autoComplete="off" value={amount} onChange={(e) => setAmount(e.target.value)} className="num text-lg" required />
                 {kind === "payment" && due > 0 && value !== due ? (
                   <Button type="button" variant="outline" onClick={() => setAmount(String(due))}>{t("all", { amount: formatBirr(due, locale) })}</Button>
                 ) : null}

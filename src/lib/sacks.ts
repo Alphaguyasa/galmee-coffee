@@ -1,10 +1,11 @@
+import { typedNumber } from "@/lib/galmee/typed-number";
+
 /** Coffee brought in several sacks: each is weighed with its sack, and the empty sack is taken off every time. */
 
-/** A weight as typed at the scale; a comma counts as a point. Null when it is not a weight. */
+/** A weight as typed at the scale. Null when it is not a weight, or when "1,250" could be a kilo and a bit or a ton. */
 export function weightOf(typed: string): number | null {
-  const s = typed.trim().replace(",", ".");
-  if (!/^\d{1,5}(\.\d{1,3})?$/.test(s)) return null;
-  return Number(s);
+  const kg = typedNumber(typed, 3);
+  return kg !== null && kg < 100_000 && !(typed.includes(",") && kg >= 1000) ? kg : null;
 }
 
 const round = (n: number) => Math.round(n * 100) / 100;

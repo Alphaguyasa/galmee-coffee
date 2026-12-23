@@ -1,4 +1,8 @@
 import { z } from "zod";
+import { plainTyped } from "@/lib/galmee/typed-number";
+
+/** Numbers as people type them: "1,250.50" and "12,5". */
+const typed = <T extends z.ZodType>(number: T) => z.preprocess(plainTyped, number);
 
 export const MIN_PASSWORD = 10;
 
@@ -31,7 +35,7 @@ export function formToObject(formData: FormData, keys: readonly string[]) {
 const uuid = z.string().uuid();
 const optional = (max: number) => z.string().trim().max(max).optional().default("");
 const optionalPhone = z.union([z.literal(""), phoneSchema]);
-const price = z.coerce.number().positive().max(100_000);
+const price = typed(z.coerce.number().positive().max(100_000));
 export const daySchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 export const METHODS = ["cash", "telebirr", "cbe_birr", "bank"] as const;
 export const ADVANCE_KINDS = ["advance", "payment"] as const;
@@ -52,7 +56,7 @@ export const gradeUpdateSchema = z.object({ grade: uuid, name: z.string().trim()
 export const purchaseSchema = z.object({
   farmer: uuid,
   grade: uuid,
-  kg: z.coerce.number().positive().max(100_000),
+  kg: typed(z.coerce.number().positive().max(100_000)),
   price,
   moisture: optional(120),
   day: z.union([z.literal(""), daySchema]).optional().default(""),
@@ -73,7 +77,7 @@ export const SEASON_RULE_KEYS = ["fromMonth", "fromDay", "toMonth", "toDay", "qu
 export const advanceSchema = z.object({
   farmer: uuid,
   kind: z.enum(ADVANCE_KINDS),
-  amount: z.coerce.number().positive().max(100_000_000),
+  amount: typed(z.coerce.number().positive().max(100_000_000)),
   method: z.enum(METHODS),
   note: optional(300),
   /** Empty: today. Money kept on a phone carries the day it was given. */
@@ -88,7 +92,7 @@ export const CASH_KINDS = ["given", "returned"] as const;
 export const cashSchema = z.object({
   user: uuid,
   kind: z.enum(CASH_KINDS),
-  amount: z.coerce.number().positive().max(100_000_000),
+  amount: typed(z.coerce.number().positive().max(100_000_000)),
   note: optional(300),
   clientRef: uuid,
 });
@@ -101,14 +105,14 @@ export const voidSchema = z.object({
 });
 export const lotSchema = z.object({ lot: uuid });
 export const dispatchSchema = z.object({ lot: uuid, to: z.string().trim().min(2).max(120) });
-const typedNumber = (max: number) => z.string().transform((v) => Number(v.replace(/[\s,]/g, ""))).pipe(z.number().positive().max(max));
+const typedNumber = (max: number) => z.string().transform((v) => Number(plainTyped(v))).pipe(z.number().positive().max(max));
 /** What the buyer weighed and paid for a lot that was sent out. */
 export const lotSaleSchema = z.object({ lot: uuid, kg: typedNumber(1_000_000), amount: typedNumber(1_000_000_000) });
 export const cardSchema = z.object({ farmer: uuid });
 export const prepareCardsSchema = z.object({ kebele: z.string().trim().max(80) });
 export const idSchema = uuid;
 
-const perKg = z.coerce.number().min(0).max(100_000);
+const perKg = typed(z.coerce.number().min(0).max(100_000));
 /** A buying season: last season's dates, the bonus and advance ceiling per kg, and the day buying opens again. */
 export const seasonSchema = z
   .object({
