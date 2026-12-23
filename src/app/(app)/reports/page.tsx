@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
-import { ChevronRight, Download } from "lucide-react";
+import { ChevronLeft, ChevronRight, Download } from "lucide-react";
 import { Readout } from "@/components/coffee/readout";
 import { buttonVariants } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import { addisToday } from "@/lib/day";
-import { formatEthiopianDate } from "@/lib/ethiopian-date";
+import { formatEthRange } from "@/lib/galmee/eth-calendar";
 import { formatBirr, formatKg } from "@/lib/money";
-import { periodRange, PERIODS, type Period } from "@/lib/period";
+import { MAX_BACK, periodRange, PERIODS, stepsBack, type Period } from "@/lib/period";
 import { cn } from "@/lib/utils";
 import { periodBreakdown, periodByPoint, periodReport } from "@/server/dal/coffee";
 import { getSession } from "@/server/dal/session";
@@ -28,12 +28,14 @@ async function ExportAll() {
   );
 }
 
-export default async function ReportsPage({ searchParams }: { searchParams: Promise<{ period?: string }> }) {
+export default async function ReportsPage({ searchParams }: { searchParams: Promise<{ period?: string; back?: string }> }) {
   const { profile } = await getSession();
   if (profile.role === "staff") redirect("/");
-  const { period: raw } = await searchParams;
+  const { period: raw, back: rawBack } = await searchParams;
   const period: Period = PERIODS.find((p) => p === raw) ?? "today";
-  const { from, to } = periodRange(period, addisToday());
+  const back = stepsBack(rawBack);
+  const { from, to } = periodRange(period, addisToday(), back);
+  const href = (steps: number) => `/reports?period=${period}${steps ? `&back=${steps}` : ""}`;
   const locale = (await getLocale()) as Locale;
   const [t, report, { clerks, kebeles }, points] = await Promise.all([getTranslations("reports"), periodReport(from, to), periodBreakdown(from, to), periodByPoint(from, to)]);
   const totalKg = report.grades.reduce((sum, g) => sum + g.kg, 0);
@@ -54,7 +56,23 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         <span className="min-w-0 py-2">{t("seasonLink")}</span>
         <ChevronRight aria-hidden className="size-5 shrink-0" />
       </Link>
-      <p className="num text-sm text-muted-foreground">{t("range", { from: formatEthiopianDate(from, locale), to: formatEthiopianDate(to, locale) })}</p>
+      <nav aria-label={t("otherDays")} className="flex items-center justify-between gap-2 rounded-md border bg-card p-1">
+        {back < MAX_BACK ? (
+          <Link href={href(back + 1)} prefetch={false} className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "size-11")} aria-label={t("earlier")}>
+            <ChevronLeft aria-hidden />
+          </Link>
+        ) : (
+          <span className="size-11" aria-hidden />
+        )}
+        <p className="num text-center font-semibold">{formatEthRange(from, to, locale)}</p>
+        {back > 0 ? (
+          <Link href={href(back - 1)} prefetch={false} className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "size-11")} aria-label={t("later")}>
+            <ChevronRight aria-hidden />
+          </Link>
+        ) : (
+          <span className="size-11" aria-hidden />
+        )}
+      </nav>
       <Readout label={t("bought")} value={formatKg(totalKg)} unit="kg">{formatBirr(totalAmount, locale)}</Readout>
 
       {report.grades.length === 0 ? <p className="text-muted-foreground">{t("empty")}</p> : (
@@ -144,7 +162,10 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         <p className="num flex justify-between gap-2"><span>{t("paid")}</span><span>{formatBirr(report.paid, locale)}</span></p>
       </section>
 
-      <a href={`/reports/export?period=${period}`} className={buttonVariants({ variant: "outline" })}>{t("export")}</a>
+      <div className="flex flex-wrap gap-2">
+        <a href={`/reports/book?period=${period}&back=${back}`} download className={cn(buttonVariants({ variant: "outline" }), "h-auto min-h-11 whitespace-normal")}>{t("bookFile")}</a>
+        <a href={`/reports/export?period=${period}&back=${back}`} className={buttonVariants({ variant: "outline" })}>{t("export")}</a>
+      </div>
 
       {profile.role === "owner" ? <ExportAll /> : null}
     </div>

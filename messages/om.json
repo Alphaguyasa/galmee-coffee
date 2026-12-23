@@ -302,11 +302,10 @@
   },
   "reports": {
     "title": "Gabaasa",
-    "today": "Har'a",
-    "week": "Torban kana",
-    "month": "Ji'a Itoophiyaa kana",
+    "today": "Guyyaa",
+    "week": "Torban",
+    "month": "Ji'a",
     "bought": "Buna bitame",
-    "range": "{from} hanga {to}",
     "empty": "Yeroo kana homtuu hin bitamne.",
     "byGrade": "Sadarkaan",
     "line": "Madaallii {count} · Qonnaan bultoota {farmers} · Giddu galeessaan kiiloo tokkoof {price}",
@@ -324,7 +323,11 @@
     "kebeleAdvanced": "Liqii {amount}",
     "byPoint": "Iddoodhaan",
     "noPoint": "Iddoon hin filatamne",
-    "seasonLink": "Waqtii guutuu, torban torbaniin"
+    "seasonLink": "Waqtii guutuu, torban torbaniin",
+    "otherDays": "Guyyoota biroo",
+    "earlier": "Kan duraa",
+    "later": "Kan itti aanu",
+    "bookFile": "Herregduuf (Excel)"
   },
   "letters": {
     "title": "Xalayaawwan banaa yeroo",
@@ -781,5 +784,33 @@
     "noneMoney": "Kan maallaqa eegu hin jiru.",
     "nonePrices": "As qonnaan bulaan hin jiru, ykn gatiin hin guutamne.",
     "noneLoan": "Liqiin banaa hin jiru."
+  },
+  "periodBook": {
+    "days": "Guyyaan",
+    "weighings": "Madaallii",
+    "money": "Maallaqa kenname",
+    "date": "Guyyaa (A.L.A.)",
+    "ethDate": "Guyyaa (A.L.I.)",
+    "count": "Madaallii",
+    "kg": "kg",
+    "bought": "Buna bitame (birrii)",
+    "loans": "Liqii (birrii)",
+    "payments": "Kaffaltii (birrii)",
+    "given": "Maallaqa kenname (birrii)",
+    "total": "Ida'ama",
+    "number": "Lakk. qonnaan bulaa",
+    "farmer": "Qonnaan bulaa",
+    "kebele": "Ganda",
+    "grade": "Sadarkaa",
+    "lot": "Lootii",
+    "price": "Gatii kg tokkoo",
+    "amount": "Hanga (birrii)",
+    "moisture": "Yaadannoo jiidhinaa",
+    "kind": "Maaliif",
+    "method": "Akkaataa kaffaltii",
+    "note": "Yaadannoo",
+    "by": "Kan kenne",
+    "advance": "Liqii",
+    "payment": "Kaffaltii bunaa"
   }
 }

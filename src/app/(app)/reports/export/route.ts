@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { addisToday } from "@/lib/day";
-import { csvCell, periodRange, PERIODS, type Period } from "@/lib/period";
+import { csvCell, periodRange, PERIODS, stepsBack, type Period } from "@/lib/period";
 import { exportPurchases } from "@/server/dal/coffee";
 import { getSession } from "@/server/dal/session";
 
@@ -11,7 +11,7 @@ export async function GET(request: NextRequest) {
   if (profile.role === "staff") return new NextResponse(null, { status: 403 });
   const raw = request.nextUrl.searchParams.get("period");
   const period: Period = PERIODS.find((p) => p === raw) ?? "today";
-  const { from, to } = periodRange(period, addisToday());
+  const { from, to } = periodRange(period, addisToday(), stepsBack(request.nextUrl.searchParams.get("back")));
   const rows = await exportPurchases(from, to);
   const lines = [HEADER.join(","), ...rows.map((r) => [r.day, r.farmerNo, r.farmer, r.kebele, r.grade, r.lot, r.kg, r.price, r.amount, r.moisture].map(csvCell).join(","))];
   // The byte order mark lets Excel read Ethiopic text correctly.

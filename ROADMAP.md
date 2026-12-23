@@ -140,4 +140,6 @@ Out of scope: moisture-meter integrations and quality scoring beyond the free-te
 
 - [x] A page for each lot: the kebeles and farmers the coffee comes from, with kilos and shares, on paper or as an Excel file without prices or phone numbers
 - [x] A delivery note for the driver of a lot: buyer, driver, plate, bags and weight, with room for the weight at arrival and three signatures
-- [x] Messages to farmers from the clerk's own phone, by kebele: money that is waiting, today's prices, loans still open; one tap each, and the list remembers who was written to
+- [x] Messages to farmers from the clerk's own phone, by kebele: money that is waiting, today's prices, advances still open; one tap each, and the list remembers who was written to
+- [x] Reports go back: any earlier day, week or Ethiopian month, not only the current one
+- [x] The days of a report for the accountant as an Excel file: coffee bought beside advances and payments per day, every weighing, and every advance and payment with who gave it

@@ -250,6 +250,23 @@ export async function listDues(): Promise<Record<string, number>> {
   return Object.fromEntries(rows.map((r) => [r.farmer_id, toNumber(r.due)]));
 }
 
+export type MoneyOutDTO = { day: string; farmerNo: number; farmer: string; kind: "advance" | "payment"; amount: number; method: string; note: string; by: string | null };
+
+/** Every loan and payment of these days (both included), oldest first, without what was voided. */
+export async function exportMoney(from: string, to: string): Promise<MoneyOutDTO[]> {
+  const supabase = await db();
+  type Row = { paid_on: string; kind: MoneyOutDTO["kind"]; amount: number | string; method: string; note: string | null; created_by: string; cf_farmers: { name: string; farmer_no: number } };
+  const [rows, people] = await Promise.all([
+    readAll<Row>(
+      (a, b) => supabase.from("cf_advances").select("paid_on, kind, amount, method, note, created_by, cf_farmers(name, farmer_no)").gte("paid_on", from).lte("paid_on", to).is("voided_at", null).order("paid_on").order("created_at").order("id").range(a, b),
+      EXPORT_LIMIT,
+    ),
+    supabase.from("profiles").select("user_id, full_name"),
+  ]);
+  const names = new Map((people.data ?? []).map((p) => [p.user_id, p.full_name]));
+  return rows.map((r) => ({ day: r.paid_on, farmerNo: r.cf_farmers.farmer_no, farmer: r.cf_farmers.name, kind: r.kind, amount: toNumber(r.amount), method: r.method, note: r.note ?? "", by: names.get(r.created_by) ?? null }));
+}
+
 export type DayMoneyDTO = { id: string; farmerId: string; farmer: string; kind: "advance" | "payment"; amount: number; method: string };
 
 /** Money given to farmers on this day, newest first, without what was voided. */

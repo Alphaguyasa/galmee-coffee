@@ -1,21 +1,22 @@
-import { addDays } from "@/lib/day";
-import { parseGregorian, toEthiopian, toGregorian } from "@/lib/ethiopian-date";
+import { dayPeriod, monthPeriod, untilToday, weekPeriod } from "@/lib/galmee/eth-calendar";
 
 export const PERIODS = ["today", "week", "month"] as const;
 export type Period = (typeof PERIODS)[number];
 
-const pad = (n: number) => String(n).padStart(2, "0");
+/** How far back a report goes: three years of months, and as many steps of days and weeks. */
+export const MAX_BACK = 39;
 
-/** Date range for a report: today, the week since Monday, or the current Ethiopian month. */
-export function periodRange(period: Period, today: string): { from: string; to: string } {
-  if (period === "today") return { from: today, to: today };
-  if (period === "week") {
-    const weekday = new Date(`${today}T00:00:00Z`).getUTCDay();
-    return { from: addDays(today, -((weekday + 6) % 7)), to: today };
-  }
-  const et = toEthiopian(parseGregorian(today));
-  const g = toGregorian({ year: et.year, month: et.month, day: 1 });
-  return { from: `${g.year}-${pad(g.month)}-${pad(g.day)}`, to: today };
+/** Steps back from the current day, week or month; anything odd is the current one. */
+export function stepsBack(raw: string | null | undefined): number {
+  const n = Number(raw ?? 0);
+  return Number.isInteger(n) && n > 0 ? Math.min(n, MAX_BACK) : 0;
+}
+
+/** Date range for a report: a day, a week from Monday, or an Ethiopian month, `back` steps before the current one. The current one ends today. */
+export function periodRange(period: Period, today: string, back = 0): { from: string; to: string } {
+  const whole = { today: dayPeriod, week: weekPeriod, month: monthPeriod }[period](today, -back);
+  const { fromDay, toDay } = untilToday(whole, today);
+  return { from: fromDay, to: toDay };
 }
 
 /** Quotes a CSV cell and defuses spreadsheet formulas in names typed by users. */

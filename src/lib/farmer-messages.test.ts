@@ -9,7 +9,7 @@ describe("messages to farmers", () => {
   it("says the prices, the money that waits and the loan that is open", () => {
     expect(farmerMessage("prices", "Bonga Coffee", "en", day, f(7, "Goro", 0), prices)?.text).toBe("Bonga Coffee: today's coffee prices, Tahsas 14, 2019. Red cherry 95.00 birr a kilo, Dry 210.50 birr a kilo. Bring your coffee. Thank you.");
     expect(farmerMessage("money", "Bonga Coffee", "en", day, f(7, "Goro", 1250), prices)?.text).toBe("Bonga Coffee: 1,250.00 birr for your coffee is waiting for you. Come and take it when it suits you. Card no. 7.");
-    expect(farmerMessage("loan", "Bonga Coffee", "en", day, f(7, "Goro", -300), prices)?.text).toBe("Bonga Coffee: 300.00 birr of your loan is still open. Card no. 7. It is taken off when you bring coffee. Thank you.");
+    expect(farmerMessage("loan", "Bonga Coffee", "en", day, f(7, "Goro", -300), prices)?.text).toBe("Bonga Coffee: 300.00 birr of your advance is still open. Card no. 7. It is taken off when you bring coffee. Thank you.");
   });
 
   it("groups by kebele and leaves out who it is not about", () => {

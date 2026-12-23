@@ -302,11 +302,10 @@
   },
   "reports": {
     "title": "ሪፖርት",
-    "today": "ዛሬ",
-    "week": "ይህ ሳምንት",
-    "month": "ይህ የኢትዮጵያ ወር",
+    "today": "ቀን",
+    "week": "ሳምንት",
+    "month": "ወር",
     "bought": "የተገዛ ቡና",
-    "range": "ከ{from} እስከ {to}",
     "empty": "በዚህ ጊዜ ምንም አልተገዛም።",
     "byGrade": "በደረጃ",
     "line": "{count} ሚዛኖች · {farmers} ገበሬዎች · አማካይ በኪሎ {price}",
@@ -324,7 +323,11 @@
     "kebeleAdvanced": "ብድር {amount}",
     "byPoint": "በቦታ",
     "noPoint": "ቦታ አልተመረጠም",
-    "seasonLink": "ሙሉው ወቅት፣ በየሳምንቱ"
+    "seasonLink": "ሙሉው ወቅት፣ በየሳምንቱ",
+    "otherDays": "ሌሎች ቀናት",
+    "earlier": "ወደ ኋላ",
+    "later": "ወደ ፊት",
+    "bookFile": "ለሒሳብ ባለሙያ (Excel)"
   },
   "letters": {
     "title": "የወቅት መክፈቻ ደብዳቤዎች",
@@ -781,5 +784,33 @@
     "noneMoney": "ገንዘብ የሚጠብቅ የለም።",
     "nonePrices": "እዚህ አርሶ አደር የለም፣ ወይም ዋጋ አልተሞላም።",
     "noneLoan": "ያልተዘጋ ብድር የለም።"
+  },
+  "periodBook": {
+    "days": "በቀን",
+    "weighings": "ሚዛኖች",
+    "money": "የተሰጠ ገንዘብ",
+    "date": "ቀን (ጎርጎርዮስ)",
+    "ethDate": "ቀን (ዓ.ም.)",
+    "count": "ሚዛኖች",
+    "kg": "ኪ.ግ.",
+    "bought": "የተገዛ ቡና (ብር)",
+    "loans": "ብድር (ብር)",
+    "payments": "ክፍያ (ብር)",
+    "given": "የተሰጠ ገንዘብ (ብር)",
+    "total": "ድምር",
+    "number": "የአርሶ አደር ቁ.",
+    "farmer": "አርሶ አደር",
+    "kebele": "ቀበሌ",
+    "grade": "ደረጃ",
+    "lot": "ሎት",
+    "price": "የአንድ ኪሎ ዋጋ",
+    "amount": "መጠን (ብር)",
+    "moisture": "የእርጥበት ማስታወሻ",
+    "kind": "ለምን",
+    "method": "የክፍያ መንገድ",
+    "note": "ማስታወሻ",
+    "by": "የሰጠው",
+    "advance": "ብድር",
+    "payment": "የቡና ክፍያ"
   }
 }
