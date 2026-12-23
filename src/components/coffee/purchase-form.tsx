@@ -6,6 +6,7 @@ import { Check, CloudOff } from "lucide-react";
 import { recordPurchaseAction, type ActionState } from "@/actions/coffee";
 import { FarmerPicker, type PickedFarmer } from "@/components/coffee/farmer-picker";
 import { QueuePanel } from "@/components/coffee/queue-panel";
+import { SackScale } from "@/components/coffee/sack-scale";
 import { usePurchaseQueue } from "@/components/coffee/use-purchase-queue";
 import { selectClass } from "@/components/coffee/fields";
 import { usePhonePoint, type PointOption } from "@/components/coffee/use-phone-point";
@@ -35,6 +36,7 @@ export function PurchaseForm({ farmers, grades, points = [], owner }: { farmers:
   const farmer = picked?.farmer ?? null;
   const [grade, setGrade] = useState<GradeOption | null>(grades.length === 1 ? grades[0] : null);
   const [kg, setKg] = useState("");
+  const [sacks, setSacks] = useState<number[]>([]);
   const [price, setPrice] = useState(grades.length === 1 ? String(grades[0].defaultPrice) : "");
 
   /** Offline (or the request never reached the server): keep the weighing on the phone and start a fresh form. */
@@ -49,6 +51,7 @@ export function PurchaseForm({ farmers, grades, points = [], owner }: { farmers:
     setClientRef(crypto.randomUUID());
     setPicked(null);
     setKg("");
+    setSacks([]);
     formRef.current?.reset();
     return undefined;
   }
@@ -127,13 +130,21 @@ export function PurchaseForm({ farmers, grades, points = [], owner }: { farmers:
           <div className="grid grid-cols-2 gap-3">
             <div className="grid gap-2">
               <Label htmlFor="kg">{t("kg")}</Label>
-              <Input id="kg" name="kg" inputMode="decimal" value={kg} onChange={(e) => setKg(e.target.value)} className="num text-lg" required />
+              <Input id="kg" name="kg" inputMode="decimal" value={kg} onChange={(e) => setKg(e.target.value)} readOnly={sacks.length > 0} className="num text-lg read-only:bg-muted" required />
             </div>
             <div className="grid gap-2">
               <Label htmlFor="price">{t("price")}</Label>
               <Input id="price" name="price" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} className="num text-lg" required />
             </div>
           </div>
+          <SackScale
+            tenantId={owner.tenantId}
+            sacks={sacks}
+            onChange={(next, net) => {
+              setSacks(next);
+              setKg(next.length ? String(net) : "");
+            }}
+          />
           <div className="grid gap-2">
             <Label htmlFor="moisture">{t("moisture")}</Label>
             <Input id="moisture" name="moisture" maxLength={120} placeholder={t("moistureHint")} />

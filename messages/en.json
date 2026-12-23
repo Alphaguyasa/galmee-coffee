@@ -642,5 +642,16 @@
     "unsold": "{count, plural, one {# lot not sold yet} other {# lots not sold yet}}",
     "unsoldCost": "Paid to farmers for it",
     "lotsNote": "Only the price paid to farmers is taken off. Transport, labour and drying are not in it."
+  },
+  "sacks": {
+    "title": "Several sacks",
+    "weight": "Sack {no}, weight with the sack (kg)",
+    "add": "Add",
+    "empty": "An empty sack weighs (kg)",
+    "remove": "Remove sack {no}, {kg} kg",
+    "sum": "{count, plural, one {# sack} other {# sacks}}: {gross} kg, less {empty} kg for the sacks = {net} kg",
+    "lighter": "This is not more than an empty sack. Check the weight.",
+    "wrong": "Type the weight in kilos, like 61.5.",
+    "pending": "Add this sack first, or clear the field."
   }
 }

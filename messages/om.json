@@ -642,5 +642,16 @@
     "unsold": "Lootii {count} ammallee hin gurguramne",
     "unsoldCost": "Kanaaf qonnaan bultootaaf kan kaffalame",
     "lotsNote": "Kan hir'ifame gatii qonnaan bultootaaf kaffalame qofa. Geejjibni, humni namaa fi gogsuun keessa hin jiru."
+  },
+  "sacks": {
+    "title": "Keeshaa hedduu",
+    "weight": "Keeshaa {no}, ulfaatina keeshaa wajjin (kg)",
+    "add": "Dabali",
+    "empty": "Keeshaan duwwaan (kg)",
+    "remove": "Keeshaa {no} haqi, kg {kg}",
+    "sum": "Keeshaa {count}: kg {gross}, keeshaaf kg {empty} hir'ifamee = kg {net}",
+    "lighter": "Kun keeshaa duwwaa hin caalu. Ulfaatina isaa mirkaneessi.",
+    "wrong": "Ulfaatina kiiloodhaan barreessi, fakkeenyaaf 61.5.",
+    "pending": "Dura keeshaa kana dabali, ykn iddoo kana duwwaa godhi."
   }
 }
