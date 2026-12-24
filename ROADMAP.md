@@ -155,3 +155,4 @@ Out of scope: moisture-meter integrations and quality scoring beyond the free-te
 - [x] Settlement sheets for a whole kebele in one print job, one farmer to a page, for the last day of the season
 - [x] Cash for the next buying day: what a usual and the biggest of the last days took, what farmers are still owed and what the clerks still hold
 - [x] A proforma for an exporter or a roaster from a lot in the warehouse: kilos and the last price of that grade filled in, VAT, conditions and TIN, on A4 or as a text
+- [ ] A lot weighed again in the warehouse: how much is gone since the book, with day and name, louder when it is more than drying. The screens are ready and appear once the change is in the database

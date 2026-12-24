@@ -835,5 +835,16 @@
     "by": "Kan kenne",
     "advance": "Liqii",
     "payment": "Kaffaltii bunaa"
+  },
+  "lotCount": {
+    "title": "Mankuusaa keessatti deebi'ee kan madaalame",
+    "hint": "Bunni ni goga, keeshaanis ni bada. Lootii kana yeroo yeroodhaan madaali: garaagarummaan galmee waliin jiru guyyaa fi maqaa waliin ni taa'a.",
+    "less": "Deebi'ee madaalame: kg {kg}, galmee irra kg {diff} ({percent}%) xiqqaa",
+    "more": "Deebi'ee madaalame: kg {kg}, galmee irra kg {diff} ({percent}%) caala",
+    "same": "Deebi'ee madaalame: kg {kg}, akkuma galmee",
+    "kg": "Ulfaatina amma (kg, keeshaa malee)",
+    "note": "Yaadannoo (filannoo)",
+    "save": "Ulfaatina kana olkaa'i",
+    "saved": "Olkaa'ameera."
   }
 }

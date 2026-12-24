@@ -3,6 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { MapPin } from "lucide-react";
 import { closeLotAction, dispatchLotAction, recordLotSaleAction } from "@/actions/coffee";
 import { ActionForm } from "@/components/coffee/action-form";
+import { LotCountLine } from "@/components/coffee/lot-count-line";
 import { LotPrice } from "@/components/coffee/lot-price";
 import { Readout } from "@/components/coffee/readout";
 import { BirrInput } from "@/components/galmee/birr-input";
@@ -14,6 +15,7 @@ import { usualLoss } from "@/lib/lot-price";
 import { saleSummary, weightDifference } from "@/lib/lot-sale";
 import { formatBirr, formatKg } from "@/lib/money";
 import { listLots, stockByGrade } from "@/server/dal/coffee";
+import { latestLotCounts } from "@/server/dal/lot-counts";
 import { getSession } from "@/server/dal/session";
 
 function WeightNote({ difference, t }: { difference: number; t: Awaited<ReturnType<typeof getTranslations<"stock">>> }) {
@@ -26,7 +28,7 @@ const SENT_SHOWN = 30;
 export default async function StockPage({ searchParams }: { searchParams: Promise<{ all?: string }> }) {
   const { all } = await searchParams;
   const locale = (await getLocale()) as Locale;
-  const [t, stock, lots, { profile }] = await Promise.all([getTranslations("stock"), stockByGrade(), listLots(), getSession()]);
+  const [t, stock, lots, counts, { profile }] = await Promise.all([getTranslations("stock"), stockByGrade(), listLots(), latestLotCounts(), getSession()]);
   const canManage = profile.role !== "staff";
   const totalKg = stock.reduce((sum, s) => sum + s.kgOnHand, 0);
   const totalCost = stock.reduce((sum, s) => sum + s.costOnHand, 0);
@@ -97,6 +99,7 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
                     <span className="sr-only"> ({lot.code})</span>
                   </Link>
                 ) : null}
+                {lot.status !== "dispatched" && counts.has(lot.id) ? <LotCountLine count={counts.get(lot.id)!} /> : null}
                 {canManage && lot.sale ? (
                   <div className="num grid gap-1 border-t pt-2 text-sm">
                     <p>{t("soldLine", { kg: formatKg(lot.sale.kg), amount: formatBirr(lot.sale.amount, locale), price: formatBirr(lot.sale.pricePerKg, locale) })}</p>

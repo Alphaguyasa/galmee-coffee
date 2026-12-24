@@ -835,5 +835,16 @@
     "by": "Given by",
     "advance": "Advance",
     "payment": "Payment for coffee"
+  },
+  "lotCount": {
+    "title": "Weighed again in the warehouse",
+    "hint": "Coffee dries and sacks go missing. Weigh the lot now and then: the difference to the book is kept with the day and the name.",
+    "less": "Weighed again: {kg} kg, {diff} kg ({percent}%) less than in the book",
+    "more": "Weighed again: {kg} kg, {diff} kg ({percent}%) more than in the book",
+    "same": "Weighed again: {kg} kg, as in the book",
+    "kg": "Weight now (kg, without sacks)",
+    "note": "Note (optional)",
+    "save": "Keep this weight",
+    "saved": "Kept."
   }
 }
