@@ -413,7 +413,8 @@
     "bonusWait": "The bonus can be put on the accounts when the season is over.",
     "bonusHint": "Then it is due like coffee: it stands in every balance, on pay day and on the receipts. A wrong one is taken back on the farmer's page.",
     "bonusSave": "Put the bonus on the accounts",
-    "bonusPay": "To pay day"
+    "bonusPay": "To pay day",
+    "bonusRate": "{rate} for every kilo is right"
   },
   "export": {
     "title": "Keep a copy of everything",

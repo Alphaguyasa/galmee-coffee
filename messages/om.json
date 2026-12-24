@@ -413,7 +413,8 @@
     "bonusWait": "Boonasiin yeroo waqtiin dhumu herrega irra kaa'amuu danda'a.",
     "bonusHint": "Achiin booda akka bunaatti ni kaffalama: haftee, guyyaa kaffaltii fi nagahee irratti ni mul'ata. Kan dogoggoraa fuula qotee bulaa irratti deebi'a.",
     "bonusSave": "Boonasii herrega irra kaa'i",
-    "bonusPay": "Gara guyyaa kaffaltii"
+    "bonusPay": "Gara guyyaa kaffaltii",
+    "bonusRate": "Kiiloo tokkoof {rate} sirrii dha"
   },
   "export": {
     "title": "Garagalcha hundaa qabadhu",

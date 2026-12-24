@@ -76,6 +76,10 @@ export default async function SettlementsPage({ searchParams }: { searchParams: 
                 <p className="text-sm text-muted-foreground">{t("bonusHint")}</p>
                 <ActionForm action={creditBonusAction} submitLabel={t("bonusSave")}>
                   <input type="hidden" name="season" value={season.id} />
+                  <label className="flex min-h-12 cursor-pointer items-center gap-3">
+                    <input type="checkbox" required className="size-5 shrink-0 accent-primary" />
+                    <span className="num">{t("bonusRate", { rate: birr(season.bonus) })}</span>
+                  </label>
                 </ActionForm>
               </>
             ) : null}
