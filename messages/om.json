@@ -638,7 +638,13 @@
     "youHold": "Maallaqa harka keessan jiraachuu qabu: {amount}",
     "youOver": "Maallaqa isiniif galmaa'e caalaa {amount} kaffaltaniittu.",
     "link": "Maallaqa harka hojjettootaa",
-    "showAll": "Walharkaa fuudhinsa hunda agarsiisi"
+    "showAll": "Walharkaa fuudhinsa hunda agarsiisi",
+    "needTitle": "Maallaqa callaa guyyaa bittaa itti aanuuf barbaachisu",
+    "needUsual": "Guyyaa baratamaa kan ba'e",
+    "needMost": "Guyyaa hunda caalaa ba'e",
+    "needOwed": "Qotee bultootaaf ammallee kan hin kaffalamne",
+    "needInHand": "Amma harka hojjettootaa",
+    "needHint": "Guyyoota {count} darban kan qotee bultootaaf maallaqni callaan kennamerraa. Liqiinis ni lakkaa'ama."
   },
   "season": {
     "title": "Waqtii bittaa",

@@ -153,3 +153,4 @@ Out of scope: moisture-meter integrations and quality scoring beyond the free-te
 
 - [x] Receipts, slips, letters, settlements, cards, the price sheet and texts in the farmer's language, whatever the clerk's screen is in; the phone remembers the choice
 - [x] Settlement sheets for a whole kebele in one print job, one farmer to a page, for the last day of the season
+- [x] Cash for the next buying day: what a usual and the biggest of the last days took, what farmers are still owed and what the clerks still hold

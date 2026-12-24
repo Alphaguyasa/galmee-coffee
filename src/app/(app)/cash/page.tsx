@@ -8,11 +8,14 @@ import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { Locale } from "@/i18n/config";
+import { cashNeed } from "@/lib/cash-need";
 import { addisTime, addisToday } from "@/lib/day";
+import { shiftDay } from "@/lib/galmee/eth-calendar";
 import { formatEthiopianDate } from "@/lib/ethiopian-date";
 import { moveStrings } from "@/lib/galmee/cash-moves";
 import { formatBirr } from "@/lib/money";
 import { cn } from "@/lib/utils";
+import { exportMoney, getToPay } from "@/server/dal/coffee";
 import { listCashHeld, listCashMoves } from "@/server/dal/clerk-cash";
 import { getSession } from "@/server/dal/session";
 import { getStaffOverview } from "@/server/dal/staff";
@@ -27,6 +30,10 @@ export default async function CashPage({ searchParams }: { searchParams: Promise
     getTranslations("cash"), getLocale() as Promise<Locale>, listCashMoves(all === "1"), canManage ? getStaffOverview() : null,
   ]);
   const people = staff?.members ?? [];
+  const today = addisToday();
+  // Three weeks are enough for five buying days, also when the scale is open only on market days.
+  const [need, owed] = canManage ? await Promise.all([exportMoney(shiftDay(today, -21), today).then((rows) => cashNeed(rows, today)), getToPay()]) : [null, null];
+  const inHand = held.reduce((cents, h) => cents + Math.max(0, Math.round(h.held * 100)), 0) / 100;
   const names = new Map([...people.map((p) => [p.user_id, p.full_name] as const), ...held.map((h) => [h.userId, h.name] as const)]);
 
   return (
@@ -41,6 +48,21 @@ export default async function CashPage({ searchParams }: { searchParams: Promise
           <HandCoins aria-hidden />
           {moveStrings(locale).link}
         </Link>
+      ) : null}
+
+      {need ? (
+        <section className="grid gap-2 rounded-md border bg-card p-3" aria-labelledby="need">
+          <h2 id="need" className="font-semibold">{t("needTitle")}</h2>
+          <dl className="num grid gap-1">
+            {([["needUsual", need.usual], ["needMost", need.most], ...(owed && owed.amount > 0 ? [["needOwed", owed.amount] as const] : []), ["needInHand", inHand]] as const).map(([key, amount]) => (
+              <div key={key} className="flex items-baseline justify-between gap-3">
+                <dt>{t(key)}</dt>
+                <dd className="font-bold whitespace-nowrap">{formatBirr(amount, locale)}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="text-sm text-muted-foreground">{t("needHint", { count: need.days })}</p>
+        </section>
       ) : null}
 
       {held.length === 0 ? <p className="text-muted-foreground">{t("none")}</p> : (

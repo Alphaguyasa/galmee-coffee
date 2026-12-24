@@ -638,7 +638,13 @@
     "youHold": "Cash you should hold: {amount}",
     "youOver": "You paid out {amount} more than the cash written down for you.",
     "link": "Cash with the clerks",
-    "showAll": "Show all handovers"
+    "showAll": "Show all handovers",
+    "needTitle": "Cash for the next buying day",
+    "needUsual": "Given out on a usual day",
+    "needMost": "Given out on the biggest day",
+    "needOwed": "Farmers are still owed",
+    "needInHand": "With the clerks now",
+    "needHint": "From the last {count} days on which farmers were given cash. Loans count too."
   },
   "season": {
     "title": "The season",
