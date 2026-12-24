@@ -263,6 +263,7 @@ export async function exportMoney(from: string, to: string): Promise<MoneyOutDTO
     ),
     supabase.from("profiles").select("user_id, full_name"),
   ]);
+  // read-ok: only the names beside the figures; a line without one stays right.
   const names = new Map((people.data ?? []).map((p) => [p.user_id, p.full_name]));
   return rows.map((r) => ({ day: r.paid_on, farmerNo: r.cf_farmers.farmer_no, farmer: r.cf_farmers.name, kind: r.kind, amount: toNumber(r.amount), method: r.method, note: r.note ?? "", by: names.get(r.created_by) ?? null }));
 }
