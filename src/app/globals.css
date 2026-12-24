@@ -200,18 +200,24 @@
   }
 }
 
-/* 58 or 80 mm thermal receipt: ReceiptPreview prints alone, everything else hides. */
+/* 58 or 80 mm thermal receipt: ReceiptPreview prints alone, edge to edge. With the margins of the browser a third of a
+   58 mm receipt is lost. The body carries the page, so what follows a receipt stays on the same paper. */
+@page galmee-roll {
+  margin: 0;
+}
 @media print {
-  body:has(.receipt-58) > *:not(:has(.receipt-58)),
-  body:has(.receipt-80) > *:not(:has(.receipt-80)) {
+  body:has(.receipt-paper, .receipt-80) > *:not(:has(.receipt-paper, .receipt-80)) {
     display: none !important;
   }
-  .receipt-58,
+  body:has(.receipt-paper, .receipt-80) {
+    page: galmee-roll;
+  }
+  .receipt-paper,
   .receipt-80 {
     margin: 0;
     border: 0;
-    padding: 2mm;
-    max-width: none;
+    padding: 2mm 3mm;
+    max-width: 100%;
     color: #000;
     background: #fff;
   }
