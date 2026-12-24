@@ -786,7 +786,10 @@
     "receiver": "Received by",
     "signed": "name, signature, date",
     "permit": "This paper does not replace the transport permit of the coffee authority.",
-    "oneDay": "Weighed {day}"
+    "oneDay": "Weighed {day}",
+    "offerLine": "{grade}, lot {code} (kg)",
+    "offerHint": "The price is what the last lot of this grade brought for a kilo. Change it as you like: the buyer sees only this paper.",
+    "offerKilo": "{grade} (1 kg)"
   },
   "farmerMessages": {
     "back": "Farmers",

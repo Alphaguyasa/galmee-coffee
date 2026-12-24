@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
-import { ChevronLeft, Download, MapPin } from "lucide-react";
+import { ChevronLeft, Download, FileText, MapPin } from "lucide-react";
 import { z } from "zod";
 import { DeliveryNote } from "@/components/coffee/delivery-note";
 import { PrintButton } from "@/components/coffee/print-button";
@@ -10,6 +10,7 @@ import { buttonVariants } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import { addisToday } from "@/lib/day";
 import { formatEthiopianDate } from "@/lib/ethiopian-date";
+import { proformaStrings } from "@/lib/galmee/proforma";
 import { formatKg } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { getLot } from "@/server/dal/coffee";
@@ -19,7 +20,7 @@ import { getSession } from "@/server/dal/session";
 export default async function LotPage({ params }: { params: Promise<{ id: string }> }) {
   const id = z.uuid().safeParse((await params).id);
   if (!id.success) notFound();
-  const [{ tenant }, lot, t, locale] = await Promise.all([getSession(), getLot(id.data), getTranslations("lotPage"), getLocale() as Promise<Locale>]);
+  const [{ tenant, profile }, lot, t, locale] = await Promise.all([getSession(), getLot(id.data), getTranslations("lotPage"), getLocale() as Promise<Locale>]);
   if (!lot) notFound();
   const { origin } = lot;
   const day = (d: string) => formatEthiopianDate(d, locale);
@@ -108,6 +109,12 @@ export default async function LotPage({ params }: { params: Promise<{ id: string
           </>
         )}
       </div>
+      {profile.role !== "staff" && lot.status !== "dispatched" ? (
+        <Link href={`/proforma?lot=${lot.id}`} prefetch={false} className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-auto min-h-12 justify-self-start bg-card whitespace-normal print:hidden")}>
+          <FileText aria-hidden />
+          {proformaStrings(locale).title}
+        </Link>
+      ) : null}
       {origin.farmers.length > 0 ? (
         <DeliveryNote business={tenant.name} lot={{ code: lot.code, grade: lot.grade, kg: formatKg(origin.kg) }} date={day(addisToday())} dispatchedTo={lot.dispatchedTo} kebeles={origin.kebeles.slice(0, 4).map((k) => k.kebele).join(", ") + (origin.kebeles.length > 4 ? " …" : "")} />
       ) : null}

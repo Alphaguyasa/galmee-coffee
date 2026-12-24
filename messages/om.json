@@ -786,7 +786,10 @@
     "receiver": "Kan fudhate",
     "signed": "maqaa, mallattoo, guyyaa",
     "permit": "Waraqaan kun hayyama geejjibaa abbaa taayitaa bunaa bakka hin bu'u.",
-    "oneDay": "Kan madaalame {day}"
+    "oneDay": "Kan madaalame {day}",
+    "offerLine": "{grade}, lootii {code} (kg)",
+    "offerHint": "Gatiin kun kan lootiin sadarkaa kanaa inni dhumaa kiiloo tokkotti gurgurame dha. Akka barbaaddanitti jijjiiraa: bitataan waraqaa kana qofa arga.",
+    "offerKilo": "{grade} (kg 1)"
   },
   "farmerMessages": {
     "back": "Qonnaan bultoota",
