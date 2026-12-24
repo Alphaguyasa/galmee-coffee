@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { syncPlotAction } from "@/actions/plots";
 import { syncMoneyAction, syncPurchaseAction } from "@/actions/coffee";
 import { idbQueueStore } from "@/lib/offline/purchase-queue-db";
 import {
@@ -17,7 +18,9 @@ import {
 
 /** Sends one queued row; a lost login, or a business that may not record right now, waits like a lost network, so nothing is marked failed by mistake. */
 async function send(row: QueuedRow): Promise<SendResult> {
-  const result = row.type === "money"
+  const result = row.type === "plot"
+    ? await syncPlotAction({ farmer: row.farmer, lat: row.lat, lng: row.lng, hectares: row.hectares, name: row.name, accuracy: row.accuracy, clientRef: row.clientRef })
+    : row.type === "money"
     ? await syncMoneyAction({ farmer: row.farmer, kind: row.kind, amount: row.amount, method: row.method, note: row.note, day: row.day, clientRef: row.clientRef })
     : await syncPurchaseAction({ farmer: row.farmer, grade: row.grade, kg: row.kg, price: row.price, moisture: row.moisture, day: row.day, clientRef: row.clientRef, point: row.point ?? "" });
   if (result.ok) return { ok: true };

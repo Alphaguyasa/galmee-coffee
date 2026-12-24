@@ -879,7 +879,8 @@
     "lotTitle": "Bakka bunni itti biqile",
     "lotLine": "Qotee bultoota {all} keessaa maasiin {have} beekama, kiiloo keessaa {percent}%.",
     "file": "Maasiiwwan faayilaan (GeoJSON)",
-    "fileHint": "Sirna bitaa ofiitiif: maqaa, ganda, bakka fi bal'ina maasii hundaa. Gatii fi bilbila hin qabu. Kan hafan fuula qotee bulaa irratti dabali."
+    "fileHint": "Sirna bitaa ofiitiif: maqaa, ganda, bakka fi bal'ina maasii hundaa. Gatii fi bilbila hin qabu. Kan hafan fuula qotee bulaa irratti dabali.",
+    "kept": "Bilbila kana irra taa'eera. Neetworkiin yoo deebi'u ni ergama."
   },
   "quiet": {
     "back": "Qotee bultoota",
@@ -887,7 +888,7 @@
     "compared": "{from} – {to}, {beforeFrom} – {beforeTo} waliin",
     "none": "Kan waqtii darbe buna fidan keessaa kan hafe hin jiru.",
     "missing": "Kiiloo waqtii darbe irraa hir'ate",
-    "count": "Qotee bultoota {count}, {gone} hanga ammaatti homaa hin fidne",
+    "count": "Qotee bultoota {count}{gone, plural, =0 {} other {, # hanga ammaatti homaa hin fidne}}",
     "write": "Barreessiif",
     "nothing": "Waqtii darbe kg {before}, hanga ammaatti homaa",
     "less": "Waqtii darbe kg {before}, amma kg {now}",

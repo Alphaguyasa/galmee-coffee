@@ -879,7 +879,8 @@
     "lotTitle": "Where the coffee grew",
     "lotLine": "Fields known for {have} of {all} farmers, {percent}% of the kilos.",
     "file": "Fields as a file (GeoJSON)",
-    "fileHint": "For the buyer's own system: name, kebele, place and size of each field. No prices and no phone numbers. Add missing fields on the farmer's page."
+    "fileHint": "For the buyer's own system: name, kebele, place and size of each field. No prices and no phone numbers. Add missing fields on the farmer's page.",
+    "kept": "Kept on this phone. It is sent when the network is back."
   },
   "quiet": {
     "back": "Farmers",
@@ -887,7 +888,7 @@
     "compared": "{from} – {to}, against {beforeFrom} – {beforeTo}",
     "none": "Nobody who brought coffee last season stays away.",
     "missing": "Kilos missing against last season",
-    "count": "{count, plural, one {# farmer} other {# farmers}}, {gone} of them brought nothing yet",
+    "count": "{count, plural, one {# farmer} other {# farmers}}{gone, plural, =0 {} other {, # of them brought nothing yet}}",
     "write": "Write to them",
     "nothing": "Last season {before} kg, nothing yet",
     "less": "Last season {before} kg, now {now} kg",

@@ -1,5 +1,5 @@
-import { addPlotAction, removePlotAction } from "@/actions/plots";
-import { PlotPlace } from "@/components/coffee/plot-place";
+import { removePlotAction } from "@/actions/plots";
+import { PlotForm } from "@/components/coffee/plot-form";
 import { PaperLang } from "@/components/coffee/paper-lang";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -121,13 +121,7 @@ export default async function FarmerPage({ params }: { params: Promise<{ id: str
                 ))}
               </ul>
             ) : null}
-            <ActionForm clearOnDone action={addPlotAction} submitLabel={tPlots("save")} doneLabel={tPlots("saved")} className="grid gap-3">
-              <input type="hidden" name="farmer" value={farmer.id} />
-              <PlotPlace />
-              <div className="grid gap-2"><Label htmlFor="plot-ha">{tPlots("hectares")}</Label><Input id="plot-ha" name="hectares" inputMode="decimal" autoComplete="off" className="num" aria-describedby="plot-ha-hint" /></div>
-              <p id="plot-ha-hint" className="-mt-1 text-sm text-muted-foreground">{tPlots("hectaresHint")}</p>
-              <div className="grid gap-2"><Label htmlFor="plot-name">{tPlots("name")}</Label><Input id="plot-name" name="name" autoComplete="off" maxLength={60} /></div>
-            </ActionForm>
+            <PlotForm farmer={{ id: farmer.id, name: farmer.name }} owner={{ userId, tenantId: tenant.id }} />
           </div>
         </details>
       ) : null}

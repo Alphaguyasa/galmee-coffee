@@ -139,5 +139,9 @@ describe("waitingDue", () => {
     await store.put({ ...store.rows.get("refused")!, status: "failed", error: "overpayment" });
     expect(waitingDue(await rowsFor(store, A), "f")).toBe(507.95);
     expect(waitingDue([], "f")).toBe(0);
+    // A field is no money.
+    const { clientRef, userId, tenantId, farmer, farmerName, day } = row("field");
+    await enqueue(store, { type: "plot", clientRef, userId, tenantId, farmer, farmerName, day, lat: 7.1, lng: 38.5, hectares: 2, name: "", accuracy: null });
+    expect(waitingDue(await rowsFor(store, A), "f")).toBe(507.95);
   });
 });

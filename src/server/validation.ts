@@ -117,6 +117,7 @@ export const plotSchema = z.object({
   accuracy: z.union([z.literal("").transform(() => null), z.coerce.number().int().min(0).max(100_000)]),
   clientRef: uuid,
 });
+export const keptPlotSchema = z.object({ farmer: uuid, lat: z.number(), lng: z.number(), hectares: z.number().positive().max(1000).nullable(), name: z.string().trim().max(60), accuracy: z.number().int().min(0).max(100_000).nullable(), clientRef: uuid });
 export const removePlotSchema = z.object({ farmer: uuid, plot: uuid });
 /** A lot weighed again; an empty floor is an answer too. */
 export const lotCountSchema = z.object({ lot: uuid, kg: typed(z.coerce.number().min(0).max(1_000_000)), note: z.string().trim().max(200), clientRef: uuid });

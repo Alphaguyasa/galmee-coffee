@@ -5,6 +5,7 @@ import { SyncStatus } from "@/components/galmee/sync-status";
 import { Button } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import type { QueuedRow } from "@/lib/offline/purchase-queue";
+import { placeText } from "@/lib/plots";
 import { formatBirr, formatKg, previewAmount } from "@/lib/money";
 
 /** Weighings and money kept on this phone: the waiting count, and each refused one with retry or discard. */
@@ -21,6 +22,7 @@ export function QueuePanel({
 }) {
   const t = useTranslations("queue");
   const tMoney = useTranslations("statement");
+  const tPlots = useTranslations("plots");
   const tErrors = useTranslations("errors");
   const locale = useLocale() as Locale;
   const waiting = rows.filter((r) => r.status === "pending");
@@ -42,7 +44,9 @@ export function QueuePanel({
             <li key={r.clientRef} className="grid gap-2 rounded-md border border-destructive/40 p-2">
               <p className="font-semibold">{r.farmerName}</p>
               <p className="num text-sm text-muted-foreground">
-                {r.type === "money"
+                {r.type === "plot"
+                  ? `${tPlots("field")} · ${placeText(r)}`
+                  : r.type === "money"
                   ? `${tMoney(r.kind === "payment" ? "kindPayment" : "kindAdvance")} · ${formatBirr(r.amount, locale)}`
                   : `${formatKg(r.kg)} kg · ${r.gradeName} · ${formatBirr(previewAmount(r.kg, r.price), locale)}`}
               </p>

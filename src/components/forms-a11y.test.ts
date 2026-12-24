@@ -18,6 +18,7 @@ import { PurchaseForm } from "./coffee/purchase-form";
 
 // Forms post to server actions and use the app router; the check only renders them.
 vi.mock("@/actions/coffee", () => ({ addFarmerAction: async () => undefined, updateFarmerAction: async () => undefined, recordPurchaseAction: async () => undefined, syncPurchaseAction: async () => undefined, recordAdvanceAction: async () => undefined, voidEntryAction: async () => undefined, closeLotAction: async () => undefined, dispatchLotAction: async () => undefined, addGradeAction: async () => undefined, updateGradeAction: async () => undefined, addSeasonAction: async () => undefined, updateSeasonAction: async () => undefined, importFarmersAction: async () => undefined }));
+vi.mock("@/actions/plots", () => ({ addPlotAction: async () => undefined, syncPlotAction: async () => ({ ok: true }) }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push() {}, refresh() {}, replace() {} }), usePathname: () => "/" }));
 
 const MESSAGES = { en, am, om } as const;

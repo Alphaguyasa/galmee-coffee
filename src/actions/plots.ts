@@ -4,8 +4,8 @@ import { revalidatePath } from "next/cache";
 import type { ActionState } from "@/actions/coffee";
 import { readPlace } from "@/lib/plots";
 import { addPlot, removePlot } from "@/server/dal/plots";
-import { getSession } from "@/server/dal/session";
-import { formToObject, plotSchema, removePlotSchema } from "@/server/validation";
+import { getSession, getUserId } from "@/server/dal/session";
+import { formToObject, keptPlotSchema, plotSchema, removePlotSchema } from "@/server/validation";
 
 export async function addPlotAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   await getSession();
@@ -18,6 +18,17 @@ export async function addPlotAction(_prev: ActionState, formData: FormData): Pro
   if (!result.ok) return { error: result.error };
   revalidatePath(`/farmers/${rest.farmer}`);
   return { done: true };
+}
+
+/** A field that waited on the phone. */
+export async function syncPlotAction(input: Record<string, unknown>): Promise<{ ok: true } | { ok: false; error: string }> {
+  if (!(await getUserId())) return { ok: false, error: "not_logged_in" };
+  const parsed = keptPlotSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "form" };
+  const result = await addPlot(parsed.data);
+  if (!result.ok) return { ok: false, error: result.error };
+  revalidatePath(`/farmers/${parsed.data.farmer}`);
+  return { ok: true };
 }
 
 export async function removePlotAction(_prev: ActionState, formData: FormData): Promise<ActionState> {

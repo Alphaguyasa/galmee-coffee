@@ -1,5 +1,5 @@
 /**
- * Offline queue for weighings and money given to farmers: the sync rules, kept free of IndexedDB so they
+ * Offline queue for weighings, money given to farmers and their fields: the sync rules, kept free of IndexedDB so they
  * can be tested. The Dexie store implements `QueueStore`.
  *
  * Rules:
@@ -50,7 +50,10 @@ export type QueuedMoney = QueuedBase & {
   note: string;
 };
 
-export type QueuedRow = QueuedPurchase | QueuedMoney;
+/** A field of a farmer, found by the phone where there is no network. */
+export type QueuedPlot = QueuedBase & { type: "plot"; lat: number; lng: number; hectares: number | null; name: string; accuracy: number | null };
+
+export type QueuedRow = QueuedPurchase | QueuedMoney | QueuedPlot;
 
 type Fresh<T> = T extends QueuedRow ? Omit<T, "status" | "attempts" | "createdAt"> : never;
 /** A row as the form hands it over, before the queue stamps it. */
@@ -143,6 +146,6 @@ export async function discard(store: QueueStore, owner: QueueOwner, clientRef: s
 export function waitingDue(rows: readonly QueuedRow[], farmer: string): number {
   const cents = rows
     .filter((r) => r.farmer === farmer && r.status === "pending")
-    .reduce((sum, r) => sum + (r.type === "money" ? -Math.round(r.amount * 100) : Math.round((Math.round(r.kg * 100) * Math.round(r.price * 100)) / 100)), 0);
+    .reduce((sum, r) => sum + (r.type === "plot" ? 0 : r.type === "money" ? -Math.round(r.amount * 100) : Math.round((Math.round(r.kg * 100) * Math.round(r.price * 100)) / 100)), 0);
   return cents / 100;
 }

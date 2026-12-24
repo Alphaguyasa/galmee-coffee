@@ -156,5 +156,5 @@ Out of scope: moisture-meter integrations and quality scoring beyond the free-te
 - [x] Cash for the next buying day: what a usual and the biggest of the last days took, what farmers are still owed and what the clerks still hold
 - [x] A proforma for an exporter or a roaster from a lot in the warehouse: kilos and the last price of that grade filled in, VAT, conditions and TIN, on A4 or as a text
 - [ ] A lot weighed again in the warehouse: how much is gone since the book, with day and name, louder when it is more than drying. The screens are ready and appear once the change is in the database
-- [ ] The fields of a farmer: found by the phone in the field or typed, and for each lot how much of the coffee has a known field, with a GeoJSON file for buyers who sell to Europe. The screens are ready and appear once the change is in the database
+- [ ] The fields of a farmer: found by the phone in the field, also without a network, or typed, and for each lot how much of the coffee has a known field, with a GeoJSON file for buyers who sell to Europe. The screens are ready and appear once the change is in the database
 - [x] Who stays away this season: farmers who brought coffee last season and little or nothing until the same day of this one, the biggest gap first, to call or to write to
