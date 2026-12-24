@@ -159,3 +159,4 @@ Out of scope: moisture-meter integrations and quality scoring beyond the free-te
 - [ ] The fields of a farmer: found by the phone in the field, also without a network, or typed, and for each lot how much of the coffee has a known field, with a GeoJSON file for buyers who sell to Europe. The screens are ready and appear once the change is in the database
 - [x] Who stays away this season: farmers who brought coffee last season and little or nothing until the same day of this one, the biggest gap first, to call or to write to
 - [ ] The season's bonus paid out like coffee: put on every account in one go when the season is over, then due on pay day, in balances and on receipts; a wrong one is taken back with a reason. The screens are ready and appear once the change is in the database
+- [x] What waits on the phone goes out even when the network comes back in the middle of a failing try, and is tried again every half minute while the phone believes it is online

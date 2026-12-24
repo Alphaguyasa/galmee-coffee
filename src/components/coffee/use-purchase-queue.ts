@@ -28,14 +28,18 @@ async function send(row: QueuedRow): Promise<SendResult> {
   return { ok: false, network: false, error: result.error };
 }
 
+const RETRY_MS = 30_000;
+
 /**
  * The weighings and money this login has waiting on this phone. Syncs on mount, when the
- * phone comes back online, and after every new row.
+ * phone comes back online, after every new row, and every half minute while something waits.
  */
 export function usePurchaseQueue(owner: QueueOwner) {
   const [rows, setRows] = useState<QueuedRow[]>([]);
   const [syncing, setSyncing] = useState(false);
   const running = useRef(false);
+  /** Asked for while one was running, for example the network coming back during a try that is about to fail. */
+  const again = useRef(false);
   const { userId, tenantId } = owner;
 
   const refresh = useCallback(async () => {
@@ -47,11 +51,17 @@ export function usePurchaseQueue(owner: QueueOwner) {
   }, [userId, tenantId]);
 
   const sync = useCallback(async () => {
-    if (running.current || !navigator.onLine) return refresh();
+    if (running.current || !navigator.onLine) {
+      again.current = running.current;
+      return refresh();
+    }
     running.current = true;
     setSyncing(true);
     try {
-      await syncQueue(idbQueueStore, { userId, tenantId }, send);
+      do {
+        again.current = false;
+        await syncQueue(idbQueueStore, { userId, tenantId }, send);
+      } while (again.current);
     } catch {
       // Store errors leave the rows where they are for the next try.
     } finally {
@@ -67,6 +77,14 @@ export function usePurchaseQueue(owner: QueueOwner) {
     window.addEventListener("online", onOnline);
     return () => window.removeEventListener("online", onOnline);
   }, [sync]);
+
+  // The phone may say it has a network while nothing gets through, and nobody tells when it does: look again now and then.
+  const waiting = !syncing && rows.some((r) => r.status === "pending");
+  useEffect(() => {
+    if (!waiting) return;
+    const timer = setInterval(() => void sync(), RETRY_MS);
+    return () => clearInterval(timer);
+  }, [waiting, sync]);
 
   const add = useCallback(
     async (row: NewRowOfLogin) => {
