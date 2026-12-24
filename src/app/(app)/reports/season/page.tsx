@@ -6,6 +6,7 @@ import { Readout } from "@/components/coffee/readout";
 import type { Locale } from "@/i18n/config";
 import { addisToday } from "@/lib/day";
 import { formatEthiopianDate } from "@/lib/ethiopian-date";
+import { moveStrings } from "@/lib/galmee/cash-moves";
 import { formatBirr, formatKg } from "@/lib/money";
 import { changePercent, sumGrades, weekLines } from "@/lib/season-report";
 import { cn } from "@/lib/utils";
@@ -21,6 +22,9 @@ export default async function SeasonPage({ searchParams }: { searchParams: Promi
   const [report, t, tr, locale] = await Promise.all([getSeasonReport(addisToday(), last), getTranslations("season"), getTranslations("reports"), getLocale() as Promise<Locale>]);
   const { window, grades, before, lots } = report;
   const grade = grades.find((g) => g.gradeId === query.grade)?.gradeId;
+  const moves = moveStrings(locale);
+  // All expenses of the season stand against the lots sold so far; the lots still in the store have yet to earn theirs.
+  const afterExpenses = (Math.round(lots.margin * 100) - Math.round(report.expenses.total * 100)) / 100;
   const birr = (n: number) => formatBirr(n, locale);
   const date = (d: string) => formatEthiopianDate(d, locale, { withEra: false });
   const all = sumGrades(grades);
@@ -136,6 +140,14 @@ export default async function SeasonPage({ searchParams }: { searchParams: Promi
         {facts([[tr("advanced"), birr(report.advanced)], [tr("paid"), birr(report.paid)]])}
       </section>
 
+      <section className="grid gap-2 rounded-md border bg-card p-3" aria-labelledby="expenses">
+        <h2 id="expenses" className="font-semibold">{t("expenses")}</h2>
+        {report.expenses.kinds.length === 0
+          ? <p className="text-sm text-muted-foreground">{t("noExpenses")}</p>
+          : facts([...report.expenses.kinds.map((k): [string, string] => [moves.categories[k.category], birr(k.amount)]), [moves.total, birr(report.expenses.total)]])}
+        <Link href="/money-out" className="inline-flex min-h-11 w-fit items-center text-sm font-semibold text-primary underline underline-offset-4">{t("addExpense")}</Link>
+      </section>
+
       {lots.sold + lots.unsold > 0 ? (
         <section className="grid gap-2 rounded-md border bg-card p-3" aria-labelledby="lots">
           <h2 id="lots" className="font-semibold">{t("lots")}</h2>
@@ -145,6 +157,7 @@ export default async function SeasonPage({ searchParams }: { searchParams: Promi
                   [t("sold", { count: lots.sold }), `${formatKg(lots.soldKg)} kg`],
                   [t("received"), birr(lots.soldAmount)],
                   [t(lots.margin < 0 ? "loss" : "left"), birr(Math.abs(lots.margin))],
+                  ...(report.expenses.total > 0 ? [[t(afterExpenses < 0 ? "lossAfterExpenses" : "leftAfterExpenses"), birr(Math.abs(afterExpenses))]] : []),
                 ] as [string, string][])
               : []),
             ...(lots.unsold > 0
@@ -154,7 +167,7 @@ export default async function SeasonPage({ searchParams }: { searchParams: Promi
                 ] as [string, string][])
               : []),
           ])}
-          <p className="text-sm text-muted-foreground">{t("lotsNote")}</p>
+          <p className="text-sm text-muted-foreground">{t(report.expenses.total > 0 ? "lotsNoteExpenses" : "lotsNote")}</p>
         </section>
       ) : null}
     </div>

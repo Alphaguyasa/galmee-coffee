@@ -1,13 +1,16 @@
 import Link from "next/link";
+import { HandCoins } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { recordCashAction, voidCashAction } from "@/actions/coffee";
 import { ActionForm } from "@/components/coffee/action-form";
 import { SelectField } from "@/components/coffee/fields";
+import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { Locale } from "@/i18n/config";
 import { addisTime, addisToday } from "@/lib/day";
 import { formatEthiopianDate } from "@/lib/ethiopian-date";
+import { moveStrings } from "@/lib/galmee/cash-moves";
 import { formatBirr } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { listCashHeld, listCashMoves } from "@/server/dal/clerk-cash";
@@ -32,6 +35,13 @@ export default async function CashPage({ searchParams }: { searchParams: Promise
         <h1 className="text-[1.5625rem] leading-tight font-bold">{t(canManage ? "title" : "myTitle")}</h1>
         {canManage ? <p className="text-sm text-muted-foreground">{t("intro")}</p> : null}
       </div>
+
+      {canManage ? (
+        <Link href="/money-out" className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-auto min-h-12 justify-self-start bg-card whitespace-normal")}>
+          <HandCoins aria-hidden />
+          {moveStrings(locale).link}
+        </Link>
+      ) : null}
 
       {held.length === 0 ? <p className="text-muted-foreground">{t("none")}</p> : (
         <ul className="grid gap-2">

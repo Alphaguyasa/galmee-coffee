@@ -143,3 +143,8 @@ Out of scope: moisture-meter integrations and quality scoring beyond the free-te
 - [x] Messages to farmers from the clerk's own phone, by kebele: money that is waiting, today's prices, advances still open; one tap each, and the list remembers who was written to
 - [x] Reports go back: any earlier day, week or Ethiopian month, not only the current one
 - [x] The days of a report for the accountant as an Excel file: coffee bought beside advances and payments per day, every weighing, and every advance and payment with who gave it
+
+## M-drawer: expenses, and what a season really leaves
+
+- [x] Expenses (transport, wages, sacks, rent and others), what the owner took, what went to the bank and change put in are written down when they happen; a wrong one is struck out with a reason (owner and managers); in the Excel export
+- [x] The season report takes the expenses off what the sold lots left, by kind of expense

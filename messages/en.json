@@ -657,7 +657,13 @@
     "loss": "Loss after paying the farmers",
     "unsold": "{count, plural, one {# lot not sold yet} other {# lots not sold yet}}",
     "unsoldCost": "Paid to farmers for it",
-    "lotsNote": "Only the price paid to farmers is taken off. Transport, labour and drying are not in it."
+    "lotsNote": "Only the price paid to farmers is taken off. Transport, labour and drying are not in it.",
+    "expenses": "Expenses of this season",
+    "noExpenses": "Nothing written down yet. Transport, labour, sacks and rent belong here, so the report can say what the season really left.",
+    "addExpense": "Write down an expense",
+    "leftAfterExpenses": "Left after the expenses too",
+    "lossAfterExpenses": "Loss after the expenses",
+    "lotsNoteExpenses": "All expenses written down this season are taken off, also those for coffee that is not sold yet."
   },
   "sacks": {
     "title": "Sacks, and what is taken off",

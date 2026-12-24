@@ -657,7 +657,13 @@
     "loss": "Qonnaan bultootaaf kaffalamee booda kasaaraa",
     "unsold": "Lootii {count} ammallee hin gurguramne",
     "unsoldCost": "Kanaaf qonnaan bultootaaf kan kaffalame",
-    "lotsNote": "Kan hir'ifame gatii qonnaan bultootaaf kaffalame qofa. Geejjibni, humni namaa fi gogsuun keessa hin jiru."
+    "lotsNote": "Kan hir'ifame gatii qonnaan bultootaaf kaffalame qofa. Geejjibni, humni namaa fi gogsuun keessa hin jiru.",
+    "expenses": "Baasii waqtii kanaa",
+    "noExpenses": "Ammaaf homtuu hin barreeffamne. Waqtichi dhugumaan maal akka hambise beekuuf geejjiba, humna namaa, keeshaa fi kiraa asitti barreessaa.",
+    "addExpense": "Baasii barreessi",
+    "leftAfterExpenses": "Baasii boodas kan hafe",
+    "lossAfterExpenses": "Baasii booda kasaaraa",
+    "lotsNoteExpenses": "Baasiin waqtii kana barreeffame hundi hir'ifameera, kan buna ammaaf hin gurguramnees dabalatee."
   },
   "sacks": {
     "title": "Keeshaa fi kan hir'ifamu",
