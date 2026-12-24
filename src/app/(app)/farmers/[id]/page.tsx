@@ -1,3 +1,5 @@
+import { addPlotAction, removePlotAction } from "@/actions/plots";
+import { PlotPlace } from "@/components/coffee/plot-place";
 import { PaperLang } from "@/components/coffee/paper-lang";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -14,6 +16,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { Locale } from "@/i18n/config";
+import { placeText } from "@/lib/plots";
 import { getPaperLocale } from "@/lib/paper-locale";
 import { accountSince } from "@/lib/account-text";
 import { farmerRisk, seasonWindow } from "@/lib/advance-risk";
@@ -22,6 +25,7 @@ import { formatEthiopianDate } from "@/lib/ethiopian-date";
 import { farmerCardNumber } from "@/lib/galmee/farmer-card";
 import { formatBirr, formatKg } from "@/lib/money";
 import { getFarmer, getFarmerCard, listSeasons, getSeasonRules } from "@/server/dal/coffee";
+import { listPlots } from "@/server/dal/plots";
 import { getSession } from "@/server/dal/session";
 import { idSchema } from "@/server/validation";
 
@@ -47,7 +51,7 @@ export default async function FarmerPage({ params }: { params: Promise<{ id: str
   const newestFirst = [...lines].reverse();
   // The account as a text. Off season it is what reminds a farmer of an open loan, or that money waits for him.
   const sums = accountSince(lines, season.from);
-  const paperLang = await getPaperLocale();
+  const [plots, tPlots, paperLang] = await Promise.all([listPlots([farmer.id]), getTranslations("plots"), getPaperLocale()]);
   const p = await getTranslations({ locale: paperLang, namespace: "statement" });
   const account = [
     `${tenant.name}, ${formatEthiopianDate(today, paperLang)}`,
@@ -90,6 +94,43 @@ export default async function FarmerPage({ params }: { params: Promise<{ id: str
           owner={{ userId, tenantId: tenant.id }}
         />
       </section>
+
+      {plots ? (
+        <details className="rounded-md border bg-card px-3 print:hidden">
+          <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-3 font-semibold">
+            <span>{tPlots("title")}</span>
+            <span className="num text-sm font-normal text-muted-foreground">{plots.length > 0 ? tPlots("count", { count: plots.length }) : tPlots("none")}</span>
+          </summary>
+          <div className="grid gap-3 border-t py-3">
+            <p className="text-sm text-muted-foreground">{tPlots("hint")}</p>
+            {plots.length > 0 ? (
+              <ul className="divide-y border-y">
+                {plots.map((x) => (
+                  <li key={x.id} className="grid gap-1 py-2">
+                    <span className="font-medium break-words">{[x.name, x.hectares === null ? null : tPlots("size", { ha: formatKg(x.hectares) })].filter(Boolean).join(" · ") || tPlots("field")}</span>
+                    <a href={`https://www.openstreetmap.org/?mlat=${x.lat}&mlon=${x.lng}#map=16/${x.lat}/${x.lng}`} target="_blank" rel="noopener noreferrer" className="num inline-flex min-h-11 w-fit items-center text-sm text-primary underline underline-offset-4">
+                      {placeText(x)}
+                    </a>
+                    {canManage ? (
+                      <ActionForm action={removePlotAction} submitLabel={tPlots("remove")} variant="outline">
+                        <input type="hidden" name="farmer" value={farmer.id} />
+                        <input type="hidden" name="plot" value={x.id} />
+                      </ActionForm>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            <ActionForm clearOnDone action={addPlotAction} submitLabel={tPlots("save")} doneLabel={tPlots("saved")} className="grid gap-3">
+              <input type="hidden" name="farmer" value={farmer.id} />
+              <PlotPlace />
+              <div className="grid gap-2"><Label htmlFor="plot-ha">{tPlots("hectares")}</Label><Input id="plot-ha" name="hectares" inputMode="decimal" autoComplete="off" className="num" aria-describedby="plot-ha-hint" /></div>
+              <p id="plot-ha-hint" className="-mt-1 text-sm text-muted-foreground">{tPlots("hectaresHint")}</p>
+              <div className="grid gap-2"><Label htmlFor="plot-name">{tPlots("name")}</Label><Input id="plot-name" name="name" autoComplete="off" maxLength={60} /></div>
+            </ActionForm>
+          </div>
+        </details>
+      ) : null}
 
       <section className="grid gap-2">
         <h2 className="font-semibold">{t("lines")}</h2>

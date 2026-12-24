@@ -108,6 +108,16 @@ export const dispatchSchema = z.object({ lot: uuid, to: z.string().trim().min(2)
 const typedNumber = (max: number) => z.string().transform((v) => Number(plainTyped(v))).pipe(z.number().positive().max(max));
 /** What the buyer weighed and paid for a lot that was sent out. */
 export const lotSaleSchema = z.object({ lot: uuid, kg: typedNumber(1_000_000), amount: typedNumber(1_000_000_000) });
+/** `place` is read by `readPlace`; `accuracy` is what the phone said about it. */
+export const plotSchema = z.object({
+  farmer: uuid,
+  place: z.string().trim().max(60),
+  hectares: z.union([z.literal("").transform(() => null), typed(z.coerce.number().positive().max(1000))]),
+  name: z.string().trim().max(60),
+  accuracy: z.union([z.literal("").transform(() => null), z.coerce.number().int().min(0).max(100_000)]),
+  clientRef: uuid,
+});
+export const removePlotSchema = z.object({ farmer: uuid, plot: uuid });
 /** A lot weighed again; an empty floor is an answer too. */
 export const lotCountSchema = z.object({ lot: uuid, kg: typed(z.coerce.number().min(0).max(1_000_000)), note: z.string().trim().max(200), clientRef: uuid });
 export const cardSchema = z.object({ farmer: uuid });

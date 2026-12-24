@@ -100,7 +100,11 @@
     "offline": "No internet. Nothing was sent, and what you typed is still here. Try again when the connection is back.",
     "person_not_found": "Choose someone who works here.",
     "cash_not_found": "That entry was not found.",
-    "unsure": "The connection broke before an answer came. What you typed is still here, but it may already be saved: look at the list before you send it again."
+    "unsure": "The connection broke before an answer came. What you typed is still here, but it may already be saved: look at the list before you send it again.",
+    "bad_place": "Write the place like 7.061234, 38.476543. It has to be in Ethiopia.",
+    "bad_size": "Write the size in hectares, for example 0.75.",
+    "too_many_plots": "A farmer can have at most 20 fields.",
+    "plot_not_found": "This field was not found."
   },
   "methods": {
     "cash": "Cash",
@@ -846,5 +850,31 @@
     "note": "Note (optional)",
     "save": "Keep this weight",
     "saved": "Kept."
+  },
+  "plots": {
+    "title": "Fields",
+    "count": "{count, plural, one {# field} other {# fields}}",
+    "none": "none yet",
+    "hint": "Buyers who sell to Europe ask where the coffee grows. Stand in the field and let the phone find the place. Ask the farmer first: the place goes to the buyer with the lot.",
+    "size": "{ha} ha",
+    "field": "Field",
+    "remove": "Take this field out",
+    "save": "Add the field",
+    "saved": "Added.",
+    "hectares": "Size in hectares (optional)",
+    "hectaresHint": "A field larger than 4 hectares needs its outline for Europe; a single point is not enough there.",
+    "name": "Name of the field (optional)",
+    "place": "Place (latitude, longitude)",
+    "find": "Use the place where I am",
+    "looking": "Looking for the place…",
+    "denied": "The phone may not use its place. Allow it in the settings of the browser, or type the place.",
+    "failed": "The place was not found. Go outside, wait a moment and try again, or type it.",
+    "exactly": "Found, within {m} metres.",
+    "roughly": "Found, but only within {m} metres. Wait outside a moment and try again.",
+    "notHere": "This is not a place in Ethiopia. Write it like 7.061234, 38.476543.",
+    "lotTitle": "Where the coffee grew",
+    "lotLine": "Fields known for {have} of {all} farmers, {percent}% of the kilos.",
+    "file": "Fields as a file (GeoJSON)",
+    "fileHint": "For the buyer's own system: name, kebele, place and size of each field. No prices and no phone numbers. Add missing fields on the farmer's page."
   }
 }

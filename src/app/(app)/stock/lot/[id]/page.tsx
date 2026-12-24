@@ -19,6 +19,8 @@ import { proformaStrings } from "@/lib/galmee/proforma";
 import { formatKg } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { getLot } from "@/server/dal/coffee";
+import { plotCover } from "@/lib/plots";
+import { listPlots } from "@/server/dal/plots";
 import { listLotCounts } from "@/server/dal/lot-counts";
 import { getSession } from "@/server/dal/session";
 
@@ -29,6 +31,8 @@ export default async function LotPage({ params }: { params: Promise<{ id: string
   const [{ tenant, profile }, lot, counts, t, tCount, locale] = await Promise.all([getSession(), getLot(id.data), listLotCounts(id.data), getTranslations("lotPage"), getTranslations("lotCount"), getLocale() as Promise<Locale>]);
   if (!lot) notFound();
   const { origin } = lot;
+  const [plots, tPlots] = await Promise.all([profile.role === "staff" ? null : listPlots(origin.farmers.map((f) => f.farmerId)), getTranslations("plots")]);
+  const cover = plots && origin.farmers.length > 0 ? plotCover(origin.farmers, plots) : null;
   const day = (d: string) => formatEthiopianDate(d, locale);
   const th = "py-2 pl-3 text-right font-medium first:pl-0 first:text-left";
   const td = "num py-2 pl-3 text-right first:pl-0 first:text-left";
@@ -115,6 +119,19 @@ export default async function LotPage({ params }: { params: Promise<{ id: string
           </>
         )}
       </div>
+      {cover ? (
+        <section className="grid gap-2 rounded-md border bg-card p-3 print:hidden" aria-labelledby="fields">
+          <h2 id="fields" className="font-semibold">{tPlots("lotTitle")}</h2>
+          <p className="num text-sm">{tPlots("lotLine", { have: cover.withPlot, all: cover.farmers, percent: cover.percent })}</p>
+          {cover.withPlot > 0 ? (
+            <a href={`/stock/lot/${lot.id}/places`} download className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-auto min-h-12 justify-self-start whitespace-normal")}>
+              <Download aria-hidden />
+              {tPlots("file")}
+            </a>
+          ) : null}
+          <p className="text-sm text-muted-foreground">{tPlots("fileHint")}</p>
+        </section>
+      ) : null}
       {counts && (counts.length > 0 || lot.status !== "dispatched") ? (
         <section className="grid gap-3 rounded-md border bg-card p-3 print:hidden" aria-labelledby="counts">
           <div className="grid gap-1">

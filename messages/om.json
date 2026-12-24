@@ -100,7 +100,11 @@
     "offline": "Interneetiin hin jiru. Wanti ergame hin jiru; kan barreessitan asuma jira. Yeroo walitti hidhamni deebi'u irra deebi'aa yaalaa.",
     "person_not_found": "Nama asitti hojjetu filadhu.",
     "cash_not_found": "Galmeen sun hin argamne.",
-    "unsure": "Deebiin osoo hin dhufin walitti hidhamni cite. Kan barreessitan asuma jira, garuu olkaa'amee ta'uu danda'a: osoo irra deebitanii hin ergin tarree ilaalaa."
+    "unsure": "Deebiin osoo hin dhufin walitti hidhamni cite. Kan barreessitan asuma jira, garuu olkaa'amee ta'uu danda'a: osoo irra deebitanii hin ergin tarree ilaalaa.",
+    "bad_place": "Bakka akka 7.061234, 38.476543 barreessi. Itoophiyaa keessa ta'uu qaba.",
+    "bad_size": "Bal'ina hektaaraan barreessi, fakkeenyaaf 0.75.",
+    "too_many_plots": "Qotee bulaan tokko maasii 20 ol qabaachuu hin danda'u.",
+    "plot_not_found": "Maasiin kun hin argamne."
   },
   "methods": {
     "cash": "Maallaqa callaa",
@@ -846,5 +850,31 @@
     "note": "Yaadannoo (filannoo)",
     "save": "Ulfaatina kana olkaa'i",
     "saved": "Olkaa'ameera."
+  },
+  "plots": {
+    "title": "Maasiiwwan",
+    "count": "Maasii {count}",
+    "none": "ammallee hin jiru",
+    "hint": "Bittoonni gara Awurooppaatti gurguran bakka bunni itti biqile gaafatu. Maasii keessa dhaabbadhuutii bilbilli bakka sana haa barbaadu. Dura qotee bulaa gaafadhu: bakki kun lootii waliin bitaaf kennama.",
+    "size": "hektaara {ha}",
+    "field": "Maasii",
+    "remove": "Maasii kana baasi",
+    "save": "Maasii dabali",
+    "saved": "Dabalameera.",
+    "hectares": "Bal'ina hektaaraan (filannoo)",
+    "hectaresHint": "Maasiin hektaara 4 caalu Awurooppaaf daangaan isaa safaramuu qaba; tuqaan tokko qofti hin gahu.",
+    "name": "Maqaa maasii (filannoo)",
+    "place": "Bakka (laatitiyuudii, loonjitiyuudii)",
+    "find": "Bakka ani jiru fayyadami",
+    "looking": "Bakka barbaadaa jira…",
+    "denied": "Bilbilli bakka fayyadamuuf hin hayyamamne. Qindaa'ina biraawzarii keessatti hayyami, ykn bakka barreessi.",
+    "failed": "Bakki hin argamne. Gara alaatti ba'ii xiqqoo eegii irra deebi'i, ykn barreessi.",
+    "exactly": "Argameera, meetira {m} keessatti.",
+    "roughly": "Argameera, garuu meetira {m} keessatti qofa. Ala xiqqoo turiitii irra deebi'i.",
+    "notHere": "Kun bakka Itoophiyaa keessa jiru miti. Akkanatti barreessi: 7.061234, 38.476543.",
+    "lotTitle": "Bakka bunni itti biqile",
+    "lotLine": "Qotee bultoota {all} keessaa maasiin {have} beekama, kiiloo keessaa {percent}%.",
+    "file": "Maasiiwwan faayilaan (GeoJSON)",
+    "fileHint": "Sirna bitaa ofiitiif: maqaa, ganda, bakka fi bal'ina maasii hundaa. Gatii fi bilbila hin qabu. Kan hafan fuula qotee bulaa irratti dabali."
   }
 }
