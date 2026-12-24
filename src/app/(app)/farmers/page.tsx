@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
-import { MessageSquareText, Search, Users } from "lucide-react";
+import { MessageSquareText, Search, Users, UserSearch } from "lucide-react";
 import { addFarmerAction } from "@/actions/coffee";
 import { EmptyState } from "@/components/galmee/empty-state";
 import { ListRow, ListSheet } from "@/components/galmee/list-row";
@@ -45,6 +45,12 @@ export default async function FarmersPage({ searchParams }: { searchParams: Prom
         <MessageSquareText className="size-4 shrink-0" aria-hidden />
         {tm("link")}
       </Link>
+      {profile.role === "staff" ? null : (
+        <Link href="/farmers/quiet" prefetch={false} className="inline-flex min-h-11 items-center gap-2 justify-self-start text-sm font-semibold text-primary underline underline-offset-4">
+          <UserSearch className="size-4 shrink-0" aria-hidden />
+          {t("quiet")}
+        </Link>
+      )}
 
       {owed.farmers > 0 || toPay ? (
         <Link href={toPay ? "/farmers" : "/farmers?show=to-pay"} prefetch={false} className="grid min-h-14 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-md border bg-card px-3 py-2">

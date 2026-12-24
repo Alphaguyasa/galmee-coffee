@@ -184,7 +184,8 @@
     "showToPay": "See whom to pay",
     "showEveryone": "Show everyone",
     "nobodyToPay": "Every farmer has been paid.",
-    "payDay": "Pay many farmers at once"
+    "payDay": "Pay many farmers at once",
+    "quiet": "Who stays away this season"
   },
   "statement": {
     "back": "All farmers",
@@ -810,7 +811,10 @@
     "loanIntro": "Farmers whose advance is not covered by coffee yet. A friendly word, not a demand.",
     "noneMoney": "Nobody is waiting for money.",
     "nonePrices": "No farmer here, or no price in Setup.",
-    "noneLoan": "No advance is open."
+    "noneLoan": "No advance is open.",
+    "come": "Stays away",
+    "comeIntro": "Farmers who brought coffee last season and little or nothing in this one. Once a month is enough.",
+    "noneCome": "Nobody stays away."
   },
   "periodBook": {
     "days": "By day",
@@ -876,5 +880,18 @@
     "lotLine": "Fields known for {have} of {all} farmers, {percent}% of the kilos.",
     "file": "Fields as a file (GeoJSON)",
     "fileHint": "For the buyer's own system: name, kebele, place and size of each field. No prices and no phone numbers. Add missing fields on the farmer's page."
+  },
+  "quiet": {
+    "back": "Farmers",
+    "title": "Who stays away this season",
+    "compared": "{from} – {to}, against {beforeFrom} – {beforeTo}",
+    "none": "Nobody who brought coffee last season stays away.",
+    "missing": "Kilos missing against last season",
+    "count": "{count, plural, one {# farmer} other {# farmers}}, {gone} of them brought nothing yet",
+    "write": "Write to them",
+    "nothing": "Last season {before} kg, nothing yet",
+    "less": "Last season {before} kg, now {now} kg",
+    "call": "Call {name}",
+    "showAll": "Show all {count}"
   }
 }

@@ -184,7 +184,8 @@
     "showToPay": "Warra kaffalamuufii qabu ilaali",
     "showEveryone": "Hunda agarsiisi",
     "nobodyToPay": "Qonnaan bultoonni hundi kaffalamaniiru.",
-    "payDay": "Qonnaan bultoota hedduu al tokkotti kaffali"
+    "payDay": "Qonnaan bultoota hedduu al tokkotti kaffali",
+    "quiet": "Kan waqtii kana hafan"
   },
   "statement": {
     "back": "Qonnaan bultoota hunda",
@@ -810,7 +811,10 @@
     "loanIntro": "Qonnaan bultoota liqiin isaanii ammaaf bunaan hin uffifamne. Yaadachiisa michummaa ti malee gaaffii miti.",
     "noneMoney": "Kan maallaqa eegu hin jiru.",
     "nonePrices": "As qonnaan bulaan hin jiru, ykn gatiin hin guutamne.",
-    "noneLoan": "Liqiin banaa hin jiru."
+    "noneLoan": "Liqiin banaa hin jiru.",
+    "come": "Kan hafan",
+    "comeIntro": "Qotee bultoota waqtii darbe buna fidanii waqtii kana xiqqoo ykn homaa hin fidne. Ji'atti al tokko ni gaha.",
+    "noneCome": "Kan hafe hin jiru."
   },
   "periodBook": {
     "days": "Guyyaan",
@@ -876,5 +880,18 @@
     "lotLine": "Qotee bultoota {all} keessaa maasiin {have} beekama, kiiloo keessaa {percent}%.",
     "file": "Maasiiwwan faayilaan (GeoJSON)",
     "fileHint": "Sirna bitaa ofiitiif: maqaa, ganda, bakka fi bal'ina maasii hundaa. Gatii fi bilbila hin qabu. Kan hafan fuula qotee bulaa irratti dabali."
+  },
+  "quiet": {
+    "back": "Qotee bultoota",
+    "title": "Kan waqtii kana hafan",
+    "compared": "{from} – {to}, {beforeFrom} – {beforeTo} waliin",
+    "none": "Kan waqtii darbe buna fidan keessaa kan hafe hin jiru.",
+    "missing": "Kiiloo waqtii darbe irraa hir'ate",
+    "count": "Qotee bultoota {count}, {gone} hanga ammaatti homaa hin fidne",
+    "write": "Barreessiif",
+    "nothing": "Waqtii darbe kg {before}, hanga ammaatti homaa",
+    "less": "Waqtii darbe kg {before}, amma kg {now}",
+    "call": "{name}f bilbili",
+    "showAll": "Hunda {count} agarsiisi"
   }
 }

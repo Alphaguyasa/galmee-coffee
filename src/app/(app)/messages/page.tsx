@@ -7,23 +7,27 @@ import { buttonVariants } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import { addisToday } from "@/lib/day";
 import { ABOUT, farmerGroups, MESSAGE_LANGS, type About } from "@/lib/farmer-messages";
+import { getPaperLocale } from "@/lib/paper-locale";
 import { cn } from "@/lib/utils";
 import { listGrades, searchFarmers } from "@/server/dal/coffee";
+import { getQuietFarmers } from "@/server/dal/season-report";
 import { getSession } from "@/server/dal/session";
 
 const LANG_NAMES = { am: "አማርኛ", om: "Afaan Oromoo", en: "English" } as const;
-const INTRO = { money: "moneyIntro", prices: "pricesIntro", loan: "loanIntro" } as const;
-const NONE = { money: "noneMoney", prices: "nonePrices", loan: "noneLoan" } as const;
+const INTRO = { money: "moneyIntro", prices: "pricesIntro", loan: "loanIntro", come: "comeIntro" } as const;
+const NONE = { money: "noneMoney", prices: "nonePrices", loan: "noneLoan", come: "noneCome" } as const;
 
 /** Written and ready, sent from the clerk's own phone one tap at a time. Open loans are for the owner and managers. */
 export default async function FarmerMessagesPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const [sp, { tenant, profile, userId }, { rows }, grades, t, locale] = await Promise.all([searchParams, getSession(), searchFarmers("", true), listGrades(true), getTranslations("farmerMessages"), getLocale() as Promise<Locale>]);
-  const topics = ABOUT.filter((a) => a !== "loan" || profile.role !== "staff");
+  const [sp, { tenant, profile, userId }, { rows }, grades, t, locale, paperLang] = await Promise.all([searchParams, getSession(), searchFarmers("", true), listGrades(true), getTranslations("farmerMessages"), getLocale() as Promise<Locale>, getPaperLocale()]);
+  const topics = ABOUT.filter((a) => (a !== "loan" && a !== "come") || profile.role !== "staff");
   const about: About = topics.find((a) => a === sp.about) ?? "money";
-  const lang = MESSAGE_LANGS.find((l) => l === sp.lang) ?? locale;
+  const lang = MESSAGE_LANGS.find((l) => l === sp.lang) ?? paperLang;
   const today = addisToday();
   const prices = grades.filter((g) => g.defaultPrice > 0).map((g) => ({ name: g.name, price: g.defaultPrice }));
-  const groups = farmerGroups(about, tenant.name, lang, today, rows.filter((f) => f.active), prices);
+  const quiet = about === "come" ? new Set((await getQuietFarmers(today)).rows.map((f) => f.id)) : null;
+  const people = quiet ? rows.filter((f) => quiet.has(f.id)) : rows;
+  const groups = farmerGroups(about, tenant.name, lang, today, people.filter((f) => f.active), prices);
   // The prices go to everybody, so one kebele at a time; the other lists are short.
   const kebeles = about === "prices" ? groups.map((g) => g.title) : [];
   const kebele = kebeles.find((k) => k === sp.kebele) ?? kebeles[0];
