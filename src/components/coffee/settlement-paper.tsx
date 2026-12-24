@@ -51,9 +51,10 @@ export async function SettlementPaper({ business, farmer, lines, season, lang }:
       <dl className="num grid gap-1 rounded-md border p-3">
         {s.opening !== 0 ? row(s.opening > 0 ? t("openingOwed") : t("openingOwes"), birr(Math.abs(s.opening))) : null}
         {row(t("bought", { kg: formatKg(s.kg) }), birr(s.bought))}
+        {s.earlierBonus > 0 ? row(t("earlierBonus"), birr(s.earlierBonus)) : null}
         {s.advanced > 0 ? row(t("advanced"), `−${birr(s.advanced)}`) : null}
         {s.paid > 0 ? row(t("paid"), `−${birr(s.paid)}`) : null}
-        {season.bonus > 0 ? row(t("bonus", { rate: birr(season.bonus) }), birr(s.bonus)) : null}
+        {s.bonus > 0 ? row(t("bonus", { rate: birr(season.bonus) }), birr(s.bonus)) : null}
         {row(s.toSettle >= 0 ? t("toPay") : t("farmerOwes"), birr(Math.abs(s.toSettle)), true)}
       </dl>
 

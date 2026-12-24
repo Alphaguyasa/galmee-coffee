@@ -57,6 +57,7 @@ export default async function FarmerPage({ params }: { params: Promise<{ id: str
     `${tenant.name}, ${formatEthiopianDate(today, paperLang)}`,
     p("textFarmer", { name: farmer.name, number: farmerCardNumber(farmer.no) ?? "" }),
     sums.weighings > 0 ? p("textCoffee", { from: formatEthiopianDate(season.from, paperLang), kg: formatKg(sums.kg), amount: formatBirr(sums.bought, paperLang) }) : null,
+    sums.bonus > 0 ? `${p("bonusWord")}: ${formatBirr(sums.bonus, paperLang)}` : null,
     sums.advanced > 0 ? `${p("kindAdvance")}: ${formatBirr(sums.advanced, paperLang)}` : null,
     sums.paid > 0 ? `${p("kindPayment")}: ${formatBirr(sums.paid, paperLang)}` : null,
     balance.due === 0 ? p("textSettled") : p(balance.due < 0 ? "textOwes" : "textDue", { amount: formatBirr(Math.abs(balance.due), paperLang) }),
@@ -74,6 +75,7 @@ export default async function FarmerPage({ params }: { params: Promise<{ id: str
 
       <Readout label={balance.due < 0 ? t("farmerOwes") : t("paymentDue")} value={formatBirr(Math.abs(balance.due), locale)}>
         {t("formula", { kg: formatKg(balance.kg), bought: formatBirr(balance.bought, locale), advanced: formatBirr(balance.advanced, locale), paid: formatBirr(balance.paid, locale) })}
+        {balance.bonus > 0 ? ` + ${t("bonusPart", { amount: formatBirr(balance.bonus, locale) })}` : ""}
       </Readout>
 
       {lines.length > 0 ? (
@@ -133,13 +135,14 @@ export default async function FarmerPage({ params }: { params: Promise<{ id: str
         ) : (
           <ul className="divide-y rounded-md border bg-card">
             {newestFirst.map((l) => {
-              const title = l.entry === "purchase" ? l.label : t(l.entry === "advance" ? "kindAdvance" : "kindPayment");
+              const adds = l.entry === "purchase" || l.entry === "bonus";
+              const title = l.entry === "purchase" ? l.label : l.entry === "bonus" ? t("kindBonus", { season: l.label ?? "" }) : t(l.entry === "advance" ? "kindAdvance" : "kindPayment");
               return (
                 <li key={l.id} className={`grid gap-1 px-3 py-2 ${l.voided ? "bg-muted/50" : ""}`}>
                   <div className="flex items-baseline justify-between gap-2">
                     <span className={`min-w-0 font-semibold ${l.voided ? "line-through" : ""}`}>{title}</span>
                     <span className={`num shrink-0 font-semibold ${l.voided ? "line-through" : ""}`}>
-                      {l.entry === "purchase" ? `+${formatBirr(l.credit, locale)}` : `−${formatBirr(l.debit, locale)}`}
+                      {adds ? `+${formatBirr(l.credit, locale)}` : `−${formatBirr(l.debit, locale)}`}
                     </span>
                   </div>
                   <div className="num flex items-baseline justify-between gap-2 text-sm text-muted-foreground">
@@ -148,12 +151,12 @@ export default async function FarmerPage({ params }: { params: Promise<{ id: str
                       {l.kg !== null && l.price !== null ? ` · ${formatKg(l.kg)} kg × ${formatBirr(l.price, locale)}` : ""}
                       {l.method ? ` · ${tMethods(l.method)}` : ""}
                       {l.moisture ? ` · ${l.moisture}` : ""}
-                      {l.entry !== "purchase" && l.label ? ` · ${l.label}` : ""}
+                      {!adds && l.label ? ` · ${l.label}` : ""}
                     </span>
                     <span className="shrink-0">{l.voided ? t("voided") : formatBirr(l.balance, locale)}</span>
                   </div>
                   {l.voided && l.voidReason ? <p className="text-sm">{t("voidedBecause", { reason: l.voidReason })}</p> : null}
-                  {l.entry !== "purchase" && !l.voided ? (
+                  {!adds && !l.voided ? (
                     <Link href={`/pay/slip/${l.id}`} prefetch={false} className="justify-self-start py-1 text-sm text-primary underline underline-offset-4 print:hidden">{tPay("printSlip")}</Link>
                   ) : null}
                   {canManage && !l.voided ? (

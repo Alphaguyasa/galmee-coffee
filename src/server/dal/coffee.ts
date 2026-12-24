@@ -28,11 +28,11 @@ const toNumber = (v: unknown) => Number(v ?? 0);
 export type GradeDTO = { id: string; code: string; name: string; defaultPrice: number; active: boolean };
 export type FarmerDTO = { id: string; no: number; name: string; kebele: string; phone: string | null; active: boolean };
 export type FarmerRowDTO = FarmerDTO & { due: number; kg: number };
-export type BalanceDTO = { kg: number; bought: number; advanced: number; paid: number; due: number };
+export type BalanceDTO = { kg: number; bought: number; advanced: number; paid: number; due: number; /** Season bonuses put on the account. */ bonus: number };
 export type StatementLineDTO = {
   id: string;
   day: string;
-  entry: "purchase" | "advance" | "payment";
+  entry: "purchase" | "advance" | "payment" | "bonus";
   label: string | null;
   kg: number | null;
   price: number | null;
@@ -153,10 +153,12 @@ export async function getFarmer(id: string): Promise<{ farmer: FarmerDTO; balanc
   if (farmerRes.error || balanceRes.error || linesRes.error) throw new Error("load farmer");
   if (!farmerRes.data) return null;
   const b = (balanceRes.data ?? {}) as Record<string, unknown>;
+  // What is due beyond coffee, loans and payments is bonus; the view has its own column for it only in newer databases.
+  const bonus = Math.round((toNumber(b.due) - toNumber(b.bought) + toNumber(b.advanced) + toNumber(b.paid)) * 100) / 100;
   type LineRow = Omit<StatementLineDTO, "voidReason"> & { void_reason: string | null };
   return {
     farmer: toFarmer(farmerRes.data as FarmerRow),
-    balance: { kg: toNumber(b.kg), bought: toNumber(b.bought), advanced: toNumber(b.advanced), paid: toNumber(b.paid), due: toNumber(b.due) },
+    balance: { kg: toNumber(b.kg), bought: toNumber(b.bought), advanced: toNumber(b.advanced), paid: toNumber(b.paid), due: toNumber(b.due), bonus },
     lines: (linesRes.data as LineRow[]).map((l) => ({
       id: l.id, day: l.day, entry: l.entry, label: l.label, moisture: l.moisture, method: l.method,
       kg: l.kg === null ? null : toNumber(l.kg), price: l.price === null ? null : toNumber(l.price),

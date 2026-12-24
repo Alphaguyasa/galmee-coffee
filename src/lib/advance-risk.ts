@@ -196,7 +196,7 @@ export function advanceRisk({
 }
 
 /** A statement line as the farmer page has it. */
-export type RiskStatementLine = { day: string; entry: "purchase" | "advance" | "payment"; kg: number | null; credit: number; voided: boolean };
+export type RiskStatementLine = { day: string; entry: "purchase" | "advance" | "payment" | "bonus"; kg: number | null; credit: number; voided: boolean };
 
 /** The same risk numbers for one farmer, from their statement lines; null when they owe nothing. */
 export function farmerRisk({

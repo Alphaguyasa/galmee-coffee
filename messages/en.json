@@ -104,7 +104,11 @@
     "bad_place": "Write the place like 7.061234, 38.476543. It has to be in Ethiopia.",
     "bad_size": "Write the size in hectares, for example 0.75.",
     "too_many_plots": "A farmer can have at most 20 fields.",
-    "plot_not_found": "This field was not found."
+    "plot_not_found": "This field was not found.",
+    "season_not_found": "This season was not found.",
+    "no_bonus": "This season has no bonus per kilo. Set it in Setup first.",
+    "season_running": "This season is not over yet.",
+    "bonus_not_found": "This bonus was not found."
   },
   "methods": {
     "cash": "Cash",
@@ -223,7 +227,10 @@
     "textCoffee": "Coffee since {from}: {kg} kg, {amount}",
     "textSettled": "Everything is settled. Thank you!",
     "textOwes": "Still open from the loan: {amount}. We look forward to your coffee.",
-    "textDue": "We still have {amount} to pay you."
+    "textDue": "We still have {amount} to pay you.",
+    "kindBonus": "Bonus, {season}",
+    "bonusPart": "{amount} bonus",
+    "bonusWord": "Bonus"
   },
   "stock": {
     "title": "Warehouse",
@@ -398,7 +405,15 @@
     "allHint": "One page for every farmer who brought coffee this season or still owes: all weighings, loans, payments, the bonus and what is left. To go through together and sign.",
     "allCount": "{count, plural, one {# farmer} other {# farmers}}",
     "parts": "Parts of {size}",
-    "allNone": "Nobody here brought coffee in this season."
+    "allNone": "Nobody here brought coffee in this season.",
+    "earlierBonus": "Bonus of an earlier season",
+    "bonusTitle": "Pay out the bonus",
+    "bonusOn": "On the accounts of {count, plural, one {# farmer} other {# farmers}}: {amount}",
+    "bonusOff": "Not on the accounts yet: {count, plural, one {# farmer} other {# farmers}}, {amount}",
+    "bonusWait": "The bonus can be put on the accounts when the season is over.",
+    "bonusHint": "Then it is due like coffee: it stands in every balance, on pay day and on the receipts. A wrong one is taken back on the farmer's page.",
+    "bonusSave": "Put the bonus on the accounts",
+    "bonusPay": "To pay day"
   },
   "export": {
     "title": "Keep a copy of everything",

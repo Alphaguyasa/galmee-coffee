@@ -100,7 +100,7 @@ export const voidCashSchema = z.object({ id: uuid, reason: z.string().trim().min
 export const voidSchema = z.object({
   id: uuid,
   farmer: uuid,
-  entry: z.enum(["purchase", "advance", "payment"]),
+  entry: z.enum(["purchase", "advance", "payment", "bonus"]),
   reason: z.string().trim().min(2).max(300),
 });
 export const lotSchema = z.object({ lot: uuid });

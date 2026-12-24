@@ -104,7 +104,11 @@
     "bad_place": "Bakka akka 7.061234, 38.476543 barreessi. Itoophiyaa keessa ta'uu qaba.",
     "bad_size": "Bal'ina hektaaraan barreessi, fakkeenyaaf 0.75.",
     "too_many_plots": "Qotee bulaan tokko maasii 20 ol qabaachuu hin danda'u.",
-    "plot_not_found": "Maasiin kun hin argamne."
+    "plot_not_found": "Maasiin kun hin argamne.",
+    "season_not_found": "Waqtiin kun hin argamne.",
+    "no_bonus": "Waqtiin kun boonasii kiiloo hin qabu. Dura Qindaa'ina keessatti galchi.",
+    "season_running": "Waqtiin kun ammallee hin dhumne.",
+    "bonus_not_found": "Boonasiin kun hin argamne."
   },
   "methods": {
     "cash": "Maallaqa callaa",
@@ -223,7 +227,10 @@
     "textCoffee": "Buna {from} irraa eegalee: kiiloo {kg}, {amount}",
     "textSettled": "Herregni hundi xumurameera. Galatoomaa!",
     "textOwes": "Liqii irraa kan hafe: {amount}. Buna keessan ni eegna.",
-    "textDue": "Kan isiniif kaffallu {amount} hafeera."
+    "textDue": "Kan isiniif kaffallu {amount} hafeera.",
+    "kindBonus": "Boonasii, {season}",
+    "bonusPart": "boonasii {amount}",
+    "bonusWord": "Boonasii"
   },
   "stock": {
     "title": "Kuusaa",
@@ -398,7 +405,15 @@
     "allHint": "Qotee bulaa waqtii kana buna fide yookaan liqii qabu hundaaf fuula tokko: madaallii hunda, liqii, kaffaltii, boonasii fi kan hafe. Waliin ilaaluu fi mallatteessuuf.",
     "allCount": "Qotee bultoota {count}",
     "parts": "Kutaa tokkotti {size}",
-    "allNone": "Waqtii kana asitti namni buna fide hin jiru."
+    "allNone": "Waqtii kana asitti namni buna fide hin jiru.",
+    "earlierBonus": "Boonasii waqtii duraa",
+    "bonusTitle": "Boonasii kaffali",
+    "bonusOn": "Herrega qotee bultoota {count} irra jira: {amount}",
+    "bonusOff": "Ammallee herrega irra hin jiru: qotee bultoota {count}, {amount}",
+    "bonusWait": "Boonasiin yeroo waqtiin dhumu herrega irra kaa'amuu danda'a.",
+    "bonusHint": "Achiin booda akka bunaatti ni kaffalama: haftee, guyyaa kaffaltii fi nagahee irratti ni mul'ata. Kan dogoggoraa fuula qotee bulaa irratti deebi'a.",
+    "bonusSave": "Boonasii herrega irra kaa'i",
+    "bonusPay": "Gara guyyaa kaffaltii"
   },
   "export": {
     "title": "Garagalcha hundaa qabadhu",

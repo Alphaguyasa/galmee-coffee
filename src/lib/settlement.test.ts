@@ -5,7 +5,7 @@ const season = { startsOn: "2025-10-11", endsOn: "2026-02-08", bonus: 2.5 };
 let n = 0;
 const line = (day: string, entry: SettlementInput["entry"], amount: number, kg: number | null = null, voided = false): SettlementInput => ({
   id: String(++n), day, entry, label: entry === "purchase" ? "G1" : null, kg, price: kg ? amount / kg : null,
-  credit: entry === "purchase" ? amount : 0, debit: entry === "purchase" ? 0 : amount, voided,
+  credit: entry === "purchase" || entry === "bonus" ? amount : 0, debit: entry === "purchase" || entry === "bonus" ? 0 : amount, voided,
 });
 
 describe("settleSeason", () => {
@@ -46,5 +46,17 @@ describe("settleSeason", () => {
     const s = settleSeason([line("2025-10-12", "advance", 3000), line("2025-10-13", "purchase", 1000, 10)], { ...season, bonus: 0 });
     expect(s.toSettle).toBe(-2000);
     expect(s.bonus).toBe(0);
+  });
+
+  it("takes the bonus as it was put on the account, also after the season, and once", () => {
+    const named = { ...season, name: "2018 harvest" };
+    const bonus = (day: string, amount: number, label: string, voided = false) => ({ ...line(day, "bonus", amount, 10, voided), label });
+    const coffee = line("2025-11-02", "purchase", 1000, 10);
+    expect(settleSeason([coffee], named)).toMatchObject({ bonus: 25, toSettle: 1025 });
+    // The rate was changed afterwards: what is on the account counts.
+    expect(settleSeason([coffee, bonus("2026-03-01", 30, "2018 harvest")], named)).toMatchObject({ bonus: 30, closing: 1000, toSettle: 1030, earlierBonus: 0 });
+    expect(settleSeason([coffee, bonus("2026-03-01", 30, "2018 harvest", true)], named).bonus).toBe(25);
+    // Last season's bonus came on the account in this one.
+    expect(settleSeason([coffee, bonus("2025-10-20", 12.5, "2017 harvest")], named)).toMatchObject({ earlierBonus: 12.5, bonus: 25, toSettle: 1037.5 });
   });
 });

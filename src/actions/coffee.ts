@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { voidBonus } from "@/server/dal/bonus";
 import * as dal from "@/server/dal/coffee";
 import { recordCash, voidCash } from "@/server/dal/clerk-cash";
 import { cardsHref } from "@/lib/card-pages";
@@ -165,7 +166,8 @@ export async function voidEntryAction(_prev: ActionState, formData: FormData): P
   if (denied) return denied;
   const parsed = voidSchema.safeParse(formToObject(formData, ["id", "farmer", "entry", "reason"]));
   if (!parsed.success) return { error: "reason_required" };
-  const result = parsed.data.entry === "purchase" ? await dal.voidPurchase(parsed.data.id, parsed.data.reason) : await dal.voidAdvance(parsed.data.id, parsed.data.reason);
+  const { entry, id, reason } = parsed.data;
+  const result = entry === "purchase" ? await dal.voidPurchase(id, reason) : entry === "bonus" ? await voidBonus(id, reason) : await dal.voidAdvance(id, reason);
   if (!result.ok) return { error: result.error };
   revalidatePath(`/farmers/${parsed.data.farmer}`);
   revalidatePath("/");
