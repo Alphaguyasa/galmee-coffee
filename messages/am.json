@@ -23,7 +23,8 @@
     "skipToContent": "ወደ ይዘቱ ይዝለሉ",
     "chooseDay": "ቀን ይምረጡ",
     "previousDay": "ያለፈው ቀን",
-    "nextDay": "የሚቀጥለው ቀን"
+    "nextDay": "የሚቀጥለው ቀን",
+    "farmerLanguage": "የገበሬው ቋንቋ"
   },
   "auth": {
     "loginTitle": "ይግቡ",
@@ -298,7 +299,8 @@
     "seasonTo": "ግዢ ብዙ ጊዜ የሚያበቃው",
     "month": "ወር",
     "day": "ቀን",
-    "quietDays": "ቡና ሳያመጣ ስንት ቀን ሲቆይ ዝም እንዳለ ይቆጠር"
+    "quietDays": "ቡና ሳያመጣ ስንት ቀን ሲቆይ ዝም እንዳለ ይቆጠር",
+    "printSettlements": "የሂሳብ ማጠቃለያዎችን አትም"
   },
   "reports": {
     "title": "ሪፖርት",
@@ -385,7 +387,13 @@
     "toPay": "ሊከፈልዎ የቀረ",
     "farmerOwes": "አሁንም ያለብዎ ዕዳ",
     "signBuyer": "ገዢ",
-    "signFarmer": "ገበሬ"
+    "signFarmer": "ገበሬ",
+    "toSetup": "ማስተካከያ",
+    "allTitle": "የወቅት ሂሳብ ማጠቃለያ ለቀበሌ",
+    "allHint": "በዚህ ወቅት ቡና ላመጣ ወይም ዕዳ ላለበት እያንዳንዱ ገበሬ አንድ ገጽ፦ ሁሉም የተመዘኑ፣ ብድሮች፣ ክፍያዎች፣ ጉርሻ እና የቀረው። አብሮ ለማየትና ለመፈረም።",
+    "allCount": "{count} ገበሬዎች",
+    "parts": "{size} በአንድ ክፍል",
+    "allNone": "በዚህ ወቅት እዚህ ቡና ያመጣ የለም።"
   },
   "export": {
     "title": "የሁሉንም ቅጂ ያስቀምጡ",

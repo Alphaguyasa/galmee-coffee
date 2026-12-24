@@ -99,7 +99,7 @@ Out of scope: moisture-meter integrations and quality scoring beyond the free-te
 ## M5: Client ready
 
 - [x] Receipt printing (58/80 mm thermal): each weighing, from the "recorded" note on Buy
-- [ ] Telegram receipt
+- [x] Telegram receipt: the receipt as a text through any app that shares, from the clerk's own phone
 - [x] Data import from Excel/CSV (farmer list: name, kebele, phone; Amharic, Afaan Oromo or English headers; people already in the book skipped)
 - [x] Export all tenant data to Excel (see M-after)
 - [x] Error monitoring hook (Sentry, DSN via env): server errors from pages, routes and actions
@@ -148,3 +148,8 @@ Out of scope: moisture-meter integrations and quality scoring beyond the free-te
 
 - [x] Expenses (transport, wages, sacks, rent and others), what the owner took, what went to the bank and change put in are written down when they happen; a wrong one is struck out with a reason (owner and managers); in the Excel export
 - [x] The season report takes the expenses off what the sold lots left, by kind of expense
+
+## M-words: in the farmer's own language
+
+- [x] Receipts, slips, letters, settlements, cards, the price sheet and texts in the farmer's language, whatever the clerk's screen is in; the phone remembers the choice
+- [x] Settlement sheets for a whole kebele in one print job, one farmer to a page, for the last day of the season

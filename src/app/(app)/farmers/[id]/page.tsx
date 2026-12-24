@@ -1,3 +1,4 @@
+import { PaperLang } from "@/components/coffee/paper-lang";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -13,6 +14,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { Locale } from "@/i18n/config";
+import { getPaperLocale } from "@/lib/paper-locale";
 import { accountSince } from "@/lib/account-text";
 import { farmerRisk, seasonWindow } from "@/lib/advance-risk";
 import { addisToday } from "@/lib/day";
@@ -45,13 +47,15 @@ export default async function FarmerPage({ params }: { params: Promise<{ id: str
   const newestFirst = [...lines].reverse();
   // The account as a text. Off season it is what reminds a farmer of an open loan, or that money waits for him.
   const sums = accountSince(lines, season.from);
+  const paperLang = await getPaperLocale();
+  const p = await getTranslations({ locale: paperLang, namespace: "statement" });
   const account = [
-    `${tenant.name}, ${formatEthiopianDate(today, locale)}`,
-    t("textFarmer", { name: farmer.name, number: farmerCardNumber(farmer.no) ?? "" }),
-    sums.weighings > 0 ? t("textCoffee", { from: formatEthiopianDate(season.from, locale), kg: formatKg(sums.kg), amount: formatBirr(sums.bought, locale) }) : null,
-    sums.advanced > 0 ? `${t("kindAdvance")}: ${formatBirr(sums.advanced, locale)}` : null,
-    sums.paid > 0 ? `${t("kindPayment")}: ${formatBirr(sums.paid, locale)}` : null,
-    balance.due === 0 ? t("textSettled") : t(balance.due < 0 ? "textOwes" : "textDue", { amount: formatBirr(Math.abs(balance.due), locale) }),
+    `${tenant.name}, ${formatEthiopianDate(today, paperLang)}`,
+    p("textFarmer", { name: farmer.name, number: farmerCardNumber(farmer.no) ?? "" }),
+    sums.weighings > 0 ? p("textCoffee", { from: formatEthiopianDate(season.from, paperLang), kg: formatKg(sums.kg), amount: formatBirr(sums.bought, paperLang) }) : null,
+    sums.advanced > 0 ? `${p("kindAdvance")}: ${formatBirr(sums.advanced, paperLang)}` : null,
+    sums.paid > 0 ? `${p("kindPayment")}: ${formatBirr(sums.paid, paperLang)}` : null,
+    balance.due === 0 ? p("textSettled") : p(balance.due < 0 ? "textOwes" : "textDue", { amount: formatBirr(Math.abs(balance.due), paperLang) }),
   ]
     .filter((l) => l !== null)
     .join("\n");
@@ -71,7 +75,8 @@ export default async function FarmerPage({ params }: { params: Promise<{ id: str
       {lines.length > 0 ? (
         <details className="rounded-md border bg-card px-3 print:hidden">
           <summary className="flex min-h-12 cursor-pointer items-center font-semibold">{t("textTitle")}</summary>
-          <p className="border-t pt-3 text-sm break-words whitespace-pre-line text-muted-foreground">{account}</p>
+          <div className="border-t pt-3"><PaperLang lang={paperLang} /></div>
+          <p lang={paperLang} className="pt-3 text-sm break-words whitespace-pre-line text-muted-foreground">{account}</p>
           <SendText phone={farmer.phone} text={account} lang={locale} />
         </details>
       ) : null}

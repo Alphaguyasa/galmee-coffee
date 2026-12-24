@@ -1,13 +1,12 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import { ChevronLeft, Scale } from "lucide-react";
+import { PaperLang } from "@/components/coffee/paper-lang";
 import { PrintButton } from "@/components/coffee/print-button";
+import { SettlementPaper } from "@/components/coffee/settlement-paper";
 import { EmptyState } from "@/components/galmee/empty-state";
-import type { Locale } from "@/i18n/config";
-import { formatEthiopianDate } from "@/lib/ethiopian-date";
-import { formatBirr, formatKg } from "@/lib/money";
-import { settleSeason } from "@/lib/settlement";
+import { getPaperLocale } from "@/lib/paper-locale";
 import { getFarmer, listSeasons } from "@/server/dal/coffee";
 import { getSession } from "@/server/dal/session";
 import { idSchema } from "@/server/validation";
@@ -21,7 +20,6 @@ export default async function SettlementPage({ params, searchParams }: Props) {
   const id = idSchema.safeParse((await params).id).data;
   if (!id) notFound();
   const query = await searchParams;
-  const locale = (await getLocale()) as Locale;
   const [t, seasons, data] = await Promise.all([getTranslations("settlement"), listSeasons(), getFarmer(id)]);
   if (!data) notFound();
   const { farmer, lines } = data;
@@ -43,14 +41,7 @@ export default async function SettlementPage({ params, searchParams }: Props) {
 
   const seasonId = idSchema.safeParse(query.season).data;
   const season = seasons.find((s) => s.id === seasonId) ?? seasons[0];
-  const s = settleSeason(lines, season);
-  const birr = (n: number) => formatBirr(n, locale);
-  const range = t("range", { from: formatEthiopianDate(season.startsOn, locale), to: formatEthiopianDate(season.endsOn, locale) });
-  const row = (label: string, value: string, strong = false) => (
-    <div className={`flex justify-between gap-2 ${strong ? "border-t pt-1 font-bold" : ""}`}>
-      <dt>{label}</dt><dd className="shrink-0 text-right font-semibold whitespace-nowrap">{value}</dd>
-    </div>
-  );
+  const paperLang = await getPaperLocale();
 
   return (
     <div className="grid gap-4">
@@ -71,52 +62,11 @@ export default async function SettlementPage({ params, searchParams }: Props) {
             ))}
           </nav>
         ) : null}
+        <PaperLang lang={paperLang} />
         <PrintButton label={t("print")} />
       </div>
 
-      <article className="grid gap-3 rounded-md border bg-card p-4 print:rounded-none print:border-0 print:p-0">
-        <header className="flex items-baseline justify-between gap-2 border-b pb-2">
-          <p className="font-bold">{tenant.name}</p>
-          <p className="num text-sm text-muted-foreground">{formatEthiopianDate(new Date(), locale)}</p>
-        </header>
-        <h2 className="text-lg font-bold">{t("heading", { season: season.name })}</h2>
-        <p className="num text-sm text-muted-foreground">{range}</p>
-        <p className="font-semibold">{farmer.name}</p>
-        <p className="num -mt-2 text-sm text-muted-foreground">{t("farmerLine", { no: farmer.no, kebele: farmer.kebele })}</p>
-
-        {s.purchases.length === 0 ? (
-          <p>{t("noPurchases")}</p>
-        ) : (
-          <section className="grid gap-1">
-            <h3 className="text-sm font-semibold text-muted-foreground">{t("weighings")}</h3>
-            <ul className="num divide-y rounded-md border text-sm">
-              {s.purchases.map((p) => (
-                <li key={p.id} className="flex items-start justify-between gap-3 px-3 py-2">
-                  <div className="min-w-0">
-                    <p className="font-medium">{formatEthiopianDate(p.day, locale)}</p>
-                    <p className="break-words text-muted-foreground">{p.label} · {formatKg(p.kg ?? 0)} {t("kg")}</p>
-                  </div>
-                  <p className="shrink-0 text-right font-semibold whitespace-nowrap">{birr(p.credit)}</p>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
-        <dl className="num grid gap-1 rounded-md border p-3">
-          {s.opening !== 0 ? row(s.opening > 0 ? t("openingOwed") : t("openingOwes"), birr(Math.abs(s.opening))) : null}
-          {row(t("bought", { kg: formatKg(s.kg) }), birr(s.bought))}
-          {s.advanced > 0 ? row(t("advanced"), `−${birr(s.advanced)}`) : null}
-          {s.paid > 0 ? row(t("paid"), `−${birr(s.paid)}`) : null}
-          {season.bonus > 0 ? row(t("bonus", { rate: birr(season.bonus) }), birr(s.bonus)) : null}
-          {row(s.toSettle >= 0 ? t("toPay") : t("farmerOwes"), birr(Math.abs(s.toSettle)), true)}
-        </dl>
-
-        <div className="mt-6 grid grid-cols-2 gap-6 text-sm">
-          <p className="border-t pt-1">{t("signBuyer")}</p>
-          <p className="border-t pt-1">{t("signFarmer")}</p>
-        </div>
-      </article>
+      <SettlementPaper business={tenant.name} farmer={farmer} lines={lines} season={season} lang={paperLang} />
     </div>
   );
 }

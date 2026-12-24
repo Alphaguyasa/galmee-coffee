@@ -7,6 +7,7 @@ import { buttonVariants } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import { addisToday } from "@/lib/day";
 import { formatBirr, formatKg } from "@/lib/money";
+import { getPaperLocale } from "@/lib/paper-locale";
 import { receiptText } from "@/lib/receipt-text";
 import { dayPurchases, getReceipt, listActiveFarmers, listGrades, listPoints } from "@/server/dal/coffee";
 import { getSession } from "@/server/dal/session";
@@ -17,9 +18,10 @@ export default async function BuyPage({ searchParams }: { searchParams: Promise<
   const done = idSchema.safeParse(doneRaw).data;
   const today = addisToday();
   const locale = (await getLocale()) as Locale;
+  const paperLang = await getPaperLocale();
   const [t, tReceipt, farmers, grades, points, receipt, todays, { profile, userId, tenant }] = await Promise.all([
     getTranslations("buy"),
-    getTranslations("receipt"),
+    getTranslations({ locale: paperLang, namespace: "receipt" }),
     listActiveFarmers(),
     listGrades(true),
     listPoints(true),
@@ -37,7 +39,7 @@ export default async function BuyPage({ searchParams }: { searchParams: Promise<
           <p className="num text-sm">{formatKg(receipt.kg)} kg · {receipt.grade} · {t("lot", { code: receipt.lot })} · {formatBirr(receipt.amount, locale)}</p>
           <p className="num text-sm font-semibold">{receipt.due < 0 ? t("stillOwes", { amount: formatBirr(-receipt.due, locale) }) : t("nowDue", { amount: formatBirr(receipt.due, locale) })}</p>
           {receipt.due > 0 ? <Link href={`/pay?farmer=${receipt.farmerId}`} className={buttonVariants({ className: "mt-1 justify-self-start" })}>{t("payNow")}</Link> : null}
-          <SendText phone={receipt.phone} text={receiptText(tenant.name, receipt, tReceipt, locale)} lang={locale} />
+          <SendText phone={receipt.phone} text={receiptText(tenant.name, receipt, tReceipt, paperLang)} lang={locale} />
           <div className="flex flex-wrap gap-x-4 gap-y-1">
             <Link href={`/buy/receipt/${done}`} className="text-sm font-semibold text-primary underline underline-offset-4">{t("printReceipt")}</Link>
             <Link href={`/farmers/${receipt.farmerId}`} className="text-sm font-semibold text-primary underline underline-offset-4">{t("seeStatement")}</Link>

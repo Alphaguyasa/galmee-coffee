@@ -23,7 +23,8 @@
     "skipToContent": "Gara qabiyyeetti darbi",
     "chooseDay": "Guyyaa filadhu",
     "previousDay": "Guyyaa darbe",
-    "nextDay": "Guyyaa itti aanu"
+    "nextDay": "Guyyaa itti aanu",
+    "farmerLanguage": "Afaan qotee bulaa"
   },
   "auth": {
     "loginTitle": "Seeni",
@@ -298,7 +299,8 @@
     "seasonTo": "Bittaan yeroo baay'ee kan xumuramu",
     "month": "Ji'a",
     "day": "Guyyaa",
-    "quietDays": "Osoo buna hin fidin guyyaa meeqa booda akka callisetti lakkaa'amu"
+    "quietDays": "Osoo buna hin fidin guyyaa meeqa booda akka callisetti lakkaa'amu",
+    "printSettlements": "Herrega dhumaa waqtii maxxansi"
   },
   "reports": {
     "title": "Gabaasa",
@@ -385,7 +387,13 @@
     "toPay": "Kan isinii kaffalamuuf hafe",
     "farmerOwes": "Ammas nuuf qabdu",
     "signBuyer": "Bitaa",
-    "signFarmer": "Qotee bulaa"
+    "signFarmer": "Qotee bulaa",
+    "toSetup": "Qindaa'ina",
+    "allTitle": "Herrega dhumaa waqtii ganda tokkoo",
+    "allHint": "Qotee bulaa waqtii kana buna fide yookaan liqii qabu hundaaf fuula tokko: madaallii hunda, liqii, kaffaltii, boonasii fi kan hafe. Waliin ilaaluu fi mallatteessuuf.",
+    "allCount": "Qotee bultoota {count}",
+    "parts": "Kutaa tokkotti {size}",
+    "allNone": "Waqtii kana asitti namni buna fide hin jiru."
   },
   "export": {
     "title": "Garagalcha hundaa qabadhu",

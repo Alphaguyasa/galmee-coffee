@@ -23,7 +23,8 @@
     "skipToContent": "Skip to content",
     "chooseDay": "Choose a day",
     "previousDay": "Previous day",
-    "nextDay": "Next day"
+    "nextDay": "Next day",
+    "farmerLanguage": "Language of the farmer"
   },
   "auth": {
     "loginTitle": "Log in",
@@ -298,7 +299,8 @@
     "seasonTo": "Buying usually ends",
     "month": "Month",
     "day": "Day",
-    "quietDays": "Quiet after this many days without coffee"
+    "quietDays": "Quiet after this many days without coffee",
+    "printSettlements": "Print settlement sheets"
   },
   "reports": {
     "title": "Reports",
@@ -385,7 +387,13 @@
     "toPay": "Left to pay you",
     "farmerOwes": "You still owe us",
     "signBuyer": "Buyer",
-    "signFarmer": "Farmer"
+    "signFarmer": "Farmer",
+    "toSetup": "Setup",
+    "allTitle": "Settlement sheets for a kebele",
+    "allHint": "One page for every farmer who brought coffee this season or still owes: all weighings, loans, payments, the bonus and what is left. To go through together and sign.",
+    "allCount": "{count, plural, one {# farmer} other {# farmers}}",
+    "parts": "Parts of {size}",
+    "allNone": "Nobody here brought coffee in this season."
   },
   "export": {
     "title": "Keep a copy of everything",

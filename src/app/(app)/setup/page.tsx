@@ -116,6 +116,9 @@ export default async function SetupPage() {
                 <Link href={`/letters?season=${s.id}`} className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">
                   {t("printLetters")}
                 </Link>
+                <Link href={`/settlements?season=${s.id}`} className="ml-4 mt-2 inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">
+                  {t("printSettlements")}
+                </Link>
               </li>
             ))}
           </ul>

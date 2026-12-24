@@ -1,18 +1,19 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import { ChevronLeft, IdCard } from "lucide-react";
 import { prepareCardsAction } from "@/actions/coffee";
 import { ActionForm } from "@/components/coffee/action-form";
 import { SelectField } from "@/components/coffee/fields";
+import { PaperLang } from "@/components/coffee/paper-lang";
 import { cardPaperFromParam, LinkSwitch } from "@/components/coffee/paper-switch";
 import { PrintButton } from "@/components/coffee/print-button";
 import { EmptyState } from "@/components/galmee/empty-state";
 import { FarmerCards } from "@/components/galmee/farmer-card";
 import { Button } from "@/components/ui/button";
-import type { Locale } from "@/i18n/config";
 import { cardPage, cardPageCount, cardsHref, CARDS_PER_PAGE, type CardFilter } from "@/lib/card-pages";
 import { addisDay, isoToEth } from "@/lib/galmee/eth-calendar";
+import { getPaperLocale } from "@/lib/paper-locale";
 import { countCards, listCards, listKebeles } from "@/server/dal/coffee";
 import { getSession } from "@/server/dal/session";
 
@@ -23,7 +24,7 @@ export default async function CardsPage({ searchParams }: { searchParams: Search
   const { profile, tenant } = await getSession();
   if (profile.role === "staff") redirect("/farmers");
   const query = await searchParams;
-  const locale = (await getLocale()) as Locale;
+  const locale = await getPaperLocale();
   const [t, kebeles] = await Promise.all([getTranslations("cards"), listKebeles()]);
   const kebele = kebeles.find((k) => k === query.kebele) ?? "";
   const onlyNew = query.new === "1";
@@ -69,6 +70,7 @@ export default async function CardsPage({ searchParams }: { searchParams: Search
             {pages > 1 ? (
               <LinkSwitch label={t("page")} options={Array.from({ length: pages }, (_, i) => ({ href: cardsHref({ ...filter, page: i + 1 }), text: String(i + 1), current: i + 1 === page }))} />
             ) : null}
+            <PaperLang lang={locale} />
             <div><PrintButton label={t("printCount", { count: cards.length })} /></div>
           </>
         ) : null}
