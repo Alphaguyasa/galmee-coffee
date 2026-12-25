@@ -51,7 +51,7 @@ export async function AppShell({ tenantName, logoUrl, userName, roleLabel, canMa
       >
         {tCommon("skipToContent")}
       </a>
-      <aside className="hidden print:!hidden border-r bg-card md:flex md:flex-col md:gap-6 md:p-4">
+      <aside className="hidden print:!hidden border-r bg-card md:sticky md:top-0 md:flex md:h-dvh md:flex-col md:self-start md:overflow-y-auto md:gap-6 md:p-4">
         <TenantBadge tenantName={tenantName} logoUrl={logoUrl} />
         <AppNav variant="side" canManage={canManage} />
         <div className="mt-auto grid gap-3">
