@@ -315,6 +315,7 @@
     "printSettlements": "የሂሳብ ማጠቃለያዎችን አትም"
   },
   "reports": {
+    "range": "ከ{from} እስከ {to}",
     "title": "ሪፖርት",
     "today": "ቀን",
     "week": "ሳምንት",

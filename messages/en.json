@@ -315,6 +315,7 @@
     "printSettlements": "Print settlement sheets"
   },
   "reports": {
+    "range": "{from} to {to}",
     "title": "Reports",
     "today": "Day",
     "week": "Week",

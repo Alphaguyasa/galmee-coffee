@@ -315,6 +315,7 @@
     "printSettlements": "Herrega dhumaa waqtii maxxansi"
   },
   "reports": {
+    "range": "{from} hanga {to}",
     "title": "Gabaasa",
     "today": "Guyyaa",
     "week": "Torban",
