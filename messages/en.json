@@ -419,7 +419,7 @@
   },
   "export": {
     "title": "Keep a copy of everything",
-    "hint": "One Excel file with every farmer, purchase, advance, payment, lot, grade, season and place. Only the owner can download it.",
+    "hint": "One Excel file with every farmer, purchase, advance, payment, bonus, plot, lot, grade, season and place. Only the owner can download it.",
     "button": "Download all data (Excel)",
     "error": "Could not make the file. Check your connection and try again.",
     "yes": "Yes",
@@ -439,7 +439,10 @@
       "grades": "Grades",
       "seasons": "Seasons",
       "points": "Places",
-      "cash": "Cash with clerks"
+      "cash": "Cash with clerks",
+      "bonuses": "Season bonuses",
+      "plots": "Plots",
+      "lotCounts": "Lots weighed again"
     },
     "col": {
       "id": "ID",
@@ -481,7 +484,16 @@
       "soldRecordedAt": "Sale recorded at",
       "soldRecordedBy": "Sale recorded by",
       "point": "Place",
-      "person": "Person"
+      "person": "Person",
+      "due": "To pay the farmer (birr; below 0: the farmer owes)",
+      "season": "Season",
+      "hectares": "Hectares",
+      "lat": "Latitude",
+      "lng": "Longitude",
+      "accuracy": "Accuracy (m)",
+      "removedAt": "Removed at",
+      "bookKg": "Kg in the book",
+      "weighedKg": "Kg weighed"
     },
     "about": {
       "field": "Item",

@@ -419,7 +419,7 @@
   },
   "export": {
     "title": "Garagalcha hundaa qabadhu",
-    "hint": "Faayilii Excel tokko qotee bulaa, bittaa, liqii, kaffaltii, lootii, sadarkaa, waqtii fi iddoo hunda qabu. Abbaan qabeenyaa qofa buufachuu danda'a.",
+    "hint": "Faayilii Excel tokko qotee bulaa, bittaa, liqii, kaffaltii, boonasii, oyiruu, lootii, sadarkaa, waqtii fi iddoo hunda qabu. Abbaan qabeenyaa qofa buufachuu danda'a.",
     "button": "Odeeffannoo hunda buufadhu (Excel)",
     "error": "Faayilicha hojjechuun hin danda'amne. Walqunnamtii kee mirkaneessiitii irra deebi'ii yaali.",
     "yes": "Eeyyee",
@@ -439,7 +439,10 @@
       "grades": "Sadarkaa",
       "seasons": "Waqtii",
       "points": "Iddoowwan",
-      "cash": "Maallaqa hojjettootaa"
+      "cash": "Maallaqa hojjettootaa",
+      "bonuses": "Boonasii waqtii",
+      "plots": "Oyiruuwwan",
+      "lotCounts": "Lootii irra deebi'ame"
     },
     "col": {
       "id": "Eenyummeessaa",
@@ -481,7 +484,16 @@
       "soldRecordedAt": "Yeroo gurgurtaan galmaa'e",
       "soldRecordedBy": "Kan gurgurtaa galmeesse",
       "point": "Iddoo",
-      "person": "Nama"
+      "person": "Nama",
+      "due": "Qotee bulaaf kan kaffalamu (qarshii; 0 gadi: kan isarra jiru)",
+      "season": "Waqtii",
+      "hectares": "Heektaara",
+      "lat": "Laatituudii",
+      "lng": "Loongituudii",
+      "accuracy": "Sirrummaa (m)",
+      "removedAt": "Kan haqame",
+      "bookKg": "Kiiloo galmee",
+      "weighedKg": "Kiiloo madaalame"
     },
     "about": {
       "field": "Wanta",

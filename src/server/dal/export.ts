@@ -6,7 +6,7 @@ import { getSession } from "./session";
 const PAGE = 1000;
 export const EXPORT_ROW_CAP = 50_000;
 
-type Table = "profiles" | "cf_grades" | "cf_farmers" | "cf_lots" | "cf_purchases" | "cf_advances" | "cf_seasons" | "cf_points" | "cf_cash_moves";
+type Table = "profiles" | "cf_grades" | "cf_farmers" | "cf_lots" | "cf_purchases" | "cf_advances" | "cf_seasons" | "cf_points" | "cf_cash_moves" | "cf_farmer_balances" | "cf_bonuses" | "cf_farmer_plots" | "cf_lot_counts";
 
 type Query = {
   order(column: string): Query;
@@ -26,6 +26,10 @@ export type TenantExportDTO = {
   seasons: ExportTable;
   points: ExportTable;
   cash: ExportTable;
+  balances: ExportTable;
+  bonuses: ExportTable;
+  plots: ExportTable;
+  lotCounts: ExportTable;
 };
 
 export type ExportResult = { ok: true; data: TenantExportDTO } | { ok: false; code: "forbidden" | "generic" };
@@ -61,7 +65,7 @@ export async function exportTenantData(): Promise<ExportResult> {
   }
 
   try {
-    const [staff, grades, farmers, lots, purchases, advances, seasons, points, cash] = await Promise.all([
+    const [staff, grades, farmers, lots, purchases, advances, seasons, points, cash, balances, bonuses, plots, lotCounts] = await Promise.all([
       readAll("profiles", "user_id, full_name", "user_id"),
       readAll("cf_grades", "id, code, name, default_price, active, created_at", "code"),
       readAll("cf_farmers", "id, farmer_no, name, kebele, phone, active, created_at", "farmer_no"),
@@ -75,8 +79,12 @@ export async function exportTenantData(): Promise<ExportResult> {
       readAll("cf_seasons", "id, name, starts_on, ends_on, bonus_per_kg, ceiling_per_kg, opens_on", "starts_on"),
       readAll("cf_points", "id, name, active, created_at", "name"),
       readAll("cf_cash_moves", "id, user_id, kind, amount, note, created_by, created_at, voided_at, void_reason, client_ref", "created_at"),
+      readAll("cf_farmer_balances", "farmer_id, due", "farmer_id"),
+      readAll("cf_bonuses", "id, credited_on, season_id, farmer_id, kg, rate, amount, created_by, created_at, voided_at, void_reason", "created_at"),
+      readAll("cf_farmer_plots", "id, farmer_id, name, hectares, lat, lng, accuracy_m, created_by, created_at, removed_at", "created_at"),
+      readAll("cf_lot_counts", "id, lot_id, book_kg, kg, note, counted_by_name, created_at", "created_at"),
     ]);
-    return { ok: true, data: { tenantName: session.tenant.name, staff, grades, farmers, lots, purchases, advances, seasons, points, cash } };
+    return { ok: true, data: { tenantName: session.tenant.name, staff, grades, farmers, lots, purchases, advances, seasons, points, cash, balances, bonuses, plots, lotCounts } };
   } catch {
     return { ok: false, code: "generic" };
   }

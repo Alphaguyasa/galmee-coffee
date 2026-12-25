@@ -15,6 +15,10 @@ export type TenantExportInput = {
   points: Table;
   /** Cash handed to the people at the scales; null while the database does not have it. */
   cash: Table | null;
+  balances: Table;
+  bonuses: Table;
+  plots: Table;
+  lotCounts: Table;
 };
 
 /** Translator for keys under `export` (sheet.*, col.*, about.*, kind.*, yes, no). */
@@ -47,6 +51,8 @@ export function tenantExportSheets(data: TenantExportInput, t: ExportT, exported
   const lots = index(data.lots.rows, "id");
   const staff = index(data.staff.rows, "user_id");
   const points = index(data.points.rows, "id");
+  const seasons = index(data.seasons.rows, "id");
+  const balances = index(data.balances.rows, "farmer_id");
 
   const farmer = (id: unknown) => (id ? farmers.get(String(id)) : undefined);
   const grade = (id: unknown): XlsxCell => (id ? text(grades.get(String(id))?.code) : null);
@@ -58,8 +64,8 @@ export function tenantExportSheets(data: TenantExportInput, t: ExportT, exported
       key: "farmers",
       table: data.farmers,
       rows: [
-        head("farmerNo", "name", "kebele", "phone", "active", "created", "id"),
-        ...data.farmers.rows.map((r) => [num(r.farmer_no), text(r.name), text(r.kebele), text(r.phone), yesNo(r.active), text(r.created_at), text(r.id)]),
+        head("farmerNo", "name", "kebele", "phone", "due", "active", "created", "id"),
+        ...data.farmers.rows.map((r) => [num(r.farmer_no), text(r.name), text(r.kebele), text(r.phone), money(balances.get(String(r.id))?.due ?? 0), yesNo(r.active), text(r.created_at), text(r.id)]),
       ],
     },
     {
@@ -124,6 +130,41 @@ export function tenantExportSheets(data: TenantExportInput, t: ExportT, exported
       key: "points",
       table: data.points,
       rows: [head("name", "active", "created", "id"), ...data.points.rows.map((r) => [text(r.name), yesNo(r.active), text(r.created_at), text(r.id)])],
+    },
+    {
+      key: "bonuses",
+      table: data.bonuses,
+      rows: [
+        head("day", "farmerNo", "farmer", "season", "kg", "bonus", "amount", "recordedBy", "voidedAt", "voidReason", "created", "id"),
+        ...data.bonuses.rows.map((r) => {
+          const f = farmer(r.farmer_id);
+          return [
+            text(r.credited_on), num(f?.farmer_no), text(f?.name), text(seasons.get(String(r.season_id))?.name), num(r.kg), money(r.rate), money(r.amount),
+            person(r.created_by), text(r.voided_at), text(r.void_reason), text(r.created_at), text(r.id),
+          ];
+        }),
+      ],
+    },
+    {
+      key: "plots",
+      table: data.plots,
+      rows: [
+        head("farmerNo", "farmer", "name", "hectares", "lat", "lng", "accuracy", "recordedBy", "created", "removedAt", "id"),
+        ...data.plots.rows.map((r) => {
+          const f = farmer(r.farmer_id);
+          return [
+            num(f?.farmer_no), text(f?.name), text(r.name), num(r.hectares), num(r.lat), num(r.lng), num(r.accuracy_m), person(r.created_by), text(r.created_at), text(r.removed_at), text(r.id),
+          ];
+        }),
+      ],
+    },
+    {
+      key: "lotCounts",
+      table: data.lotCounts,
+      rows: [
+        head("created", "lot", "bookKg", "weighedKg", "note", "recordedBy", "id"),
+        ...data.lotCounts.rows.map((r) => [text(r.created_at), text(lots.get(String(r.lot_id))?.code), num(r.book_kg), num(r.kg), text(r.note), text(r.counted_by_name), text(r.id)]),
+      ],
     },
     ...(data.cash
       ? [{
