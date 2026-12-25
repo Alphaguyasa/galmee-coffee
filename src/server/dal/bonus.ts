@@ -7,7 +7,6 @@ import { getSession } from "./session";
 /**
  * Season bonuses on the farmers' accounts (`cf_bonuses`).
  */
-type Failure = { message: string; code?: string } | null;
 type Row = { farmer_id: string; amount: number | string };
 
 /** Who has the bonus of this season on the account, with the amount; null when this database cannot keep it. */

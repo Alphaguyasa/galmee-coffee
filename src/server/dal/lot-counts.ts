@@ -8,7 +8,6 @@ import { getSession } from "./session";
 /**
  * Lots weighed again in the warehouse (`cf_lot_counts`).
  */
-type Failure = { message: string; code?: string } | null;
 type Row = { id: string; lot_id: string; kg: number | string; book_kg: number | string; note: string | null; counted_by_name: string | null; created_at: string };
 const toCount = (r: Row): LotCount => ({ id: r.id, kg: Number(r.kg), bookKg: Number(r.book_kg), note: r.note, by: r.counted_by_name, at: r.created_at });
 
