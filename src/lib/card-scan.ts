@@ -1,4 +1,5 @@
 import { CARD_CODE, parseFarmerCardNumber } from "@/lib/galmee/farmer-card";
+import { phoneSearch } from "@/lib/phone";
 
 export type ScanFarmer = { id: string; no: number; name: string; kebele: string; phone: string | null; cardCode?: string | null };
 
@@ -54,6 +55,8 @@ export function matchFarmers<F extends ScanFarmer>(farmers: readonly F[], query:
   if (!q) return [];
   const no = parseFarmerCardNumber(q);
   const byNumber = no === null ? [] : farmers.filter((f) => f.no === no);
-  const byText = farmers.filter((f) => f.no !== no && (f.name.toLowerCase().includes(q) || f.kebele.toLowerCase().includes(q) || f.phone?.includes(q)));
+  // However the number is written: 0911..., +251 911...
+  const phone = phoneSearch(q) ?? q;
+  const byText = farmers.filter((f) => f.no !== no && (f.name.toLowerCase().includes(q) || f.kebele.toLowerCase().includes(q) || f.phone?.includes(phone)));
   return [...byNumber, ...byText].slice(0, max);
 }

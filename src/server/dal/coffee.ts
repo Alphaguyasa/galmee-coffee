@@ -1,4 +1,5 @@
 import "server-only";
+import { phoneSearch } from "@/lib/phone";
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/lib/database.types";
 import { coffeeErrorKey } from "@/lib/coffee-errors";
@@ -81,7 +82,7 @@ export async function searchFarmers(q: string, all = false): Promise<{ rows: Far
     // "42" may be a number or part of a phone; "F-0042" is the number printed on the farmer's card.
     const no = parseFarmerCardNumber(term);
     const number = no === null ? "" : `,farmer_no.eq.${no}`;
-    filter = `name.ilike.*${term}*,phone.ilike.*${term}*,kebele.ilike.*${term}*${number}`;
+    filter = `name.ilike.*${term}*,phone.ilike.*${phoneSearch(term) ?? term}*,kebele.ilike.*${term}*${number}`;
   }
   const found = await readAll<FarmerRow>((a, b) => {
     const query = supabase.from("cf_farmers").select(FARMER_COLUMNS);

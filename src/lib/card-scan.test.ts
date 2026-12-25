@@ -57,4 +57,13 @@ describe("typing a farmer", () => {
     expect(matchFarmers(cached, "aleta", 1)).toHaveLength(1);
     expect(matchFarmers(cached, "  ", 6)).toEqual([]);
   });
+
+  it("finds a phone however it is written", () => {
+    const farmers: ScanFarmer[] = [
+      { id: "x", no: 1, name: "Abdi", kebele: "Aleta", phone: "0911234567" },
+      { id: "y", no: 2, name: "Sara", kebele: "Aleta", phone: "+251922234567" },
+    ];
+    expect(matchFarmers(farmers, "+251 911 234 567", 6).map((f) => f.id)).toEqual(["x"]);
+    expect(matchFarmers(farmers, "0922 23", 6).map((f) => f.id)).toEqual(["y"]);
+  });
 });
