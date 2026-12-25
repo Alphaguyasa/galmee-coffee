@@ -15,7 +15,7 @@ import type { Locale } from "@/i18n/config";
 import { addisToday } from "@/lib/day";
 import { formatEthiopianDate } from "@/lib/ethiopian-date";
 import { farmerCardNumber } from "@/lib/galmee/farmer-card";
-import { isConnectionLoss } from "@/lib/galmee/steady";
+import { isConnectionLoss, isOldPage } from "@/lib/galmee/steady";
 import { formatBirr } from "@/lib/money";
 import { waitingDue, type QueueOwner } from "@/lib/offline/purchase-queue";
 import { batches, notesFor, sumBirr, type PayRow } from "@/lib/pay-day";
@@ -86,7 +86,7 @@ export function PayDay({ farmers, business, today, owner }: { farmers: PayRow[];
               settle(answer.map((a) => [a.farmer, a.error ? { error: a.error } : "paid"]));
               continue;
             } catch (e) {
-              if (!isConnectionLoss(e)) throw e;
+              if (!isConnectionLoss(e) && !isOldPage(e)) throw e;
               lost = true;
             }
           }

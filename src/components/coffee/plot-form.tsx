@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { typedNumber } from "@/lib/galmee/typed-number";
-import { isConnectionLoss } from "@/lib/galmee/steady";
+import { isConnectionLoss, isOldPage } from "@/lib/galmee/steady";
 import { addisToday } from "@/lib/day";
 import { enqueue, type QueueOwner } from "@/lib/offline/purchase-queue";
 import { idbQueueStore } from "@/lib/offline/purchase-queue-db";
@@ -63,7 +63,7 @@ export function PlotForm({ farmer, owner }: { farmer: { id: string; name: string
         finish("saved");
         router.refresh();
       } catch (err) {
-        if (!isConnectionLoss(err)) throw err;
+        if (!isConnectionLoss(err) && !isOldPage(err)) throw err;
         await keep();
       }
     });

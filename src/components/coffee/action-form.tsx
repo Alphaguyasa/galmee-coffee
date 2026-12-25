@@ -4,7 +4,7 @@ import { Fragment, startTransition, useActionState, useRef } from "react";
 import { useTranslations } from "next-intl";
 import type { ActionState } from "@/actions/coffee";
 import { Button } from "@/components/ui/button";
-import { isConnectionLoss } from "@/lib/galmee/steady";
+import { announce, isConnectionLoss, isOldPage } from "@/lib/galmee/steady";
 
 /**
  * Form bound to a server action: shows the translated error and a success note.
@@ -38,6 +38,10 @@ export function ActionForm({
       try {
         result = await action(prev.result, formData);
       } catch (error) {
+        if (isOldPage(error)) {
+          announce("old");
+          return prev;
+        }
         // Anything but a lost connection (a redirect after saving) is passed on.
         if (!isConnectionLoss(error)) throw error;
         result = { error: online ? "unsure" : "offline" };
