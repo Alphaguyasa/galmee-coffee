@@ -101,6 +101,16 @@ describe("offline purchase queue", () => {
     expect(store.rows.size).toBe(0);
   });
 
+  it("sends a weighing of a phone with a wrong clock for today, once the clerk tries again", async () => {
+    const store = memoryStore();
+    await enqueue(store, { ...row("old"), day: "2015-01-01" });
+    await enqueue(store, { ...row("gone"), day: "2026-11-20" }, 2);
+    await syncQueue(store, A, async (r) => ({ ok: false, network: false, error: r.clientRef === "old" ? "bad_day" : "farmer_not_found" }));
+    await retryFailed(store, A, "old");
+    await retryFailed(store, A, "gone");
+    expect([store.rows.get("old")?.day, store.rows.get("gone")?.day]).toEqual(["", "2026-11-20"]);
+  });
+
   it("never lets one login retry or discard another login's rows", async () => {
     const store = memoryStore();
     await enqueue(store, row("b1", B));

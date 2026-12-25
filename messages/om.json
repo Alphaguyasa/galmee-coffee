@@ -375,6 +375,7 @@
     "syncing": "Galmee {count} ergaa jira…",
     "failed": "{count, plural, one {Galmeen # hin fudhatamne} other {Galmeewwan # hin fudhatamne}}",
     "waitingHint": "Bilbila kana irratti olkaa'aman. Yeroo walqunnamtiin deebi'u ofumaan ergamu; hanga sanaatti seensa kana irraa hin ba'inaa.",
+    "wrongDay": "Yeroo kun galmaa'e guyyaan bilbila kanaa dogoggora ture. Guyyaa bilbilaa sirreessi, achiin booda irra deebi'ii yaali: guyyaa har'aatiin galmaa'a.",
     "retry": "Irra deebi'i yaali",
     "discard": "Haqi",
     "logoutUnsent": "{count, plural, one {Galmeen # ammaaf hin ergamne.} other {Galmeewwan # ammaaf hin ergamne.}} Ba'uun bilbila kana irraa isaan haqa. Garuu ni baatuu?"

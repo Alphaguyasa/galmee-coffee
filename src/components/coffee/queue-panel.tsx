@@ -50,7 +50,7 @@ export function QueuePanel({
                   ? `${tMoney(r.kind === "payment" ? "kindPayment" : "kindAdvance")} · ${formatBirr(r.amount, locale)}`
                   : `${formatKg(r.kg)} kg · ${r.gradeName} · ${formatBirr(previewAmount(r.kg, r.price), locale)}`}
               </p>
-              <p className="text-sm text-destructive">{tErrors(r.error ?? "generic")}</p>
+              <p className="text-sm text-destructive">{r.error === "bad_day" ? t("wrongDay") : tErrors(r.error ?? "generic")}</p>
               <div className="flex gap-2">
                 <Button type="button" variant="outline" onClick={() => onRetry(r.clientRef)}>{t("retry")}</Button>
                 <Button type="button" variant="destructive" onClick={() => onDiscard(r.clientRef)}>{t("discard")}</Button>

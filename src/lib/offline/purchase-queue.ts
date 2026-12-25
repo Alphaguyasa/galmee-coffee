@@ -22,7 +22,7 @@ type QueuedBase = {
   tenantId: string;
   farmer: string;
   farmerName: string;
-  /** Addis Ababa calendar day it happened (YYYY-MM-DD). */
+  /** Addis Ababa calendar day it happened (YYYY-MM-DD); empty: the day it is sent. */
   day: string;
   createdAt: number;
   status: "pending" | "failed";
@@ -130,10 +130,14 @@ export async function syncQueue(store: QueueStore, owner: QueueOwner, send: (row
   return { sent, failed, waiting: 0 };
 }
 
-/** Puts a failed row back in line (after the clerk fixed the cause, e.g. re-activated the farmer). */
+/**
+ * Puts a failed row back in line (after the clerk fixed the cause, e.g. re-activated the farmer). A day the server refused
+ * came from a phone whose clock was wrong (an empty battery sets it years back): nothing on the phone can say the right
+ * one, so the row goes without a day and counts today, instead of being refused for ever.
+ */
 export async function retryFailed(store: QueueStore, owner: QueueOwner, clientRef: string) {
   const row = (await rowsFor(store, owner)).find((r) => r.clientRef === clientRef);
-  if (row && row.status === "failed") await store.put({ ...row, status: "pending", error: undefined });
+  if (row && row.status === "failed") await store.put({ ...row, status: "pending", error: undefined, day: row.error === "bad_day" ? "" : row.day });
 }
 
 /** Removes a row of this login only; another login's rows can never be discarded from here. */
