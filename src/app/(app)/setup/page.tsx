@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import type { Locale } from "@/i18n/config";
 import { formatEthiopianDate } from "@/lib/ethiopian-date";
 import { formatBirr } from "@/lib/money";
+import { subscriptionStrings } from "@/lib/galmee/billing-payments";
 import { getSeasonRules, listGrades, listPoints, listSeasons } from "@/server/dal/coffee";
 import { getSession } from "@/server/dal/session";
 
@@ -29,6 +30,9 @@ export default async function SetupPage() {
       </Link>
       <Link href="/telegram" prefetch={false} className="inline-flex min-h-11 w-fit items-center rounded-md border bg-card px-4 text-sm font-semibold hover:bg-muted">
         {tTelegram("link")}
+      </Link>
+      <Link href="/subscription" prefetch={false} className="inline-flex min-h-11 w-fit items-center rounded-md border bg-card px-4 text-sm font-semibold hover:bg-muted">
+        {subscriptionStrings(locale).title}
       </Link>
       <section className="grid gap-2">
         <h2 className="font-semibold">{t("grades")}</h2>

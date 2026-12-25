@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { Locale } from "@/i18n/config";
 import type { ScanFarmer } from "@/lib/card-scan";
+import { useBilling } from "@/lib/galmee/use-billing";
 import { addisToday } from "@/lib/day";
 import { formatBirr, formatKg, previewAmount } from "@/lib/money";
 import type { QueueOwner } from "@/lib/offline/purchase-queue";
@@ -30,6 +31,7 @@ export function PurchaseForm({ farmers, grades, points = [], todays, owner }: { 
   const tErrors = useTranslations("errors");
   const locale = useLocale() as Locale;
   const queue = usePurchaseQueue(owner);
+  const { locked } = useBilling();
   const [point, setPoint] = usePhonePoint(owner.tenantId, points);
   const formRef = useRef<HTMLFormElement>(null);
   const [queued, setQueued] = useState<{ name: string; kg: number } | null>(null);
@@ -169,8 +171,8 @@ export function PurchaseForm({ farmers, grades, points = [], todays, owner }: { 
             <p className="num text-3xl font-bold">{ready ? formatBirr(previewAmount(kgValue, priceValue), locale) : "—"}</p>
           </div>
           {again ? <p role="status" className="rounded-md border border-owed/40 bg-card p-3 text-sm font-semibold text-owed">{t("again", { name: farmer.name, kg: formatKg(kgValue) })}</p> : null}
-          {state?.error ? <p role="alert" className="text-sm text-destructive">{tErrors(state.error)}</p> : null}
-          <Button type="submit" size="lg" disabled={!ready || pending} aria-busy={pending}>{t("record")}</Button>
+          {locked || state?.error ? <p role="alert" className="text-sm text-destructive">{tErrors(locked || !state?.error ? "locked" : state.error)}</p> : null}
+          <Button type="submit" size="lg" disabled={!ready || pending || locked} aria-busy={pending}>{t("record")}</Button>
         </div>
       </form>
     </div>

@@ -40,6 +40,7 @@ The service worker (`public/sw.js`) only registers in a production build (`npm r
 | `NEXT_PUBLIC_SUPABASE_URL` | app | Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | app | Publishable key only; the service-role key is never used here |
 | `SENTRY_DSN` | Vercel (server, optional) | Sends server errors to Sentry (`src/instrumentation.ts`): error, stack, route and path only, never cookies, query strings or form data. Unset means nothing is sent |
+| `GALMEE_PAY_TO` | Vercel (server, optional) | The name and Telebirr number subscriptions are paid to. While it is unset the subscription page shows no payment steps |
 
 SMS and Telegram credentials live only in Supabase Edge Function secrets.
 

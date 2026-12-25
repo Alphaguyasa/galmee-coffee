@@ -14,6 +14,8 @@ const KEEP = ["/", "/buy", "/pay"];
 
 type ShellProps = {
   tenantName: string;
+  /** The strip about the subscription, above the page. */
+  notice?: React.ReactNode;
   logoUrl: string | null;
   userName: string;
   roleLabel: string;
@@ -41,7 +43,7 @@ function TenantBadge({
   );
 }
 
-export async function AppShell({ tenantName, logoUrl, userName, roleLabel, canManage, owner, children }: ShellProps) {
+export async function AppShell({ tenantName, logoUrl, userName, roleLabel, canManage, owner, notice, children }: ShellProps) {
   const [t, tCommon] = await Promise.all([getTranslations("auth"), getTranslations("common")]);
   return (
     <div className="min-h-dvh md:grid md:grid-cols-[15rem_1fr] print:block">
@@ -90,6 +92,7 @@ export async function AppShell({ tenantName, logoUrl, userName, roleLabel, canMa
         <div className="print:hidden">
           <OfflineBanner label={tCommon("offline")} />
           <PageKeeper userId={owner.userId} always={KEEP} againMs={60_000} />
+          {notice}
         </div>
         <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-4 pt-4 pb-24 md:p-8 print:m-0 print:p-0">{children}</main>
       </div>

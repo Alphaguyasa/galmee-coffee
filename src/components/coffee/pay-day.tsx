@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { CheckCircle2, CloudOff } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { useBilling } from "@/lib/galmee/use-billing";
 import { payDayAction } from "@/actions/pay-day";
 import { selectClass } from "@/components/coffee/fields";
 import { QueuePanel } from "@/components/coffee/queue-panel";
@@ -41,6 +42,7 @@ export function PayDay({ farmers, business, today, owner }: { farmers: PayRow[];
   const [done, setDone] = useState<ReadonlyMap<string, Outcome>>(new Map());
   const [sure, setSure] = useState(false);
   const [pending, start] = useTransition();
+  const { locked } = useBilling();
 
   const isPaid = (id: string) => done.get(id) === "paid" || done.get(id) === "waiting";
   // Coffee and money still waiting on this phone count too, until the row itself is settled.
@@ -205,7 +207,7 @@ export function PayDay({ farmers, business, today, owner }: { farmers: PayRow[];
                 </div>
               </div>
             ) : (
-              <Button type="button" size="lg" variant="outline" className="h-auto min-h-12 bg-card whitespace-normal" disabled={pending} aria-busy={pending} onClick={() => setSure(true)}>
+              <Button type="button" size="lg" variant="outline" className="h-auto min-h-12 bg-card whitespace-normal" disabled={pending || locked} aria-busy={pending} onClick={() => setSure(true)}>
                 {pending ? t("busy") : t("record", { count: chosen.length })}
               </Button>
             )}

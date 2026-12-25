@@ -161,3 +161,7 @@ Out of scope: moisture-meter integrations and quality scoring beyond the free-te
 - [x] Who stays away this season: farmers who brought coffee last season and little or nothing until the same day of this one, the biggest gap first, to call or to write to
 - [x] The season's bonus paid out like coffee: put on every account in one go when the season is over, then due on pay day, in balances and on receipts; a wrong one is taken back with a reason.
 - [x] What waits on the phone goes out even when the network comes back in the middle of a failing try, and is tried again every half minute while the phone believes it is online
+
+## M-subscription: paying for Galmee
+
+- [x] Subscription page for owner and manager: state, the price of a harvest season (counted as six months), how to pay, "I have paid" and the payments sent; a note under the header when a payment is due, and read-only screens that say so once the days are over

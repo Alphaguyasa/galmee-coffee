@@ -4,6 +4,7 @@ import { typedNumber } from "@/lib/galmee/typed-number";
 import { useState, useSyncExternalStore, useTransition } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
+import { useBilling } from "@/lib/galmee/use-billing";
 import { CheckCircle2, CloudOff } from "lucide-react";
 import { recordAdvanceAction } from "@/actions/coffee";
 import { FarmerPicker, type PickedFarmer } from "@/components/coffee/farmer-picker";
@@ -68,6 +69,7 @@ export function MoneyForm({
   const [note, setNote] = useState("");
   // One reference per handover of money: a double tap, a retry or a later sync cannot record it twice.
   const [clientRef, setClientRef] = useState(() => crypto.randomUUID());
+  const { locked } = useBilling();
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ kept: boolean; text: string; slip?: string } | null>(null);
   const [pending, startTransition] = useTransition();
@@ -99,7 +101,7 @@ export function MoneyForm({
 
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!farmer || !ready || pending) return;
+    if (!farmer || !ready || pending || locked) return;
     setError(null);
     setNotice(null);
     const shown = { name: farmer.name, amount: formatBirr(value, locale) };
@@ -190,8 +192,8 @@ export function MoneyForm({
                 <Input id="note" maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} />
               </div>
             </div>
-            {error ? <p role="alert" className="text-sm text-destructive">{tErrors(error)}</p> : null}
-            <Button type="submit" size="lg" disabled={!ready || pending} aria-busy={pending}>{t(kind === "payment" ? "recordPayment" : "recordAdvance")}</Button>
+            {locked || error ? <p role="alert" className="text-sm text-destructive">{tErrors(locked || !error ? "locked" : error)}</p> : null}
+            <Button type="submit" size="lg" disabled={!ready || pending || locked} aria-busy={pending}>{t(kind === "payment" ? "recordPayment" : "recordAdvance")}</Button>
           </>
         ) : null}
       </form>
