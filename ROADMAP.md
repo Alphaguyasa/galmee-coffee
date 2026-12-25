@@ -87,7 +87,8 @@ Out of scope: moisture-meter integrations and quality scoring beyond the free-te
 ## M3: Notifications
 
 - [ ] SMS receipt to the farmer after each purchase
-- [ ] Edge Function reads `notifications` queue and sends (needs AfroMessage/Telegram keys: ask in the decision log)
+- [x] Edge Function reads the `notifications` queue and sends the Telegram messages, every minute
+- [ ] The same queue sends SMS (needs the key of the SMS service)
 
 ## M4: Demo ready
 
