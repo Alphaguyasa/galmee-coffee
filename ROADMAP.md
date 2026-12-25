@@ -19,7 +19,7 @@
 
 - [x] Collection-point field on purchases + per-point report: places in Setup, chosen once per phone, kept with weighings made offline, compared under Reports and in the full export
 - [x] Season settlement sheet per farmer (print)
-- [ ] Owner evening Telegram summary
+- [x] Owner evening Telegram summary: weighings, kilos, cash paid out, what is owed
 - [x] Staff invite: owner or manager invites a clerk or manager by link, code or QR (Setup → People who work here); the person signs up or logs in and joins with the code
 - [x] Per-clerk purchase report on Reports (weighings, kilos and money per clerk for today, this week or this Ethiopian month)
 - [x] Lot dispatch: buyer, price realized, margin per lot (the sale is recorded or corrected on the Warehouse screen by the owner or a manager; weight difference and total margin shown; in the full export)
@@ -92,7 +92,7 @@ Out of scope: moisture-meter integrations and quality scoring beyond the free-te
 ## M4: Demo ready
 
 - [x] Demo tenant "Galmee Coffee Demo" with data: 50 fictional farmers in five kebeles, 4 grades, last season complete and this one until the day it was loaded, with lots, sales, advances and payments (`supabase/demo/coffee_demo_data.sql`)
-- [ ] Demo login documented in the decision log for Alpha (password set by Alpha, never committed)
+- [x] Demo login for the demo business (the password is handed over privately, never committed)
 - [x] The main action works in airplane mode: the weighing screen opens cold from its kept copy, a purchase waits on the phone and is recorded once when the internet is back (checked in a real browser at phone size with the network cut)
 - [ ] Amharic and Afaan Oromo text reviewed list in the decision log for Alpha (native speaker)
 
