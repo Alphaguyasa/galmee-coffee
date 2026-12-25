@@ -680,6 +680,105 @@ export type Database = {
           },
         ]
       }
+      cf_bonuses: {
+        Row: {
+          amount: number
+          created_at: string
+          created_by: string
+          credited_on: string
+          farmer_id: string
+          id: string
+          kg: number
+          rate: number
+          season_id: string
+          tenant_id: string
+          void_reason: string | null
+          voided_at: string | null
+          voided_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          created_at?: string
+          created_by: string
+          credited_on: string
+          farmer_id: string
+          id?: string
+          kg: number
+          rate: number
+          season_id: string
+          tenant_id?: string
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          created_by?: string
+          credited_on?: string
+          farmer_id?: string
+          id?: string
+          kg?: number
+          rate?: number
+          season_id?: string
+          tenant_id?: string
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cf_bonuses_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "cf_bonuses_farmer_id_fkey"
+            columns: ["farmer_id"]
+            isOneToOne: false
+            referencedRelation: "cf_farmer_balances"
+            referencedColumns: ["farmer_id"]
+          },
+          {
+            foreignKeyName: "cf_bonuses_farmer_id_fkey"
+            columns: ["farmer_id"]
+            isOneToOne: false
+            referencedRelation: "cf_farmers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cf_bonuses_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "cf_owner_summary"
+            referencedColumns: ["tenant_id"]
+          },
+          {
+            foreignKeyName: "cf_bonuses_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cf_bonuses_tenant_id_season_id_fkey"
+            columns: ["tenant_id", "season_id"]
+            isOneToOne: false
+            referencedRelation: "cf_seasons"
+            referencedColumns: ["tenant_id", "id"]
+          },
+          {
+            foreignKeyName: "cf_bonuses_voided_by_fkey"
+            columns: ["voided_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       cf_card_lookups: {
         Row: {
           minute: string
@@ -799,6 +898,98 @@ export type Database = {
           },
         ]
       }
+      cf_farmer_plots: {
+        Row: {
+          accuracy_m: number | null
+          client_ref: string
+          created_at: string
+          created_by: string
+          farmer_id: string
+          hectares: number | null
+          id: string
+          lat: number
+          lng: number
+          name: string | null
+          removed_at: string | null
+          removed_by: string | null
+          tenant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          accuracy_m?: number | null
+          client_ref: string
+          created_at?: string
+          created_by: string
+          farmer_id: string
+          hectares?: number | null
+          id?: string
+          lat: number
+          lng: number
+          name?: string | null
+          removed_at?: string | null
+          removed_by?: string | null
+          tenant_id?: string
+        }
+        Update: {
+          accuracy_m?: number | null
+          client_ref?: string
+          created_at?: string
+          created_by?: string
+          farmer_id?: string
+          hectares?: number | null
+          id?: string
+          lat?: number
+          lng?: number
+          name?: string | null
+          removed_at?: string | null
+          removed_by?: string | null
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cf_farmer_plots_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "cf_farmer_plots_farmer_id_fkey"
+            columns: ["farmer_id"]
+            isOneToOne: false
+            referencedRelation: "cf_farmer_balances"
+            referencedColumns: ["farmer_id"]
+          },
+          {
+            foreignKeyName: "cf_farmer_plots_farmer_id_fkey"
+            columns: ["farmer_id"]
+            isOneToOne: false
+            referencedRelation: "cf_farmers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cf_farmer_plots_removed_by_fkey"
+            columns: ["removed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "cf_farmer_plots_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "cf_owner_summary"
+            referencedColumns: ["tenant_id"]
+          },
+          {
+            foreignKeyName: "cf_farmer_plots_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       cf_farmers: {
         Row: {
           active: boolean
@@ -903,6 +1094,82 @@ export type Database = {
           },
           {
             foreignKeyName: "cf_grades_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      cf_lot_counts: {
+        Row: {
+          book_kg: number
+          client_ref: string
+          counted_by: string
+          counted_by_name: string | null
+          created_at: string
+          id: string
+          kg: number
+          lot_id: string
+          note: string | null
+          tenant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          book_kg: number
+          client_ref: string
+          counted_by: string
+          counted_by_name?: string | null
+          created_at?: string
+          id?: string
+          kg: number
+          lot_id: string
+          note?: string | null
+          tenant_id?: string
+        }
+        Update: {
+          book_kg?: number
+          client_ref?: string
+          counted_by?: string
+          counted_by_name?: string | null
+          created_at?: string
+          id?: string
+          kg?: number
+          lot_id?: string
+          note?: string | null
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cf_lot_counts_counted_by_fkey"
+            columns: ["counted_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "cf_lot_counts_lot_id_fkey"
+            columns: ["lot_id"]
+            isOneToOne: false
+            referencedRelation: "cf_lot_totals"
+            referencedColumns: ["lot_id"]
+          },
+          {
+            foreignKeyName: "cf_lot_counts_lot_id_fkey"
+            columns: ["lot_id"]
+            isOneToOne: false
+            referencedRelation: "cf_lots"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cf_lot_counts_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "cf_owner_summary"
+            referencedColumns: ["tenant_id"]
+          },
+          {
+            foreignKeyName: "cf_lot_counts_tenant_id_fkey"
             columns: ["tenant_id"]
             isOneToOne: false
             referencedRelation: "tenants"
@@ -2420,6 +2687,7 @@ export type Database = {
       cf_farmer_balances: {
         Row: {
           advanced: number | null
+          bonus: number | null
           bought: number | null
           due: number | null
           farmer_id: string | null
@@ -2733,6 +3001,18 @@ export type Database = {
         Args: { p_kebele: string; p_name: string; p_phone?: string }
         Returns: string
       }
+      cf_add_plot: {
+        Args: {
+          p_accuracy?: number
+          p_client_ref?: string
+          p_farmer: string
+          p_hectares?: number
+          p_lat: number
+          p_lng: number
+          p_name?: string
+        }
+        Returns: string
+      }
       cf_cash_held: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -2747,6 +3027,22 @@ export type Database = {
         }[]
       }
       cf_close_lot: { Args: { p_lot: string }; Returns: undefined }
+      cf_count_lot: {
+        Args: {
+          p_client_ref?: string
+          p_kg: number
+          p_lot: string
+          p_note?: string
+        }
+        Returns: string
+      }
+      cf_credit_bonus: {
+        Args: { p_farmer?: string; p_season: string }
+        Returns: {
+          amount: number
+          farmers: number
+        }[]
+      }
       cf_daily_by_grade: {
         Args: { p_day: string }
         Returns: {
@@ -2878,6 +3174,7 @@ export type Database = {
         }
         Returns: string
       }
+      cf_remove_plot: { Args: { p_plot: string }; Returns: undefined }
       cf_season_letters: {
         Args: { p_farmer?: string; p_season: string }
         Returns: {
@@ -2905,6 +3202,10 @@ export type Database = {
       }
       cf_void_advance: {
         Args: { p_advance: string; p_reason: string }
+        Returns: undefined
+      }
+      cf_void_bonus: {
+        Args: { p_bonus: string; p_reason: string }
         Returns: undefined
       }
       cf_void_cash: {
