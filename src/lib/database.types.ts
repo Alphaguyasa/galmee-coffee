@@ -2930,6 +2930,10 @@ export type Database = {
         Returns: Json
       }
       bot_chat_lang: { Args: { p_chat: string }; Returns: string }
+      bot_confirm_link: {
+        Args: { p_accept: boolean; p_id: string }
+        Returns: Json
+      }
       bot_create_link_code: {
         Args: { p_customer?: string; p_kind: string; p_user?: string }
         Returns: string
@@ -2954,6 +2958,16 @@ export type Database = {
           p_retry_after?: number
         }
         Returns: string
+      }
+      bot_pending_links: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          chat_name: string
+          expires_at: string
+          id: string
+          kind: string
+          requested_at: string
+        }[]
       }
       bot_rate_check: { Args: { p_chat: string }; Returns: string }
       bot_revoke_link: { Args: { p_link: string }; Returns: undefined }
