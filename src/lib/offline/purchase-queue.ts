@@ -9,8 +9,8 @@
  *   the weighing already recorded instead of a second one.
  * - Weighings and money share one line, so a payment never reaches the server
  *   before the weighing it pays for.
- * - "Not allowed to record right now" (unpaid or held business) says nothing
- *   about the row: like a network failure, it waits.
+ * - "Not allowed to record right now" (unpaid or held business) and a database
+ *   that does not answer say nothing about the row: like a network failure, it waits.
  * - A network failure stops the run and keeps the row for the next try.
  *   A refusal from the server (farmer removed, bad figure) marks the row failed
  *   with its reason so the clerk can see it; it is never retried silently.

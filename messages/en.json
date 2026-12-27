@@ -66,6 +66,7 @@
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",
+    "not_reached": "Galmee does not answer right now. Try again in a moment.",
     "load": "This page could not load. Check your connection and try again.",
     "form": "Check the form and try again.",
     "phone": "Enter an Ethiopian phone number, for example 0911 234 567.",
@@ -194,6 +195,7 @@
   },
   "statement": {
     "back": "All farmers",
+    "activeFirst": "Make the farmer active again first, then money can be given.",
     "inactive": "Inactive",
     "active": "Active",
     "paymentDue": "Payment due",

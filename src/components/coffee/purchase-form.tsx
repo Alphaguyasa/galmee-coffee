@@ -17,6 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { Locale } from "@/i18n/config";
 import type { ScanFarmer } from "@/lib/card-scan";
+import { isConnectionLoss, isOldPage } from "@/lib/galmee/steady";
 import { useBilling } from "@/lib/galmee/use-billing";
 import { addisToday } from "@/lib/day";
 import { formatBirr, formatKg, previewAmount } from "@/lib/money";
@@ -70,10 +71,11 @@ export function PurchaseForm({ farmers, grades, points = [], todays, owner }: { 
     setQueued(null);
     if (!navigator.onLine) return keepOnPhone(formData);
     try {
-      return await recordPurchaseAction(prev, formData);
+      const answer = await recordPurchaseAction(prev, formData);
+      return answer?.error === "not_reached" ? await keepOnPhone(formData) : answer;
     } catch (error) {
-      // A failed fetch is a TypeError; anything else (including the redirect after saving) is passed on.
-      if (error instanceof TypeError) return keepOnPhone(formData);
+      // The connection broke, or this page is older than the app; anything else (the redirect after saving) is passed on.
+      if (isConnectionLoss(error) || isOldPage(error)) return keepOnPhone(formData);
       throw error;
     }
   }

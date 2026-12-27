@@ -66,6 +66,7 @@
   },
   "errors": {
     "generic": "Rakkoon uumameera. Maaloo irra deebi'ii yaali.",
+    "not_reached": "Galmeen amma deebii hin kennu. Yeroo muraasa booda irra deebi'ii yaali.",
     "load": "Fuulli hin banamne. Walqunnamtii kee mirkaneessii irra deebi'ii yaali.",
     "form": "Unka kana mirkaneessii irra deebi'ii yaali.",
     "phone": "Lakkoofsa bilbila Itoophiyaa galchi, fakkeenyaaf 0911 234 567.",
@@ -194,6 +195,7 @@
   },
   "statement": {
     "back": "Qonnaan bultoota hunda",
+    "activeFirst": "Maallaqa kennuuf dura qonnaan bulaa kana deebisii hojiirra oolchi.",
     "inactive": "Kan dhaabbate",
     "active": "Hojii irra",
     "paymentDue": "Kaffaltii hafe",

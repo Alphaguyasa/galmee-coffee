@@ -79,21 +79,26 @@ export function PayDay({ farmers, business, today, owner }: { farmers: PayRow[];
         let lost = !navigator.onLine;
         // Weighings that wait go first: a payment must not overtake the coffee it pays for.
         if (!lost && queue.rows.some((r) => r.status === "pending")) await queue.sync();
+        const onPhone = async (rows: PayRow[]) => {
+          for (const r of rows) {
+            await queue.add({ type: "money", clientRef: refs.get(r.id)!, farmer: r.id, farmerName: r.name, kind: "payment", amount: r.due, method, note: "", day: addisToday() });
+            settle([[r.id, "waiting"]]);
+          }
+        };
         for (const group of batches(chosen)) {
           if (!lost) {
             try {
               const answer = await payDayAction({ method, rows: group.map((r) => ({ farmer: r.id, amount: r.due, clientRef: refs.get(r.id)! })) });
-              settle(answer.map((a) => [a.farmer, a.error ? { error: a.error } : "paid"]));
+              const unanswered = new Set(answer.filter((a) => a.error === "not_reached").map((a) => a.farmer));
+              settle(answer.filter((a) => !unanswered.has(a.farmer)).map((a) => [a.farmer, a.error ? { error: a.error } : "paid"]));
+              await onPhone(group.filter((r) => unanswered.has(r.id)));
               continue;
             } catch (e) {
               if (!isConnectionLoss(e) && !isOldPage(e)) throw e;
               lost = true;
             }
           }
-          for (const r of group) {
-            await queue.add({ type: "money", clientRef: refs.get(r.id)!, farmer: r.id, farmerName: r.name, kind: "payment", amount: r.due, method, note: "", day: addisToday() });
-            settle([[r.id, "waiting"]]);
-          }
+          await onPhone(group);
         }
         // It may have been one dropped request only: try what waits at once.
         if (lost) void queue.sync();

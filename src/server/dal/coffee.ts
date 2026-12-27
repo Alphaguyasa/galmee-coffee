@@ -2,7 +2,7 @@ import "server-only";
 import { phoneSearch } from "@/lib/phone";
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/lib/database.types";
-import { coffeeErrorKey } from "@/lib/coffee-errors";
+import { chosenFarmerError, coffeeErrorKey, rpcErrorKey } from "@/lib/coffee-errors";
 import { advanceRisk, DEFAULT_RULES, lastSeasonWindow, seasonWindow, type RiskBoard, type SeasonRules, type SeasonWindow } from "@/lib/advance-risk";
 import type { ScanFarmer } from "@/lib/card-scan";
 import { parseFarmerCardNumber } from "@/lib/galmee/farmer-card";
@@ -427,8 +427,14 @@ type Fns = Database["public"]["Functions"];
 /** `name` is checked against the database's functions; arguments stay loose because SQL nulls are typed as optional. */
 async function rpc<T>(name: keyof Fns, args: Record<string, unknown>): Promise<Result<T>> {
   const supabase = await db();
-  const { data, error } = await supabase.rpc(name, args as never);
-  return error ? failure(error.message) : { ok: true, data: data as T };
+  const { data, error, status } = await supabase.rpc(name, args as never);
+  return error ? { ok: false, error: rpcErrorKey(error.message, status) } : { ok: true, data: data as T };
+}
+
+/** For what is recorded on a farmer who was chosen from the list. */
+async function forFarmer<T>(result: Promise<Result<T>>): Promise<Result<T>> {
+  const r = await result;
+  return r.ok ? r : { ok: false, error: chosenFarmerError(r.error) };
 }
 
 export const addFarmer = (i: { name: string; kebele: string; phone: string }) =>
@@ -438,9 +444,9 @@ export const updateFarmer = (i: { farmer: string; name: string; kebele: string; 
   rpc<void>("cf_update_farmer", { p_farmer: i.farmer, p_name: i.name, p_kebele: i.kebele, p_phone: i.phone || null, p_active: i.active });
 
 export const recordPurchase = (i: { farmer: string; grade: string; kg: number; price: number; moisture: string; day: string; clientRef: string; point?: string }) =>
-  rpc<string>("cf_record_purchase_at", {
+  forFarmer(rpc<string>("cf_record_purchase_at", {
     p_farmer: i.farmer, p_grade: i.grade, p_kg: i.kg, p_price: i.price, p_moisture: i.moisture || null, p_day: i.day || null, p_client_ref: i.clientRef || null, p_point: i.point || null,
-  });
+  }));
 
 export type PointDTO = { id: string; name: string; active: boolean };
 
@@ -498,7 +504,7 @@ export async function saveSeasonRules(tenantId: string, r: SeasonRules): Promise
 }
 
 export const recordAdvance = (i: { farmer: string; kind: string; amount: number; method: string; note: string; day: string; clientRef: string }) =>
-  rpc<string>("cf_record_advance", { p_farmer: i.farmer, p_kind: i.kind, p_amount: i.amount, p_method: i.method, p_note: i.note || null, p_day: i.day || null, p_client_ref: i.clientRef || null });
+  forFarmer(rpc<string>("cf_record_advance", { p_farmer: i.farmer, p_kind: i.kind, p_amount: i.amount, p_method: i.method, p_note: i.note || null, p_day: i.day || null, p_client_ref: i.clientRef || null }));
 
 export const voidPurchase = (id: string, reason: string) => rpc<void>("cf_void_purchase", { p_purchase: id, p_reason: reason });
 export const voidAdvance = (id: string, reason: string) => rpc<void>("cf_void_advance", { p_advance: id, p_reason: reason });

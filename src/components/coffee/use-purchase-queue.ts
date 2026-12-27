@@ -16,7 +16,7 @@ import {
   type SendResult,
 } from "@/lib/offline/purchase-queue";
 
-/** Sends one queued row; a lost login, or a business that may not record right now, waits like a lost network, so nothing is marked failed by mistake. */
+/** Sends one queued row; a lost login, a database that does not answer, or a business that may not record right now, waits like a lost network, so nothing is marked failed by mistake. */
 async function send(row: QueuedRow): Promise<SendResult> {
   const result = row.type === "plot"
     ? await syncPlotAction({ farmer: row.farmer, lat: row.lat, lng: row.lng, hectares: row.hectares, name: row.name, accuracy: row.accuracy, clientRef: row.clientRef })
@@ -24,7 +24,7 @@ async function send(row: QueuedRow): Promise<SendResult> {
     ? await syncMoneyAction({ farmer: row.farmer, kind: row.kind, amount: row.amount, method: row.method, note: row.note, day: row.day, clientRef: row.clientRef })
     : await syncPurchaseAction({ farmer: row.farmer, grade: row.grade, kg: row.kg, price: row.price, moisture: row.moisture, day: row.day, clientRef: row.clientRef, point: row.point ?? "" });
   if (result.ok) return { ok: true };
-  if (result.error === "not_logged_in" || result.error === "locked") return { ok: false, network: true };
+  if (result.error === "not_logged_in" || result.error === "not_reached" || result.error === "locked") return { ok: false, network: true };
   return { ok: false, network: false, error: result.error };
 }
 

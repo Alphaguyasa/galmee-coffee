@@ -34,7 +34,7 @@ export default async function FarmerPage({ params }: { params: Promise<{ id: str
   const id = idSchema.safeParse(idRaw).data;
   if (!id) notFound();
   const locale = (await getLocale()) as Locale;
-  const [t, tPay, tMethods, tCards, data, card, { profile, userId, tenant }, seasons, rules] = await Promise.all([getTranslations("statement"), getTranslations("pay"), getTranslations("methods"), getTranslations("cards"), getFarmer(id), getFarmerCard(id), getSession(), listSeasons(), getSeasonRules()]);
+  const [t, tErrors, tPay, tMethods, tCards, data, card, { profile, userId, tenant }, seasons, rules] = await Promise.all([getTranslations("statement"), getTranslations("errors"), getTranslations("pay"), getTranslations("methods"), getTranslations("cards"), getFarmer(id), getFarmerCard(id), getSession(), listSeasons(), getSeasonRules()]);
   if (!data) notFound();
   const { farmer, balance, lines } = data;
   const today = addisToday();
@@ -90,11 +90,11 @@ export default async function FarmerPage({ params }: { params: Promise<{ id: str
       <section className="grid gap-3 rounded-md border bg-card p-3 print:hidden">
         <h2 className="font-semibold">{t("giveMoney")}</h2>
         {risk ? <RiskStrip row={risk} locale={locale} quietDays={rules.quietDays} /> : null}
-        <MoneyForm
+        {farmer.active ? <MoneyForm
           fixed={{ id: farmer.id, no: farmer.no, name: farmer.name, kebele: farmer.kebele, phone: farmer.phone }}
           dues={{ [farmer.id]: balance.due }}
           owner={{ userId, tenantId: tenant.id }}
-        />
+        /> : <p className="text-sm">{tErrors("farmer_inactive")} {t("activeFirst")}</p>}
       </section>
 
       {plots ? (

@@ -59,6 +59,7 @@ export function PlotForm({ farmer, owner }: { farmer: { id: string; name: string
       if (!navigator.onLine) return keep();
       try {
         const state = await addPlotAction(undefined, data);
+        if (state?.error === "not_reached") return await keep();
         if (state?.error) return setError(state.error);
         finish("saved");
         router.refresh();

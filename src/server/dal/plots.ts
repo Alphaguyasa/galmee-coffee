@@ -1,5 +1,5 @@
 import "server-only";
-import { coffeeErrorKey } from "@/lib/coffee-errors";
+import { rpcErrorKey } from "@/lib/coffee-errors";
 import type { Plot } from "@/lib/plots";
 import { createClient } from "@/lib/supabase/server";
 import type { Result } from "./coffee";
@@ -31,13 +31,12 @@ export async function listPlots(farmers: readonly string[]): Promise<Plot[] | nu
   return rows.map((r) => ({ id: r.id, farmerId: r.farmer_id, name: r.name, lat: Number(r.lat), lng: Number(r.lng), hectares: r.hectares === null ? null : Number(r.hectares), accuracy: r.accuracy_m }));
 }
 
-const answer = (error: Failure): Result => (error ? { ok: false, error: coffeeErrorKey(error.message) } : { ok: true, data: undefined });
+const answer = ({ error, status }: { error: Failure; status: number }): Result => (error ? { ok: false, error: rpcErrorKey(error.message, status) } : { ok: true, data: undefined });
 
 export async function addPlot(i: { farmer: string; lat: number; lng: number; hectares: number | null; name: string; accuracy: number | null; clientRef: string }): Promise<Result> {
-  const { error } = await (await createClient()).rpc("cf_add_plot", { p_farmer: i.farmer, p_lat: i.lat, p_lng: i.lng, p_hectares: i.hectares ?? undefined, p_name: i.name || undefined, p_accuracy: i.accuracy ?? undefined, p_client_ref: i.clientRef });
-  return answer(error);
+  return answer(await (await createClient()).rpc("cf_add_plot", { p_farmer: i.farmer, p_lat: i.lat, p_lng: i.lng, p_hectares: i.hectares ?? undefined, p_name: i.name || undefined, p_accuracy: i.accuracy ?? undefined, p_client_ref: i.clientRef }));
 }
 
 export async function removePlot(plot: string): Promise<Result> {
-  return answer((await (await createClient()).rpc("cf_remove_plot", { p_plot: plot })).error);
+  return answer(await (await createClient()).rpc("cf_remove_plot", { p_plot: plot }));
 }

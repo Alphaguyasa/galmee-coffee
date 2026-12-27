@@ -4,6 +4,7 @@ import { typedNumber } from "@/lib/galmee/typed-number";
 import { useState, useSyncExternalStore, useTransition } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
+import { isConnectionLoss, isOldPage } from "@/lib/galmee/steady";
 import { useBilling } from "@/lib/galmee/use-billing";
 import { CheckCircle2, CloudOff } from "lucide-react";
 import { recordAdvanceAction } from "@/actions/coffee";
@@ -125,11 +126,12 @@ export function MoneyForm({
         // Older rows go first: a payment must not overtake the weighing it pays for.
         if (waitingRows) await queue.sync();
         const state = await recordAdvanceAction(undefined, data);
-        if (state?.error) setError(state.error);
+        if (state?.error === "not_reached") await keepOnPhone();
+        else if (state?.error) setError(state.error);
         else finish(t(kind === "payment" ? "donePayment" : "doneAdvance", shown), false, state?.id);
       } catch (e) {
-        // A failed fetch is a TypeError; anything else (a redirect to the login) is passed on.
-        if (!(e instanceof TypeError)) throw e;
+        // The connection broke, or this page is older than the app; anything else (a redirect to the login) is passed on.
+        if (!isConnectionLoss(e) && !isOldPage(e)) throw e;
         await keepOnPhone();
       }
     });
