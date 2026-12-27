@@ -11,6 +11,7 @@ import { SackScale } from "@/components/coffee/sack-scale";
 import { usePurchaseQueue } from "@/components/coffee/use-purchase-queue";
 import { selectClass } from "@/components/coffee/fields";
 import { usePhonePoint, type PointOption } from "@/components/coffee/use-phone-point";
+import { ClientRefInput } from "@/components/galmee/client-ref-input";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -94,7 +95,7 @@ export function PurchaseForm({ farmers, grades, points = [], todays, owner }: { 
         </p>
       ) : null}
       <form ref={formRef} action={formAction} className="grid gap-5 md:grid-cols-2 md:items-start">
-        <input type="hidden" name="clientRef" value={clientRef} />
+        <ClientRefInput value={clientRef} />
         <input type="hidden" name="farmer" value={farmer?.id ?? ""} />
         <input type="hidden" name="grade" value={grade?.id ?? ""} />
         {points.length > 0 ? (
