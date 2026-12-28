@@ -59,4 +59,16 @@ describe("settleSeason", () => {
     // Last season's bonus came on the account in this one.
     expect(settleSeason([coffee, bonus("2025-10-20", 12.5, "2017 harvest")], named)).toMatchObject({ earlierBonus: 12.5, bonus: 25, toSettle: 1037.5 });
   });
+
+  it("counts what was paid after the season, up to what the season left open", () => {
+    const coffee = line("2025-11-02", "purchase", 1000, 10);
+    const later = (amount: number, voided = false) => line("2026-02-20", "payment", amount, null, voided);
+    expect(settleSeason([coffee, later(1025)], season)).toMatchObject({ paid: 1025, bonus: 25, toSettle: 0 });
+    expect(settleSeason([coffee, line("2026-01-10", "payment", 300), later(400)], season)).toMatchObject({ paid: 700, toSettle: 325 });
+    // More than that was for coffee of the next season.
+    expect(settleSeason([coffee, line("2026-11-01", "purchase", 5000, 40), later(6025)], season)).toMatchObject({ kg: 10, paid: 1025, toSettle: 0 });
+    expect(settleSeason([coffee, later(1025, true)], season).toSettle).toBe(1025);
+    // Who owed at the end was not paid for this season.
+    expect(settleSeason([line("2025-10-12", "advance", 3000), later(500)], season)).toMatchObject({ paid: 0, toSettle: -3000 });
+  });
 });

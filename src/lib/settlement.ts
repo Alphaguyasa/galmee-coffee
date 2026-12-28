@@ -25,6 +25,7 @@ export type Settlement = {
   kg: number;
   bought: number;
   advanced: number;
+  /** In the season, and after it for what the season left open. */
   paid: number;
   /** Bonus of an earlier season that came on the account in this one. */
   earlierBonus: number;
@@ -39,7 +40,7 @@ export type Settlement = {
 const cents = (birr: number) => Math.round(birr * 100);
 
 export function settleSeason(lines: SettlementInput[], season: SeasonWindow): Settlement {
-  let opening = 0, bought = 0, advanced = 0, paid = 0, grams = 0, earlier = 0;
+  let opening = 0, bought = 0, advanced = 0, paid = 0, grams = 0, earlier = 0, paidLater = 0;
   let credited: number | null = null;
   const purchases: SettlementInput[] = [];
   for (const l of lines) {
@@ -49,7 +50,10 @@ export function settleSeason(lines: SettlementInput[], season: SeasonWindow): Se
       credited = (credited ?? 0) + cents(l.credit);
       continue;
     }
-    if (l.day > season.endsOn) continue;
+    if (l.day > season.endsOn) {
+      if (l.entry === "payment") paidLater += cents(l.debit);
+      continue;
+    }
     if (l.day < season.startsOn) {
       opening += cents(l.credit) - cents(l.debit);
       continue;
@@ -65,6 +69,9 @@ export function settleSeason(lines: SettlementInput[], season: SeasonWindow): Se
   purchases.sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : 0));
   // grams x cents-per-kg / 1000 = cents
   const bonus = credited ?? Math.round((grams * cents(season.bonus)) / 1000);
+  // Farmers are paid the rest, and the bonus, when the season is over. That money first settles what this season left open;
+  // whatever is above it was for coffee brought later.
+  paid += Math.min(paidLater, Math.max(0, opening + bought + earlier - advanced - paid + bonus));
   const closing = opening + bought + earlier - advanced - paid;
   return {
     opening: opening / 100, purchases, kg: grams / 1000, bought: bought / 100, earlierBonus: earlier / 100, advanced: advanced / 100, paid: paid / 100,
